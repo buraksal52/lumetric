@@ -51,7 +51,7 @@ export function ComparisonView({ out }: { out: PlanComparison }) {
   return (
     <>
 
-        <table className="table">
+        <div className="scroll"><table className="table">
           <thead><tr><th>Plan</th><th>Status</th><th>Cost</th><th>Meaning</th><th>Validation</th><th>Missing</th></tr></thead>
           <tbody>{out.rows.map((r) => (
             <tr key={r.plan}>
@@ -62,7 +62,7 @@ export function ComparisonView({ out }: { out: PlanComparison }) {
               <td>{r.validation}</td>
               <td>{r.missing_inputs.map(words).join(", ") || "—"}</td>
             </tr>))}</tbody>
-        </table>
+        </table></div>
         {out.not_comparable.length > 0 && <ul className="list">{out.not_comparable.map((n) => <li key={n.plan}><b>{n.plan}</b> not compared: {n.reason}</li>)}</ul>}
         {out.not_evaluated.length > 0 && <p className="hint">Not evaluated (no inputs given): {out.not_evaluated.map(words).join(", ")}.</p>}
         <p className="note">{out.lowest_among_compared ? out.lowest_among_compared.statement : out.note_if_no_lowest} {out.statement}</p>

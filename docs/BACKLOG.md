@@ -606,15 +606,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### HARD-05 — Dashboard form and narrow-screen checks
 
-- Status: IN_PROGRESS
+- Status: DONE
 - Priority: P2
 - Sprint: S11.5
 - Dependencies: UI-01, DEMO-UI
 - Description: Extend the headless-browser check to fill and submit the analysis form and to view the report at a phone width.
 - Acceptance criteria: The form submission creates an analysis through the page and reaches the report; the report at 390 px wide has no horizontal overflow; failures are recorded.
 - Verification: Headless Chrome script (DevTools Protocol) against the running backend and Vite server.
-- Result: —
-- Notes / blocker: Firefox, Safari and other Python versions are not covered by this task.
+- Result: `demo/scripts/ui_form_check.mjs` (headless Chrome via the DevTools Protocol, real backend + Vite): typed the target and the From/Until fields into the form, used 'Fill example values', pressed 'Run analysis', and waited for the report: it reached `#/analysis/<id>` and showed the typed address and an estimate. Then at 390 px (mobile emulation) both the form and the full report have no horizontal page overflow (document scrollWidth 390 = clientWidth 390; no element outside a `.scroll` container extends past the viewport). The check found one real risk: the plan-comparison table was not in a scroll container, so I wrapped it in `.scroll`; the flow graph was already scrollable by design. A phone-width screenshot of the lower report was inspected. After the change: `npm test` 5 passed, `npm run build` succeeded, `ui_cdp_check.mjs` still 14/14.
+- Notes / blocker: Chrome only (emulated phone viewport, not a real device). The comparison table at phone width was not rendered with results in the phone run (only the form and the wrapper change); touch interaction, Firefox and Safari were not tested. Overflow detection ignores horizontally scrollable containers on purpose.
 
 ## Update log
 
