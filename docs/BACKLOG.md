@@ -558,31 +558,31 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### HARD-01 — Restart recovery of interrupted analyses
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S11.1
 - Dependencies: API-02
 - Description: Analyses left in queued, collecting or analyzing when the server stopped must not stay in a non-terminal state forever. On startup mark them failed with a clear reason (an interrupted analysis is never silently re-run or shown as complete) and let the user start a new one.
 - Acceptance criteria: After a restart no analysis remains non-terminal because of the restart; the failure reason says it was interrupted; finished analyses are untouched.
 - Verification: Repository and API tests including a real restart with the SQLite file; one live uvicorn stop and start.
-- Result: —
-- Notes / blocker: Re-running automatically is out of scope (the original request is kept in the record, so a new analysis can be created from it).
+- Result: `fail_interrupted()` on both repositories, called once in `create_app` (`app/main.py`): queued/collecting/analyzing records become `failed` with the error 'interrupted: the server stopped before this analysis finished; start a new analysis with the same request' and a history entry; complete/partial/failed records are untouched. Tests `tests/test_restart_recovery.py` (in-memory, and a real close and reopen of a SQLite file through `create_app`): backend suite 174 passed. Live: uvicorn analysis created, process killed with SIGKILL, record forced to `collecting`, uvicorn restarted on the same file: the record read back as failed with the reason and the startup log line was written.
+- Notes / blocker: Runs only at startup of the process that owns the store: with several workers sharing one SQLite file a starting worker would fail the others' running analyses, so the single-process deployment stays a requirement. No automatic re-run; a failure caused by an in-flight crash cannot distinguish 'crashed' from 'stopped'. The forced `collecting` state in the live check was set by a SQL update because the analysis finished in under a second.
 
 ### HARD-02 — Optional API authentication
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S11.2
 - Dependencies: API-01
 - Description: Add an optional bearer-token check for all analysis and campaign endpoints, enabled by an environment variable, with /health open; make the dashboard development proxy able to send the token.
 - Acceptance criteria: With the variable set, requests without the right token get 401 and nothing is created; without it behavior is unchanged; the token never appears in responses or logs.
 - Verification: API tests for both modes; dashboard build; a live run through the Vite proxy with and without the token.
-- Result: —
-- Notes / blocker: A single shared token, no user accounts, no rate limiting. Not a substitute for a network boundary or TLS.
+- Result: Optional shared bearer token: when `API_TOKEN` is set (read per request) a middleware in `app/main.py` answers 401 with `WWW-Authenticate: Bearer` to every request except `/health` and `/campaigns/*` (which keeps its own mandatory `ATTEST_API_TOKEN`); constant-time comparison; unset means unchanged behavior. `frontend/vite.config.ts` adds the header in the dev/preview proxy when `API_TOKEN` is set in the Vite shell. Tests `tests/test_api_token.py` (4: unset, missing/wrong/non-Bearer token creates nothing and never echoes the token, correct token works, campaign route keeps its own check): backend suite 178 passed. Live (uvicorn :8012 + two Vite servers): direct without token 401, wrong token 401, right token 200, /health 200; Vite proxy with token 200, without 401; the token was not in the served page or in either log; `npm run build` succeeded.
+- Notes / blocker: One shared token, no users, roles, expiry or rate limiting; it does not replace TLS or a network boundary, and the dev proxy is not a production setup. A browser build deployed elsewhere would need a reverse proxy that adds the header; putting the token into the frontend bundle would publish it and is deliberately not done. /docs and /openapi.json are protected too when the token is set.
 
 ### HARD-03 — Source resilience and rate-limit measurement
 
-- Status: TODO
+- Status: IN_PROGRESS
 - Priority: P1
 - Sprint: S11.3
 - Dependencies: DATA-02

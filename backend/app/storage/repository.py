@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Protocol
 
-from app.schemas.api import AnalysisRecord, AnalysisStatus, StatusEvent
+from app.schemas.api import TERMINAL, AnalysisRecord, AnalysisStatus, StatusEvent
 
 
 def now() -> datetime:
@@ -19,6 +19,7 @@ class Repository(Protocol):
     def set_status(self, analysis_id: str, status: AnalysisStatus, error: str | None = None) -> None: ...
     def set_result(self, analysis_id: str, result: dict[str, Any]) -> None: ...
     def list(self, target: str | None = None, limit: int = 50, offset: int = 0) -> list[AnalysisRecord]: ...
+    def fail_interrupted(self, reason: str) -> list[str]: ...
 
 
 class InMemoryRepository:
@@ -63,3 +64,11 @@ class InMemoryRepository:
             rows = [r for r in self._rows.values() if target is None or r.request["target"] == target]
             rows.sort(key=lambda r: (r.created_at, r.id), reverse=True)
             return [r.model_copy(deep=True) for r in rows[offset:offset + limit]]
+
+    def fail_interrupted(self, reason):
+        """Mark every non-terminal analysis failed; returns their ids. Call only at startup of the single process that owns the store."""
+        with self._lock:
+            ids = [r.id for r in self._rows.values() if r.status not in TERMINAL]
+        for i in ids:
+            self.set_status(i, AnalysisStatus.FAILED, reason)
+        return ids
