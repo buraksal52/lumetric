@@ -120,15 +120,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### MODEL-03 — Scenario result and missing inputs
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S2.3
 - Dependencies: MODEL-02
 - Description: Produce scenario result, assumptions, and validation/missing-input status.
 - Acceptance criteria: Missing critical parameters are not presented as a complete estimate.
 - Verification: Complete and missing parameter tests.
-- Result: —
-- Notes / blocker: —
+- Result: `backend/app/core/scenarios/result.py` (`evaluate_scenario`) returns a `ScenarioResult` with status `complete` / `partial_data` / `missing_inputs`, total only when no critical input is missing, the missing-input list, observations, plan, cost breakdown, assumptions (including disclosed zero assumptions), feasibility_validated flag, warnings and the fixed no-minimum statement. Failed data collection is refused. Verification: `backend/tests/test_result.py`, 5 tests (complete fixture total 64,927 stroops; three missing-parameter combinations give total None; issued asset reports trustline and conversion; partial data not shown as complete, failed refused; deterministic); suite 59 passed.
+- Notes / blocker: `complete` means all required parameters were supplied and data coverage was complete; feasibility stays unverified, so `feasibility_validated` is False for every plan today. Which parameters are critical (lock_days, base fee, annual rate, issued-asset trustlines and conversion) is an implementation choice recorded here, not a documented product decision. Partial-data results still show a total, flagged by status and warning.
 
 ### MODEL-04 — Parameter sensitivity
 
