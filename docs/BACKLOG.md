@@ -108,15 +108,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### MODEL-02 — Cost components
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S2.2
 - Dependencies: MODEL-01
 - Description: Calculate transaction/setup fees, other expenses, and capital opportunity cost using explicit units and no double counting.
 - Acceptance criteria: Report intermediate values, units, rounding, and sources; do not treat recoverable principal as an expense.
 - Verification: Calculation fixtures, boundaries, and monotonicity tests.
-- Result: —
-- Notes / blocker: —
+- Result: `backend/app/core/costs.py` (`compute_costs`) returns components (transaction fees = operations x per-op fee; other non-recoverable; capital opportunity cost = locked x rate x days/365 with explicit XLM conversion for issued assets; external service), each with formula, inputs, exact intermediate values, unit (XLM stroops), basis and notes; total = sum of components rounded once half-up. Recoverable principal is never an expense; unknown optional costs are disclosed zero assumptions; missing critical inputs give None, not zero. Documented in METHODOLOGY section 12. Verification: `backend/tests/test_costs.py`, 8 tests (worked fixture 64,927 stroops; zero rate leaves only fees; no double counting; missing inputs -> None; issued asset conversion + manual-rate warning; half-up boundary 0.5 -> 1; monotonicity in fee, rate, days, locked capital, external cost; empty plan); suite 52 passed.
+- Notes / blocker: Fixtures only; base fee, rate and conversion are caller inputs, not looked up (no default fee is assumed). Fees assume per-operation inclusion fee and ignore surge/resource fees. Fewer, larger payments need not cost more overall: with fixed volume, more payments shrink floats, so total cost is not monotonic in payment count (fee component alone is). Unit is XLM only; a different reporting unit is not supported.
 
 ### MODEL-03 — Scenario result and missing inputs
 

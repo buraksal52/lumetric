@@ -110,3 +110,15 @@ Reproduced: P, N and V exactly. Not reproduced: timestamps, daily shape, amount 
 Small example (not real data): P = 3, N = 2, V = 10.0000000 XLM → amounts 3.3333334, 3.3333333, 3.3333333; payer 0 pays amounts 1 and 3, payer 1 pays amount 2; floats 3.3333334 + 3.3333333 = 6.6666667 XLM locked; operations 2 funding + 3 payments + 3 returns + 2 consolidation = 10.
 
 Feasibility checklist (status at this version): per-operation fees, batching and the 100-operation limit under real rules: unverified; issued-asset flags (authorization, clawback, trustline limits): unverified for issued assets, not applicable for native; rate limits/throughput: unverified; payer and target availability/reserves: assumed; plan executed on Testnet: unverified. One working Testnet execution would still not prove a minimum.
+
+## 12. Cost components implementation (MODEL-02)
+
+Code: `backend/app/core/costs.py` (`compute_costs`). Cost unit is XLM stroops (1 XLM = 10^7 stroops).
+
+- `transaction_fees` = plan total operations × `base_fee_stroops_per_operation`. Principal moved by funding/returns is not a fee. Surge pricing, Soroban resource fees and failed attempts are not modeled.
+- `other_nonrecoverable` and `external_service`: user-supplied; if not given, zero is used as a disclosed assumption (`assumed_zero`, warning), never as a fact.
+- `capital_opportunity_cost` = locked capital × annual rate × lock days / 365; for an issued asset multiplied by an explicit `xlm_per_asset_unit` conversion carrying origin, source and timestamp (a manual rate triggers a warning). The locked principal itself is recoverable and is not an expense.
+- Rounding: each component is exact in Decimal and rounded once, half-up, to a whole stroop; the total is the sum of the rounded components. Intermediate exact values are returned.
+- Missing critical inputs (`base_fee_stroops_per_operation`, `annual_opportunity_rate`, `lock_days`, `conversion` for issued assets when capital is locked) leave the component and total as `None`; they are never defaulted.
+
+Worked fixture (the section 11 example): 10 operations × 100 stroops = 1000; locked 66,666,667 stroops × 0.05 × 7 / 365 = 63,926.94… → 63,927; total 64,927 stroops = 0.0064927 XLM (other and external assumed 0). These are illustrative numbers, not a market estimate.
