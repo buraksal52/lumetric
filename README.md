@@ -78,10 +78,10 @@ cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install fastapi uvicorn httpx pytest
 python -m pytest -q
-uvicorn app.main:app --reload   # serves GET /health
+uvicorn app.main:app --reload   # serves GET /health (verified: returned {"status":"ok"})
 ```
 
-Frontend (verified: `npm run build` succeeds; `npm run dev` not exercised):
+Frontend (verified: `npm run build` succeeds; `npm run dev` served HTTP 200):
 
 ```bash
 cd frontend

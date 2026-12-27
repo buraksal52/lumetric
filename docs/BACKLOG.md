@@ -20,7 +20,7 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Acceptance criteria: The structure and currently available startup commands are documented honestly; no private key is added.
 - Verification: Inspect directories and configuration; run relevant quick checks if available.
 - Result: Created backend/ (FastAPI /health), frontend/ (React+Vite placeholder), contracts/reward_gate (placeholder), demo/, .env.example, extended .gitignore; README setup section rewritten to match reality (contract build commands added later). Verification: directories/config inspected; `pytest` in backend passed (1 test, venv outside repo); `npm install` + `npm run build` succeeded. No secret added (.env.example has an empty ATTESTOR_SECRET_KEY).
-- Notes / blocker: Update after tools were installed: `contracts/reward_gate` now has soroban-sdk 30.1.0 and a spike `ping` fn; `cargo test` passed (1 test) and `stellar contract build` produced the wasm. `npm run dev` and `uvicorn` were not started. Dependencies are unpinned in pyproject (no lockfile); frontend has package-lock.json.
+- Notes / blocker: Update after tools were installed: `contracts/reward_gate` now has soroban-sdk 30.1.0 and a spike `ping` fn; `cargo test` passed (1 test) and `stellar contract build` produced the wasm. `uvicorn` (GET /health returned ok) and `npm run dev` (HTTP 200) were later started and verified. Dependencies are unpinned in pyproject (no lockfile); frontend has package-lock.json.
 
 ### DISC-02 — Payment data discovery
 
