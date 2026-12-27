@@ -58,7 +58,7 @@ Not part of the analysis above. The reward-gate contract (campaign with deposit,
 - The estimate is for one defined plan under stated assumptions; it is not a proven minimum, not evidence about the target, and not a safety guarantee. One separate Testnet example was executed (fees matched), which does not validate this analysis' plan.
 - A shared funder or fee payer does not show common control.
 - Not verified: Mainnet, issued-asset analyses end to end, large addresses and rate limits, muxed accounts, fee refunds, a different OS or Python 3.11, the dashboard (not part of this branch).
-- No authentication; do not expose the API publicly. Analyses run in one process and are not recovered after a crash.
+- Authentication is an optional single shared token (`API_TOKEN`); do not expose the API publicly. Analyses run in one process; after a crash they are marked failed at the next start, not resumed.
 - Testnet can be reset; links and the target may stop resolving then. The saved records stay as a snapshot.
 
 ---
