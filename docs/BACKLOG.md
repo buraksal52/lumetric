@@ -582,19 +582,19 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### HARD-03 — Source resilience and rate-limit measurement
 
-- Status: IN_PROGRESS
+- Status: DONE
 - Priority: P1
 - Sprint: S11.3
 - Dependencies: DATA-02
 - Description: Measure the rate-limit headers Horizon returns and make the client retry HTTP 429 and transient 5xx responses with bounded backoff (honoring Retry-After); when retries are exhausted it still raises an error so the analysis is partial or failed, never complete.
 - Acceptance criteria: Retry behavior is tested with a fake transport; exhausted retries raise HorizonError; the measured limits are recorded with date and endpoint.
 - Verification: Unit tests with a fake HTTP transport; a live read of the rate-limit headers.
-- Result: —
-- Notes / blocker: Backoff is bounded (few attempts, short waits). Limits observed on one day are not a guarantee.
+- Result: `HorizonClient.get_json` (`app/stellar/horizon_client.py`) retries HTTP 429/500/502/503/504, timeouts and connection errors up to 3 times with exponential delay (0.5/1/2 s), honoring a numeric Retry-After, every wait capped at 10 s; non-retryable 4xx and bad JSON fail at once; exhausted retries raise `HorizonError` (the collector already turns that into partial/failed, never complete). 7 tests in `tests/test_horizon_retry.py` with a fake transport (429 plus Retry-After, 5xx and timeout with growing delay, bounded attempts, cap, 400/404 not retried, bad JSON not retried, HTTP-date Retry-After): backend suite 186 passed. Live: a real Testnet read after the change returned records with 0 retries. Measurement recorded in `docs/DISCOVERY.md`: no rate-limit headers on either Horizon; 100 sequential requests, all 200, 15.5 s.
+- Notes / blocker: The observation is one burst on one day and proves no limit. The retry delays are my routine choice, not a documented value. No client-side throttling or concurrency limit was added (not asked). Retries multiply the worst-case time of an analysis against a failing source: up to 4 attempts per page, each up to the 30 s timeout.
 
 ### HARD-04 — Verify unverified source cases
 
-- Status: TODO
+- Status: IN_PROGRESS
 - Priority: P1
 - Sprint: S11.4
 - Dependencies: DATA-03, HARD-03
