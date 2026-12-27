@@ -93,3 +93,9 @@ def test_truncation_and_lookup_limits_are_disclosed():
 def test_empty_payments_yield_empty_report():
     r = build_relationships([], T, make_fetch({}), BASE)
     assert r.edges == () and r.funders == () and r.fee_payers == () and not r.edges_truncated
+
+
+def test_transaction_fee_lookup_limit_is_disclosed():
+    r = build_relationships(PAYMENTS, T, make_fetch(table()), BASE, max_tx_lookups=1)
+    assert r.transactions_total == 3 and r.transactions_not_looked_up == 2 and len(r.fee_payers) == 1
+    assert any("Fee lookup skipped" in n for n in r.notes)

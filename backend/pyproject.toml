@@ -9,4 +9,4 @@ dependencies = ["fastapi", "uvicorn", "httpx", "pydantic>=2", "stellar-sdk"]
 dev = ["pytest"]
 
 [tool.setuptools]
-packages = ["app", "app.schemas", "app.stellar", "app.core", "app.core.scenarios"]
+packages = ["app", "app.schemas", "app.stellar", "app.core", "app.core.scenarios", "app.api", "app.services", "app.storage"]

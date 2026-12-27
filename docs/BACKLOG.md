@@ -144,15 +144,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### API-01 — Analysis API flow
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S3.1
 - Dependencies: DATA-03, MODEL-03
 - Description: Implement analysis creation and status/result endpoints.
 - Acceptance criteria: Queued/collecting/analyzing/complete/partial/failed statuses reflect reality.
 - Verification: API success, partial-data, and failure tests.
-- Result: —
-- Notes / blocker: —
+- Result: `POST /analyses` (202, body: network, target, UTC start/end, asset, scenario and cost parameters; optional `Idempotency-Key` returns the existing analysis with 200 instead of a duplicate) and `GET /analyses/{id}` (404 unknown, 422 invalid input). Pipeline in `backend/app/services/analysis_service.py` run as a background task: queued -> collecting -> analyzing -> complete | partial | failed, with a recorded status history. `complete` only when data coverage is complete and the scenario estimate is complete; partial data, missing scenario inputs or truncated relationship lookups give `partial` with reasons; a source failure before any page, or any exception, gives `failed` with the error. Result holds activity metrics, excluded counts, data quality, relationships, scenario result. Added `max_tx_lookups` (default 200) so fee lookups are bounded and disclosed. Verification: `backend/tests/test_api.py`, 7 tests (complete flow + status history; partial from mid-stream source error; missing inputs; source failure; unexpected exception; 422/404 validation; idempotency); suite 73 passed. Live (uvicorn + Testnet, 2026-12-27): target `GA2SUSJJ…PEM4Y` 2026-12-26..28 -> complete, 8 payments, 2 payers, 300000000 stroops, estimate 73918 stroops; account without payments and no scenario inputs -> partial (missing lock_days, base fee); non-existent account -> failed (Horizon 404).
+- Notes / blocker: Storage is in-memory for now (API-02 adds SQLite behind the same interface); records are lost on restart. Background tasks run in-process, single instance, no queue/worker or cancellation; large histories are bounded by the 50-page collector cap and end `partial`. A non-existent target account is reported `failed` (Horizon 404), not as an empty complete analysis. `GET /analyses/{id}/flow`, sensitivity, evidence and compare endpoints from the API sketch are not part of this subsprint. No authentication; the API must not be exposed publicly as-is.
 
 ### API-02 — SQLite analysis history
 
