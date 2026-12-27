@@ -380,7 +380,7 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### INT-01 — Branch integration check
 
-- Status: TODO
+- Status: IN_PROGRESS
 - Priority: P1
 - Sprint: S7.1
 - Dependencies: —
