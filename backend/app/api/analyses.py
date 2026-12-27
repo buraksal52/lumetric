@@ -6,6 +6,7 @@ from typing import Any
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
 from app.core.comparison import compare_records
+from app.core.flow import build_flow
 from app.core.player import build_player
 from app.core.questions import generate_questions
 from app.core.scenarios.result import ScenarioResult
@@ -127,3 +128,15 @@ def plan_comparison(analysis_id: str, body: PlanComparisonBody, request: Request
         raise HTTPException(status_code=409, detail=str(e)) from e
     repo.set_result(analysis_id, {**(rec.result or {}), "plan_comparison": out})
     return out
+
+
+@router.get("/{analysis_id}/flow")
+def get_flow(analysis_id: str, request: Request):
+    """Observed payer->target edges with source links, and separately labeled assumed edges and steps."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    flow = build_flow(rec.result)
+    if flow is None:
+        raise HTTPException(status_code=409, detail="analysis has no relationship data")
+    return {"analysis_id": rec.id, "analysis_status": rec.status.value, **flow}

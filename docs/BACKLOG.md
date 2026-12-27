@@ -534,15 +534,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### API-03 — Flow endpoint decision
 
-- Status: TODO
+- Status: DONE
 - Priority: P2
 - Sprint: S10.1
 - Dependencies: DATA-04, API-01, INT-01
 - Description: Decide whether `GET /analyses/{id}/flow` is needed. It is listed in ARCHITECTURE section 7 and absent on both branches; the dashboard on `origin/main` reads flow data from the analysis record. Either implement it with source-referenced observed edges and separately marked assumed steps, or correct the architecture sketch.
 - Acceptance criteria: The decision is recorded. If implemented: observed and assumed edges are separate and source links resolve. If dropped: ARCHITECTURE section 7 no longer lists it.
 - Verification: API test with fixtures, or a documentation consistency check.
-- Result: —
-- Notes / blocker: Needs a user decision; no endpoint work was done in the documentation task.
+- Result: Decision: implemented rather than dropped. `GET /analyses/{id}/flow` (`backend/app/core/flow.py`) returns observed edges with source URLs, assumed edges and steps in separate lists, funders, fee payers and edge coverage with the data coverage status. Verification: `backend/tests/test_flow.py` 4 tests (observed edges have operation links; assumed edges mirror observed ones, have no links and are labeled; flow available when scenario inputs are missing; partial coverage visible; 404/409); full backend suite 162 passed. Live Testnet (target `GB6AX3RU…RCQKL`): observed edges payer0 2 payments / 66,666,667 stroops with 2 source links and payer1 1 payment / 33,333,333 with 1 link, matching the experiment transactions; 2 assumed return edges; 4 assumed steps; coverage complete.
+- Notes / blocker: My choice (reversible, recorded here): the endpoint was kept in the API. The React dashboard on this branch still reads flow data from the analysis record and does not call it. Edge list is bounded by the relationship limits (truncation flag).
 
 ### CONTRACT-04 — Optional attestation endpoint
 
