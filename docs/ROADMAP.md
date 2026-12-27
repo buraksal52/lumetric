@@ -1,6 +1,6 @@
 # Cost-to-Fake — Roadmap
 
-Status: Plan. Phase 0 (discovery and skeleton), Phase 1 (activity analysis on Testnet data, library level) Phase 2 (scenario engine, fixture-tested, not executed on Testnet) and Phase 3 (API, history, evidence, comparison) are complete per `BACKLOG.md`. Later phases are not started; their implementation and integrations are not assumed complete.
+Status: Plan. Phase 0 (discovery and skeleton), Phase 1 (activity analysis on Testnet data, library level) Phase 2 (scenario engine, fixture-tested, not executed on Testnet) Phase 3 (API, history, evidence, comparison) and Phase 4 (dashboard) are complete per `BACKLOG.md`. Later phases are not started; their implementation and integrations are not assumed complete.
 
 ## Product direction
 

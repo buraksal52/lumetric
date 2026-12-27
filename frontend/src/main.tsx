@@ -1,8 +1,10 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/instrument-sans";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import { App } from "./App";
+import "./styles.css";
 
-function App() {
-  return <h1>Cost-to-Fake — skeleton (no analysis features yet)</h1>;
-}
-
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);

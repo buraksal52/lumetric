@@ -120,3 +120,26 @@ def test_idempotency_key_does_not_duplicate():
     assert a.status_code == 202 and b.status_code == 200 and a.json()["id"] == b.json()["id"]
     assert len(app.state.repo._rows) == 1
     assert c.post("/analyses", json=BODY).json()["id"] != a.json()["id"]    # no key -> new analysis
+
+
+def test_sensitivity_recalculates_without_mutating_original():
+    c, _ = client(make_fetch())
+    aid = c.post("/analyses", json=BODY).json()["id"]
+    before = c.get(f"/analyses/{aid}").json()
+    r = c.post(f"/analyses/{aid}/sensitivity", json={"changes": {"base_fee_stroops_per_operation": 200}})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["delta_stroops"] > 0
+    assert [x["name"] for x in out["changed"]] == ["base_fee_stroops_per_operation"]
+    assert c.get(f"/analyses/{aid}").json() == before
+
+
+def test_sensitivity_errors():
+    c, _ = client(make_fetch())
+    assert c.post("/analyses/nope/sensitivity", json={"changes": {}}).status_code == 404
+    aid = c.post("/analyses", json=BODY).json()["id"]
+    assert c.post(f"/analyses/{aid}/sensitivity", json={"changes": {"bogus": 1}}).status_code == 422
+    assert c.post(f"/analyses/{aid}/sensitivity", json={"changes": {"lock_days": "-1"}}).status_code == 422
+    failed, _ = client(make_fetch(fail_payments="boom"))
+    fid = failed.post("/analyses", json=BODY).json()["id"]
+    assert failed.post(f"/analyses/{fid}/sensitivity", json={"changes": {}}).status_code == 409
