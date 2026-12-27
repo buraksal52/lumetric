@@ -392,15 +392,15 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### COV-01 — Coverage and missing-data report
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S7.2
 - Dependencies: DATA-02, API-01, REPORT-01
 - Description: Close the gaps in what the report says about data reach. Already present (do not rebuild): coverage status, pages fetched, records seen, partial reasons, unknown and unsupported fields, funder and fee-payer known/unknown records, source URL and collection time. Gaps to examine and fill if feasible: requested period versus the window actually examined (oldest and newest record reached), ledger range (evidence currently lists it as unknown), applied limits (page cap, per-page limit, lookup limits) and errors as structured fields, not only text.
 - Acceptance criteria: A report states the requested period, the examined window, the source, the ledger range or the fact that it is unavailable, pagination status, applied limits and encountered errors. The word complete is used only when period and pagination coverage can be verified under the collection rules; inaccessible fields are listed, never estimated.
 - Verification: Fixture tests for complete, page-capped, source-error and empty-period cases; one live Testnet check of the new fields against an independent walk.
-- Result: —
-- Notes / blocker: Observed data only; no scenario assumptions in this report. Ledger range may need transaction lookups; if that is too costly or impossible, record it as unavailable.
+- Result: New `CoverageDetail` on `DataQuality` (requested period, newest/oldest record seen, stop reason, page limit, page cap, structured errors), ledger min/max and lookup limits on `RelationshipReport`, and `build_coverage_report` (`backend/app/core/coverage.py`) stored as `result.coverage_report` and included in the evidence. Already existing parts (coverage status, pages, records, partial reasons, unknown/unsupported fields, funder and fee-payer records, source, collection time) were reused, not rebuilt. Verification: `backend/tests/test_coverage.py` 7 tests (complete, ledger unavailable, ledger from lookups, source error partial with structured error, failed collection, empty period, evidence content); full suite 133 passed. Live Testnet (target `GCFMD4JC…`, 3 days, 3 transactions): status complete, stop reason reached_period_start, 1 page / 22 records, ledger range 6457020–6477479 equal to an independent per-transaction lookup, fee payers 3 known / 0 unknown.
+- Notes / blocker: 'Complete' is defined in the report itself and covers only classic payments to the target. The ledger range comes from fee lookups, so it is partial when lookups were limited. The window shows records of any type seen, not only counted payments. Not exercised live: page cap, source error and truncated lookups (fixtures only). Frontend view is COV-UI.
 
 ### TRACE-01 — Step-by-step calculation trace data
 

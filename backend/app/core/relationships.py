@@ -73,6 +73,10 @@ class RelationshipReport(BaseModel):
     transactions_total: int
     transactions_fee_unknown: tuple[str, ...]
     transactions_not_looked_up: int = Field(default=0, description="transactions beyond the lookup limit; their fees are unknown")
+    ledger_min: int | None = Field(default=None, description="lowest ledger among looked-up transactions")
+    ledger_max: int | None = Field(default=None, description="highest ledger among looked-up transactions")
+    ledger_transactions: int = Field(default=0, description="looked-up transactions that reported a ledger")
+    limits: dict[str, int] = Field(default_factory=dict, description="lookup limits applied")
     notes: tuple[str, ...]
 
 
@@ -113,6 +117,7 @@ def _lookup_funder(account: str, base_url: str, fetch: FetchJson) -> FunderRecor
 def _fee_payers(tx_hashes: Iterable[str], base_url: str, fetch: FetchJson):
     agg: dict[str, list[int]] = {}
     unknown: list[str] = []
+    ledgers: list[int] = []
     for h in sorted(set(tx_hashes)):  # each transaction once, however many payment ops it holds
         try:
             tx = fetch(f"{base_url}/transactions/{h}")
@@ -120,13 +125,15 @@ def _fee_payers(tx_hashes: Iterable[str], base_url: str, fetch: FetchJson):
         except (HorizonError, KeyError, ValueError):
             unknown.append(h)
             continue
+        if isinstance(tx.get("ledger"), int):
+            ledgers.append(tx["ledger"])
         a = agg.setdefault(fee_account, [0, 0, 0])
         a[0] += 1
         a[1] += fee
         a[2] += 1 if tx.get("fee_bump_transaction") else 0
     recs = tuple(FeePayerRecord(fee_account=k, transaction_count=v[0], fee_charged_stroops=v[1], fee_bump_transactions=v[2])
                  for k, v in sorted(agg.items()))
-    return recs, tuple(unknown)
+    return recs, tuple(unknown), ledgers
 
 
 def build_relationships(payments: list[PaymentOperation], target: str, fetch: FetchJson, base_url: str,
@@ -147,7 +154,7 @@ def build_relationships(payments: list[PaymentOperation], target: str, fetch: Fe
 
     txs = {p.transaction_hash for p in payments}
     ordered_txs = sorted(txs)
-    fee_payers, fee_unknown = _fee_payers(ordered_txs[:max_tx_lookups], base_url, fetch)
+    fee_payers, fee_unknown, ledgers = _fee_payers(ordered_txs[:max_tx_lookups], base_url, fetch)
     tx_skipped = max(0, len(ordered_txs) - max_tx_lookups)
 
     notes = ["Edges are observed payer->target payments only; no return or onward transfer is inferred.",
@@ -160,4 +167,7 @@ def build_relationships(payments: list[PaymentOperation], target: str, fetch: Fe
         notes.append(f"Fee lookup skipped for {tx_skipped} transaction(s) beyond the limit of {max_tx_lookups}; fee totals are incomplete.")
     return RelationshipReport(edges=edges, edges_total=total, edges_truncated=total > len(edges), funders=tuple(funders),
                               funder_lookups_skipped=skipped, funder_groups=dict(groups), fee_payers=fee_payers,
-                              transactions_total=len(txs), transactions_fee_unknown=fee_unknown, transactions_not_looked_up=tx_skipped, notes=tuple(notes))
+                              transactions_total=len(txs), transactions_fee_unknown=fee_unknown, transactions_not_looked_up=tx_skipped, notes=tuple(notes),
+                              ledger_min=min(ledgers) if ledgers else None, ledger_max=max(ledgers) if ledgers else None,
+                              ledger_transactions=len(ledgers),
+                              limits={"max_edges": max_edges, "max_funder_lookups": max_lookups, "max_transaction_lookups": max_tx_lookups})

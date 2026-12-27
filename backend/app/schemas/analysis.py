@@ -190,6 +190,21 @@ class Coverage(str, Enum):
     FAILED = "failed"
 
 
+class CoverageDetail(BaseModel):
+    """Structured collection facts (COV-01). Observed data only; no scenario assumptions."""
+
+    model_config = ConfigDict(frozen=True)
+
+    requested_start: datetime
+    requested_end: datetime
+    stop_reason: str = Field(description="reached_period_start | feed_exhausted | page_cap | source_error | not_started")
+    newest_record_at: datetime | None = Field(default=None, description="newest created_at among all feed records seen (any type)")
+    oldest_record_at: datetime | None = Field(default=None, description="oldest created_at among all feed records seen (any type)")
+    page_limit: int
+    max_pages: int
+    errors: tuple[str, ...] = ()
+
+
 class DataQuality(BaseModel):
     """What was actually collected, and what is missing or unsupported."""
 
@@ -200,6 +215,7 @@ class DataQuality(BaseModel):
     partial_reasons: tuple[str, ...] = ()
     unknown_fields: tuple[str, ...] = ()
     unsupported: tuple[str, ...] = ()
+    detail: CoverageDetail | None = None
 
     @model_validator(mode="after")
     def _reasons(self) -> "DataQuality":

@@ -6,6 +6,7 @@ from typing import Callable
 
 from app.core.activity import compute_activity
 from app.core.collector import collect_payments
+from app.core.coverage import build_coverage_report
 from app.core.relationships import build_relationships
 from app.core.scenarios.controlled_target import Observations
 from app.core.scenarios.result import ResultStatus, evaluate_scenario
@@ -32,7 +33,8 @@ def run_analysis(analysis_id: str, create: AnalysisCreate, repo: Repository, fet
         col = collect_payments(req, first_url, fetch, source=base_url)
         if col.quality.coverage is Coverage.FAILED:
             repo.set_result(analysis_id, {"source": {"base_url": base_url, "collected_at": collected_at},
-                                          "data_quality": col.quality.model_dump(mode="json")})
+                                          "data_quality": col.quality.model_dump(mode="json"),
+                                          "coverage_report": build_coverage_report(col.quality, None, {"base_url": base_url, "collected_at": collected_at})})
             repo.set_status(analysis_id, AnalysisStatus.FAILED, "; ".join(col.quality.partial_reasons))
             return
 
@@ -56,6 +58,7 @@ def run_analysis(analysis_id: str, create: AnalysisCreate, repo: Repository, fet
                                              "amount_stroops": p.amount_stroops, "source_url": p.source_url}
                                             for p in col.payments]},
             "data_quality": col.quality.model_dump(mode="json"),
+            "coverage_report": build_coverage_report(col.quality, rel, {"base_url": base_url, "collected_at": collected_at}),
             "relationships": rel.model_dump(mode="json"),
             "scenario": scenario.model_dump(mode="json"),
             "incomplete_reasons": reasons,

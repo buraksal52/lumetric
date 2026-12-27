@@ -62,7 +62,12 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
     scenario = res.get("scenario")
     base = (res.get("source") or {}).get("base_url")
 
-    unknown = ["ledger_range (Horizon payment records do not carry ledger numbers; not captured)"]
+    cov = res.get("coverage_report")
+    ledger_status = ((cov or {}).get("ledger_range") or {}).get("status")
+    unknown = []
+    if ledger_status != "from_looked_up_transactions":
+        unknown.append("ledger_range (payment records carry no ledger number; " +
+                       ("only partly known from looked-up transactions)" if ledger_status else "not captured)"))
     if quality:
         unknown += list(quality.get("unknown_fields", []))
     operations = (obs or {}).get("operations", [])
@@ -84,6 +89,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
             "measurements": obs["activity"], "excluded_counts": obs["excluded"], "duplicates_dropped": obs["duplicates_dropped"],
             "operation_ids": [o["operation_id"] for o in operations], "operations": operations,
             "transaction_hashes": tx_refs},
+        "coverage_report": cov,
         "relationships": rel,
         "scenario": None if scenario is None else {
             "name": scenario["scenario"], "version": scenario["scenario_version"], "status": scenario["status"],
