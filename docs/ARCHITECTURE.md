@@ -196,9 +196,9 @@ Scenarios `sponsored_fee`, `new_account`, `third_party_target` (`core/scenarios/
 - Cost is compared with the reward directly, so the attestor must express cost in the reward token's smallest unit; the unit is a label, not a conversion.
 - Python: `backend/app/stellar/contract_client.py`; failures raise `ContractError`. Attestation is refused for evidence that is tampered, partial, failed or without an estimate. The server endpoint is not built. This is a trust-one-attestor design, not a safety proof.
 
-## 16. Planned explainability and comparison data (design only, not implemented)
+## 16. Explainability and comparison data (boundaries)
 
-Boundaries for the backlog items COV-01, TRACE-01, PLAY-01, PLANCMP-01/02 and EXP-01..03. None of this exists as code; BACKLOG.md holds status.
+Boundaries for the backlog items COV-01, TRACE-01, PLAY-01, PLANCMP-01/02 and EXP-01..03. BACKLOG.md holds status; METHODOLOGY sections 21–25 describe what was built. Not yet built at the time of this edit: the API/evidence exposure of plan comparison (PLANCMP-02).
 
 - Observed versus assumed: every new output labels each value as observed (from the source), parameter, or assumed (scenario). Observed transactions never appear inside scenario steps.
 - Coverage report (COV-01): extends the existing data-quality record and evidence source block with the requested period versus examined window, ledger range if obtainable (otherwise stated unavailable), applied limits and errors as structured fields. "Complete" requires verifiable period and pagination coverage under the collection rules; inaccessible fields are listed, not estimated.
