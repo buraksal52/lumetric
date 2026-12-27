@@ -1,6 +1,6 @@
 # Cost-to-Fake — Calculation Methodology
 
-Status: Design. Section 2 (observations) is implemented and tested on Testnet data; sections 3–7 (scenario, cost, sensitivity, evidence) are not yet implemented, and no scenario plan has been validated on Testnet.
+Status: Design. Section 2 (observations) is implemented and tested on Testnet data; the scenario, cost, status and sensitivity parts (sections 3–6, 11–13) are implemented and unit-tested on fixtures; evidence output (section 7) is not implemented, and no scenario plan has been executed or validated on Testnet.
 
 ## 1. Question
 
@@ -122,3 +122,10 @@ Code: `backend/app/core/costs.py` (`compute_costs`). Cost unit is XLM stroops (1
 - Missing critical inputs (`base_fee_stroops_per_operation`, `annual_opportunity_rate`, `lock_days`, `conversion` for issued assets when capital is locked) leave the component and total as `None`; they are never defaulted.
 
 Worked fixture (the section 11 example): 10 operations × 100 stroops = 1000; locked 66,666,667 stroops × 0.05 × 7 / 365 = 63,926.94… → 63,927; total 64,927 stroops = 0.0064927 XLM (other and external assumed 0). These are illustrative numbers, not a market estimate.
+
+## 13. Result status and sensitivity (MODEL-03, MODEL-04)
+
+Code: `backend/app/core/scenarios/result.py`, `backend/app/core/sensitivity.py`.
+
+- Result status: `complete` (all critical parameters present and data coverage complete), `partial_data` (parameters present, observations from partial collection; total shown but flagged), `missing_inputs` (no total reported). Failed data collection is refused. Critical parameters today: `lock_days`, `base_fee_stroops_per_operation`, `annual_opportunity_rate`, and for issued assets `payers_needing_trustline` and `conversion`. `complete` is a model estimate with `feasibility_validated = false`; it is never a proven minimum.
+- Sensitivity (`run_sensitivity`): recalculates with changed parameters over the same observations, data coverage and scenario version, and returns a separate result with changed (before/after), unchanged inputs and the delta against the original; the original is immutable and untouched. Unknown parameters and invalid values are rejected; no-op changes are reported as such; a delta is not computed when either side has missing inputs. A variation is not a validation of another attack scenario.

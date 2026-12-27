@@ -6,7 +6,7 @@ Cost-to-Fake is designed as a decision-support system for grant, cashback, and i
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; there is no scenario engine, API flow, dashboard, or product contract yet. Per-task status lives in [docs/BACKLOG.md](docs/BACKLOG.md); discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet, performance at scale, or the reward-gate contract.
+**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; Sprint 2 (scenario contract, cost components, result status, sensitivity) is implemented and unit-tested on fixtures only, without any Testnet execution of a scenario plan. There is no API flow beyond `/health`, dashboard, or product contract yet. Per-task status lives in [docs/BACKLOG.md](docs/BACKLOG.md); discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet, performance at scale, or the reward-gate contract.
 
 ## Why?
 
@@ -62,7 +62,7 @@ React + Vite; FastAPI + Python; Horizon and other verified Stellar data tools as
 
 ## Setup and demo status
 
-Implemented so far (Sprints 0–1): Horizon payment collection, activity metrics and timeline, and observed relationships, all as library code with tests (no API endpoints beyond `/health`, no UI, no scenario/cost engine, no product contract). Commands below were run on macOS with Python 3.12 and Node 24.
+Implemented so far (Sprints 0–2): Horizon payment collection, activity metrics and timeline, observed relationships, and the controlled-target scenario with cost components, result status and sensitivity, all as library code with tests (no API endpoints beyond `/health`, no UI, no product contract). Commands below were run on macOS with Python 3.12 and Node 24.
 
 ```text
 backend/     FastAPI app (GET /health only) plus tested library code:
@@ -71,13 +71,15 @@ backend/     FastAPI app (GET /health only) plus tested library code:
              app/core/collector.py       target payment collection (pagination, filters, partial status)
              app/core/activity.py        volume, count, distinct payers, daily timeline
              app/core/relationships.py   observed edges, funders, fee payers
+             app/core/scenarios/         controlled-target plan and scenario result
+             app/core/costs.py, sensitivity.py  cost components, parameter sensitivity
 frontend/    React + Vite skeleton: static placeholder page
 contracts/   reward_gate skeleton (soroban-sdk 30.1.0, spike `ping` fn only; no reward logic)
 demo/        discovery scripts (demo/scripts/disc0*.py); fixtures/ is empty
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
 
-Backend (verified: `pytest` 38 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
+Backend (verified: `pytest` 65 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
 
 ```bash
 cd backend

@@ -41,6 +41,7 @@ class ScenarioResult(BaseModel):
     data_coverage: Coverage
     observations: Observations
     plan: ScenarioPlan
+    cost_parameters: CostParameters
     costs: CostBreakdown
     assumptions: tuple[Assumption, ...]
     feasibility_validated: bool
@@ -74,6 +75,6 @@ def evaluate_scenario(obs: Observations, params: ScenarioParameters, cost_params
         for n in costs.assumed_zero))
     return ScenarioResult(
         scenario=plan.name, scenario_version=plan.version, status=status, estimated_total_stroops=total,
-        missing_inputs=missing, data_coverage=data_coverage, observations=obs, plan=plan, costs=costs,
+        missing_inputs=missing, data_coverage=data_coverage, observations=obs, plan=plan, cost_parameters=cost_params, costs=costs,
         assumptions=tuple(assumptions), feasibility_validated=all(f.status != "unverified" for f in plan.feasibility),
         warnings=tuple(warnings))

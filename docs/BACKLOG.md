@@ -132,15 +132,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### MODEL-04 — Parameter sensitivity
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S2.4
 - Dependencies: MODEL-03
 - Description: Produce a separate result with changed parameters under the same data and scenario version.
 - Acceptance criteria: The original record remains unchanged; changed and unchanged inputs are shown.
 - Verification: Repeated-input and parameter-change tests.
-- Result: —
-- Notes / blocker: —
+- Result: `backend/app/core/sensitivity.py` (`run_sensitivity`) produces a separate `SensitivityResult` for changed scenario/cost parameters over the same observations, coverage and scenario version, listing changed (before/after) and unchanged inputs, the new full result and the delta; the original `ScenarioResult` (now also storing `cost_parameters`) is immutable and untouched. Documented in METHODOLOGY section 13. Verification: `backend/tests/test_sensitivity.py`, 6 tests (original unchanged and equal to a fresh recompute; fee 100->200 gives +1000 stroops on a 10-operation plan; changed/unchanged listing; repeated identical inputs deterministic, no-op reported; unknown/invalid parameters rejected; change toward a missing input gives no delta; wrong scenario version refused); suite 65 passed.
+- Notes / blocker: Only parameters of this engine can change; changing observations or the scenario is out of scope. Values are passed as Python objects (Decimal/int); API-level parsing comes with API-01. Sensitivity records are not persisted yet (API-02).
 
 ### API-01 — Analysis API flow
 
@@ -350,3 +350,4 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 - Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.
 - Sprint 0 (DISC-01..03) and Sprint 1 (DATA-01..04) completed with tests and Testnet checks; README, ARCHITECTURE, METHODOLOGY, ROADMAP and DISCOVERY updated to match. Sprint 2 not started at this entry.
+- Sprint 2 (MODEL-01..04) completed with unit tests on fixtures; no Testnet execution of a scenario plan was performed (not required by Sprint 2), so plan feasibility remains unverified. METHODOLOGY sections 11-13 document the contract, costs, status and sensitivity.
