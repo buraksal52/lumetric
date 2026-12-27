@@ -52,3 +52,32 @@ class AnalysisRecord(BaseModel):
     request: dict[str, Any]
     result: dict[str, Any] | None = None
     status_history: list[StatusEvent] = Field(default_factory=list)
+
+
+class AnalysisSummary(BaseModel):
+    """History list entry. Monetary values stay integer stroops; nothing is recomputed."""
+    id: str
+    created_at: datetime
+    status: AnalysisStatus
+    network: str
+    target: str
+    start: str
+    end: str
+    asset: str
+    scenario: str | None = None
+    scenario_version: str | None = None
+    scenario_status: str | None = None
+    estimated_total_stroops: int | None = None
+    error: str | None = None
+
+
+def summarize(rec: "AnalysisRecord") -> AnalysisSummary:
+    req, res = rec.request, rec.result or {}
+    sc = res.get("scenario") or {}
+    a = req["asset"]
+    asset = "native" if a["type"] == "native" else f"{a['code']}:{a['issuer']}"
+    return AnalysisSummary(
+        id=rec.id, created_at=rec.created_at, status=rec.status, network=req["network"], target=req["target"],
+        start=req["start"], end=req["end"], asset=asset, scenario=sc.get("scenario"),
+        scenario_version=sc.get("scenario_version"), scenario_status=sc.get("status"),
+        estimated_total_stroops=sc.get("estimated_total_stroops"), error=rec.error)

@@ -18,6 +18,7 @@ class Repository(Protocol):
     def get(self, analysis_id: str) -> AnalysisRecord | None: ...
     def set_status(self, analysis_id: str, status: AnalysisStatus, error: str | None = None) -> None: ...
     def set_result(self, analysis_id: str, result: dict[str, Any]) -> None: ...
+    def list(self, target: str | None = None, limit: int = 50, offset: int = 0) -> list[AnalysisRecord]: ...
 
 
 class InMemoryRepository:
@@ -56,3 +57,9 @@ class InMemoryRepository:
         with self._lock:
             r = self._rows[analysis_id]
             r.result, r.updated_at = result, now()
+
+    def list(self, target=None, limit=50, offset=0):
+        with self._lock:
+            rows = [r for r in self._rows.values() if target is None or r.request["target"] == target]
+            rows.sort(key=lambda r: (r.created_at, r.id), reverse=True)
+            return [r.model_copy(deep=True) for r in rows[offset:offset + limit]]

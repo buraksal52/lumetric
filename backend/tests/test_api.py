@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from app.storage.repository import InMemoryRepository
 from app.stellar.horizon_client import HorizonError
 
 T = "GAIPQXYCAOKKK6LADPYJ34SIIZX3B35IJUFBZJZ2QUWVM6JQOTFC6MLE"
@@ -47,7 +48,7 @@ def make_fetch(records=RECORDS, fail_payments=None, fail_after_first=False):
 
 
 def client(fetch):
-    app = create_app(fetch_factory=lambda network: (fetch, BASE))
+    app = create_app(repo=InMemoryRepository(), fetch_factory=lambda network: (fetch, BASE))
     return TestClient(app), app
 
 

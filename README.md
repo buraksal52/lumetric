@@ -86,7 +86,7 @@ cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install fastapi uvicorn httpx pydantic stellar-sdk pytest
 python -m pytest -q
-uvicorn app.main:app --reload   # serves GET /health (verified: returned {"status":"ok"})
+uvicorn app.main:app --reload   # serves /health, /analyses (verified); history DB path from DATABASE_URL, default ./cost_to_fake.db
 ```
 
 Frontend (verified: `npm run build` succeeds; `npm run dev` served HTTP 200):

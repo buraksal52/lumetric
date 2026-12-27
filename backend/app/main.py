@@ -3,7 +3,9 @@ from fastapi import FastAPI
 from app.api.analyses import router as analyses_router
 from app.services.analysis_service import HORIZON_BASE
 from app.stellar.horizon_client import HorizonClient
-from app.storage.repository import InMemoryRepository
+import os
+
+from app.storage.sqlite_repository import SqliteRepository, path_from_url
 
 
 def default_fetch_factory(network: str):
@@ -13,7 +15,7 @@ def default_fetch_factory(network: str):
 
 def create_app(repo=None, fetch_factory=None) -> FastAPI:
     app = FastAPI(title="Cost-to-Fake", version="0.0.0")
-    app.state.repo = repo or InMemoryRepository()
+    app.state.repo = repo or SqliteRepository(path_from_url(os.environ.get("DATABASE_URL", "sqlite:///./cost_to_fake.db")))
     app.state.fetch_factory = fetch_factory or default_fetch_factory
     app.include_router(analyses_router)
 

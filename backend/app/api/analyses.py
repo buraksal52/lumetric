@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
-from app.schemas.api import AnalysisCreate, AnalysisRecord
+from app.schemas.api import AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
 from app.services.analysis_service import run_analysis, to_request
 
 router = APIRouter(prefix="/analyses", tags=["analyses"])
@@ -22,6 +22,12 @@ def create_analysis(body: AnalysisCreate, background: BackgroundTasks, request: 
     else:
         response.status_code = 200  # repeated request: existing analysis, nothing new started
     return rec
+
+
+@router.get("", response_model=list[AnalysisSummary])
+def list_analyses(request: Request, target: str | None = None, limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0)):
+    """History, newest first. Each entry is its own analysis; nothing is merged or recomputed."""
+    return [summarize(r) for r in request.app.state.repo.list(target=target, limit=limit, offset=offset)]
 
 
 @router.get("/{analysis_id}", response_model=AnalysisRecord)

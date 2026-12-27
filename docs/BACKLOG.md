@@ -156,15 +156,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### API-02 — SQLite analysis history
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S3.2
 - Dependencies: API-01
 - Description: Store and list inputs, versions, statuses, results, and parameters.
 - Acceptance criteria: Separate analyses and precise monetary values are preserved.
 - Verification: Save/read history and restart checks.
-- Result: —
-- Notes / blocker: —
+- Result: `backend/app/storage/sqlite_repository.py` (`SqliteRepository`, path from `DATABASE_URL`, default `sqlite:///./cost_to_fake.db`) stores per analysis: id, optional idempotency key (unique), created/updated times, status, error, network, target, request JSON (inputs and parameters), result JSON (observations, quality, relationships, scenario with name/version), status history. Money is integer stroops and Decimals are strings inside JSON, so values read back exactly. New `GET /analyses?target=&limit=&offset=` lists history newest-first (summaries incl. scenario version/status and estimate). Verification: `backend/tests/test_history.py`, 4 tests (save/read/restart identical; idempotency survives restart; separate analyses with different periods keep own results; int64-max volume and Decimal parameters exact after restart; failed status persists); suite 77 passed. Live: uvicorn + Testnet analysis, server stopped and restarted on the same DB file: GET response byte-identical, list shows it complete with estimate 73918 stroops.
+- Notes / blocker: Single-process demo storage (one connection + lock); no migrations (schema `CREATE IF NOT EXISTS` only), no backup, no concurrency testing beyond that. An analysis interrupted by a crash stays in its last non-terminal status (no recovery on startup yet). The in-memory repository remains for tests. History comparison is REPORT-02.
 
 ### REPORT-01 — Evidence file
 
