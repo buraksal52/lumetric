@@ -1,0 +1,91 @@
+{
+ "analysis_id": "2a71bc27-9ee7-4af5-bb38-1e4b0bdd2ede",
+ "analysis_status": "complete",
+ "assumptions": [
+  "controls_target",
+  "controls_payers",
+  "payers_hold_fee_xlm",
+  "payment_amounts",
+  "immediate_return",
+  "funds_return_possible",
+  "other_nonrecoverable_assumed_zero",
+  "external_service_assumed_zero"
+ ],
+ "feasibility_validated": false,
+ "notice": "Every step is hypothetical: it is part of a model plan, not an observed event and not a record of what the target did.",
+ "observed_transactions_included": false,
+ "player_version": "0.1.0",
+ "reproduced": {
+  "payment_count": 3,
+  "unique_payers": 2,
+  "volume_stroops": 100000000
+ },
+ "scenario": "controlled_target",
+ "scenario_version": "0.1.0",
+ "status": "complete",
+ "step_count": 4,
+ "steps": [
+  {
+   "amount_asset": "native",
+   "amount_stroops": 66666667,
+   "basis": "assumed",
+   "cumulative_fee_note": "cumulative_operations x base_fee_stroops_per_operation (XLM stroops)",
+   "cumulative_fee_stroops": 200,
+   "cumulative_operations": 2,
+   "description": "Actor's funder account sends each payer a float equal to that payer's largest payment",
+   "hypothetical": true,
+   "index": 1,
+   "kind": "funding",
+   "operation_count": 2,
+   "opportunity_cost": "not_available_per_step"
+  },
+  {
+   "amount_asset": "native",
+   "amount_stroops": 100000000,
+   "basis": "assumed",
+   "cumulative_fee_note": "cumulative_operations x base_fee_stroops_per_operation (XLM stroops)",
+   "cumulative_fee_stroops": 500,
+   "cumulative_operations": 5,
+   "description": "Payments payer -> target in the same asset; counts and total match the observation",
+   "hypothetical": true,
+   "index": 2,
+   "kind": "payment",
+   "operation_count": 3,
+   "opportunity_cost": "not_available_per_step"
+  },
+  {
+   "amount_asset": "native",
+   "amount_stroops": 100000000,
+   "basis": "assumed",
+   "cumulative_fee_note": "cumulative_operations x base_fee_stroops_per_operation (XLM stroops)",
+   "cumulative_fee_stroops": 800,
+   "cumulative_operations": 8,
+   "description": "Controlled target sends each payment amount back to its payer (not an observed event)",
+   "hypothetical": true,
+   "index": 3,
+   "kind": "return",
+   "operation_count": 3,
+   "opportunity_cost": "not_available_per_step"
+  },
+  {
+   "amount_asset": "native",
+   "amount_stroops": 66666667,
+   "basis": "assumed",
+   "cumulative_fee_note": "cumulative_operations x base_fee_stroops_per_operation (XLM stroops)",
+   "cumulative_fee_stroops": 1000,
+   "cumulative_operations": 10,
+   "description": "Payers return the floats to the funder account",
+   "hypothetical": true,
+   "index": 4,
+   "kind": "consolidation",
+   "operation_count": 2,
+   "opportunity_cost": "not_available_per_step"
+  }
+ ],
+ "totals": {
+  "estimated_total_stroops": 10132,
+  "fee_stroops": 1000,
+  "operations": 10,
+  "unit": "XLM"
+ }
+}

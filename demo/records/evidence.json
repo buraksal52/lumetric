@@ -1,0 +1,743 @@
+{
+ "analysis": {
+  "created_at": "2026-12-27T22:49:15.243326+00:00",
+  "error": null,
+  "id": "2a71bc27-9ee7-4af5-bb38-1e4b0bdd2ede",
+  "status": "complete"
+ },
+ "calculation_trace": {
+  "all_steps_hypothetical": true,
+  "components": [
+   {
+    "amount": 1000,
+    "basis": "parameter",
+    "formula": "total_operations x base_fee_stroops_per_operation",
+    "inputs": {
+     "base_fee_stroops_per_operation": "100",
+     "total_operations": "10"
+    },
+    "intermediate": {
+     "exact": "1000"
+    },
+    "missing_inputs": [],
+    "name": "transaction_fees",
+    "note": "Inclusion fee only; surge pricing, Soroban resource fees and failed attempts are not modeled.",
+    "status": "computed",
+    "unit": "XLM",
+    "uses_assumptions": [
+     "payers_hold_fee_xlm"
+    ],
+    "uses_step_indexes": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "amount": 0,
+    "basis": "assumed",
+    "formula": "user-supplied amount",
+    "inputs": {},
+    "intermediate": {},
+    "missing_inputs": [],
+    "name": "other_nonrecoverable",
+    "note": "Not provided: zero is a disclosed assumption and does not mean the real cost is zero.",
+    "status": "computed",
+    "unit": "XLM",
+    "uses_assumptions": [],
+    "uses_step_indexes": []
+   },
+   {
+    "amount": 9132,
+    "basis": "assumed",
+    "formula": "locked_capital x annual_rate x lock_days / 365 [x xlm_per_asset_unit if asset is not native]",
+    "inputs": {
+     "annual_opportunity_rate": "0.05",
+     "asset": "native",
+     "lock_days": "1",
+     "locked_capital_stroops": "66666667"
+    },
+    "intermediate": {
+     "in_asset_stroops_exact": "9132.420136986301369863013699",
+     "xlm_stroops_exact": "9132.420136986301369863013699"
+    },
+    "missing_inputs": [],
+    "name": "capital_opportunity_cost",
+    "note": "Cost of locking recoverable principal; the principal itself is not counted as an expense.",
+    "status": "computed",
+    "unit": "XLM",
+    "uses_assumptions": [
+     "immediate_return",
+     "payment_amounts",
+     "funds_return_possible"
+    ],
+    "uses_step_indexes": [
+     1
+    ]
+   },
+   {
+    "amount": 0,
+    "basis": "assumed",
+    "formula": "user-supplied amount",
+    "inputs": {},
+    "intermediate": {},
+    "missing_inputs": [],
+    "name": "external_service",
+    "note": "Not provided: zero is a disclosed assumption and does not mean the real cost is zero.",
+    "status": "computed",
+    "unit": "XLM",
+    "uses_assumptions": [],
+    "uses_step_indexes": []
+   }
+  ],
+  "fee_comparison": {
+   "like_for_like": false,
+   "note": "Observed fees are those paid for the target's incoming payment transactions in the period. The estimate covers every operation of the hypothetical plan (funding, payments, returns, consolidation, and others). They cover different operations and must not be compared as equals.",
+   "observed": {
+    "complete": true,
+    "fee_charged_stroops": 300,
+    "source": "Horizon /transactions/{hash} fee_charged, each transaction once",
+    "transactions_total": 3,
+    "transactions_with_known_fee": 3
+   },
+   "scenario_estimated": {
+    "fee_stroops": 1000,
+    "total_operations": 10
+   }
+  },
+  "not_modeled": [
+   "opportunity cost per step (it is one whole-plan component)",
+   "surge pricing, Soroban resource fees and failed attempts"
+  ],
+  "reconciliation": {
+   "components_sum": 10132,
+   "components_sum_equals_total": true,
+   "reported_total": 10132,
+   "step_fees_equal_fee_component": true,
+   "step_fees_sum": 1000
+  },
+  "scenario": "controlled_target",
+  "scenario_version": "0.1.0",
+  "status": "complete",
+  "steps": [
+   {
+    "amount_stroops_in_scenario_asset": 66666667,
+    "basis": "assumed",
+    "description": "Actor's funder account sends each payer a float equal to that payer's largest payment",
+    "fee_note": "operation_count x base_fee_stroops_per_operation",
+    "fee_stroops": 200,
+    "index": 1,
+    "kind": "funding",
+    "operation_count": 2
+   },
+   {
+    "amount_stroops_in_scenario_asset": 100000000,
+    "basis": "assumed",
+    "description": "Payments payer -> target in the same asset; counts and total match the observation",
+    "fee_note": "operation_count x base_fee_stroops_per_operation",
+    "fee_stroops": 300,
+    "index": 2,
+    "kind": "payment",
+    "operation_count": 3
+   },
+   {
+    "amount_stroops_in_scenario_asset": 100000000,
+    "basis": "assumed",
+    "description": "Controlled target sends each payment amount back to its payer (not an observed event)",
+    "fee_note": "operation_count x base_fee_stroops_per_operation",
+    "fee_stroops": 300,
+    "index": 3,
+    "kind": "return",
+    "operation_count": 3
+   },
+   {
+    "amount_stroops_in_scenario_asset": 66666667,
+    "basis": "assumed",
+    "description": "Payers return the floats to the funder account",
+    "fee_note": "operation_count x base_fee_stroops_per_operation",
+    "fee_stroops": 200,
+    "index": 4,
+    "kind": "consolidation",
+    "operation_count": 2
+   }
+  ],
+  "trace_version": "0.1.0",
+  "unit": "XLM",
+  "unknown_inputs": [
+   {
+    "effect": "included as 0 and disclosed; the real cost may be higher",
+    "input": "other_nonrecoverable",
+    "state": "not provided; zero assumed"
+   },
+   {
+    "effect": "included as 0 and disclosed; the real cost may be higher",
+    "input": "external_service",
+    "state": "not provided; zero assumed"
+   }
+  ]
+ },
+ "coverage_report": {
+  "complete_means": "Complete = the walk reached the start of the requested period (or the end of the feed) with no source error and no page cap. Only classic payment operations to the target are collected; other activity is not covered.",
+  "errors": [],
+  "examined_window": {
+   "newest_record_at": "2026-12-27T22:47:25+00:00",
+   "note": "Records of any type seen in the feed; the feed is walked newest-first and stops at the period start.",
+   "oldest_record_at": "2026-12-27T22:46:45+00:00",
+   "stop_reason": "feed_exhausted"
+  },
+  "fee_payers": {
+   "fee_known": 3,
+   "fee_unknown": 0,
+   "not_looked_up": 0,
+   "transactions_total": 3
+  },
+  "funders": {
+   "looked_up": 2,
+   "not_looked_up": 0,
+   "observed": 2,
+   "unknown": 0
+  },
+  "ledger_range": {
+   "max": 6477596,
+   "min": 6477592,
+   "note": "Range of the ledgers of all counted transactions.",
+   "status": "from_looked_up_transactions",
+   "transactions_total": 3,
+   "transactions_with_ledger": 3
+  },
+  "limits": {
+   "relationships": {
+    "max_edges": 100,
+    "max_funder_lookups": 50,
+    "max_transaction_lookups": 200
+   }
+  },
+  "pagination": {
+   "max_pages": 50,
+   "page_limit": 200,
+   "pages_fetched": 2,
+   "records_seen": 7
+  },
+  "reasons": [],
+  "requested_period": {
+   "end_exclusive": "2026-12-28T00:00:00+00:00",
+   "start": "2026-12-27T00:00:00+00:00"
+  },
+  "source": {
+   "base_url": "https://horizon-testnet.stellar.org",
+   "collected_at": "2026-12-27T22:49:15.258931+00:00",
+   "name": "https://horizon-testnet.stellar.org"
+  },
+  "status": "complete",
+  "unknown_fields": [
+   "fee_account",
+   "fee_charged_stroops"
+  ],
+  "unsupported": [
+   "create_account: 1 operation(s) not counted"
+  ]
+ },
+ "evidence_version": "1.0",
+ "incomplete_reasons": [],
+ "input": {
+  "asset": {
+   "code": null,
+   "issuer": null,
+   "type": "native"
+  },
+  "costs": {
+   "annual_opportunity_rate": "0.05",
+   "base_fee_stroops_per_operation": 100,
+   "conversion": null,
+   "external_service_stroops": null,
+   "other_nonrecoverable_stroops": null
+  },
+  "end": "2026-12-28T00:00:00Z",
+  "network": "testnet",
+  "scenario": {
+   "consolidate_at_end": true,
+   "lock_days": "1",
+   "payers_needing_trustline": null
+  },
+  "start": "2026-12-27T00:00:00Z",
+  "target": "GB6AX3RU5CEF5S4PTDY2HKN3QUVTMT5PEA6AKGEUGGDZ3XADIJ2RCQKL"
+ },
+ "integrity": {
+  "algorithm": "sha256",
+  "canonicalization": "UTF-8 JSON; keys sorted; separators ',' and ':'; ensure_ascii=false; no NaN/Infinity; no floats; hash computed over the document without the 'integrity' block",
+  "hash": "dac4009ee76f4089e733869fcf66dbbcc87af288ec5d4acf5e394c54e2e79711"
+ },
+ "limitations": [
+  "Observations cover only classic payment operations collected from the named source within the stated coverage.",
+  "Estimates are model results for one defined plan under stated assumptions, not a proven minimum, proof of fraud, or a safety guarantee.",
+  "A hash detects file changes only; it does not prove correctness or completeness. Replay requires access to the source records."
+ ],
+ "observed": {
+  "duplicates_dropped": 0,
+  "excluded_counts": {
+   "not_to_target": 3
+  },
+  "measurements": {
+   "asset": {
+    "code": null,
+    "issuer": null,
+    "type": "native"
+   },
+   "daily": [
+    {
+     "day": "2026-12-27",
+     "distinct_payers": 2,
+     "payment_count": 3,
+     "volume_stroops": 100000000
+    }
+   ],
+   "distinct_payers": 2,
+   "payment_count": 3,
+   "self_payments": 0,
+   "volume_stroops": 100000000
+  },
+  "operation_ids": [
+   "27821045796843521",
+   "27821054386769921",
+   "27821062976724993"
+  ],
+  "operations": [
+   {
+    "amount_stroops": 33333334,
+    "created_at": "2026-12-27T22:47:00+00:00",
+    "operation_id": "27821045796843521",
+    "payer": "GBJTPOWCXJZM56ZYHEFTM3P4ZPVEUYGVV453A43HDEGPJGXMHRCB532F",
+    "source_url": "https://horizon-testnet.stellar.org/operations/27821045796843521",
+    "transaction_hash": "444d3f424dca1cbb56bca35a06a24398e563da3142ac78373166afd0830ec065"
+   },
+   {
+    "amount_stroops": 33333333,
+    "created_at": "2026-12-27T22:47:10+00:00",
+    "operation_id": "27821054386769921",
+    "payer": "GCE7UYR7YN3RNUBJOMTK5UXOYZGOAU7RBWFSIWLZYPI7S3GXZ7WELEZD",
+    "source_url": "https://horizon-testnet.stellar.org/operations/27821054386769921",
+    "transaction_hash": "b43b46efb5d0e12a08a7cc2f2c89e203beb19c07dede093a41f550a3b9e197e0"
+   },
+   {
+    "amount_stroops": 33333333,
+    "created_at": "2026-12-27T22:47:20+00:00",
+    "operation_id": "27821062976724993",
+    "payer": "GBJTPOWCXJZM56ZYHEFTM3P4ZPVEUYGVV453A43HDEGPJGXMHRCB532F",
+    "source_url": "https://horizon-testnet.stellar.org/operations/27821062976724993",
+    "transaction_hash": "1ea732079f1fbb9f3f49af41087a16bc77219a2de7d05f72d87991fcb72b6be4"
+   }
+  ],
+  "transaction_hashes": [
+   "1ea732079f1fbb9f3f49af41087a16bc77219a2de7d05f72d87991fcb72b6be4",
+   "444d3f424dca1cbb56bca35a06a24398e563da3142ac78373166afd0830ec065",
+   "b43b46efb5d0e12a08a7cc2f2c89e203beb19c07dede093a41f550a3b9e197e0"
+  ]
+ },
+ "relationships": {
+  "edges": [
+   {
+    "asset": {
+     "code": null,
+     "issuer": null,
+     "type": "native"
+    },
+    "kind": "observed",
+    "operation_ids": [
+     "27821045796843521",
+     "27821062976724993"
+    ],
+    "payment_count": 2,
+    "refs_truncated": false,
+    "source": "GBJTPOWCXJZM56ZYHEFTM3P4ZPVEUYGVV453A43HDEGPJGXMHRCB532F",
+    "source_urls": [
+     "https://horizon-testnet.stellar.org/operations/27821045796843521",
+     "https://horizon-testnet.stellar.org/operations/27821062976724993"
+    ],
+    "target": "GB6AX3RU5CEF5S4PTDY2HKN3QUVTMT5PEA6AKGEUGGDZ3XADIJ2RCQKL",
+    "volume_stroops": 66666667
+   },
+   {
+    "asset": {
+     "code": null,
+     "issuer": null,
+     "type": "native"
+    },
+    "kind": "observed",
+    "operation_ids": [
+     "27821054386769921"
+    ],
+    "payment_count": 1,
+    "refs_truncated": false,
+    "source": "GCE7UYR7YN3RNUBJOMTK5UXOYZGOAU7RBWFSIWLZYPI7S3GXZ7WELEZD",
+    "source_urls": [
+     "https://horizon-testnet.stellar.org/operations/27821054386769921"
+    ],
+    "target": "GB6AX3RU5CEF5S4PTDY2HKN3QUVTMT5PEA6AKGEUGGDZ3XADIJ2RCQKL",
+    "volume_stroops": 33333333
+   }
+  ],
+  "edges_total": 2,
+  "edges_truncated": false,
+  "fee_payers": [
+   {
+    "fee_account": "GBJTPOWCXJZM56ZYHEFTM3P4ZPVEUYGVV453A43HDEGPJGXMHRCB532F",
+    "fee_bump_transactions": 0,
+    "fee_charged_stroops": 200,
+    "transaction_count": 2
+   },
+   {
+    "fee_account": "GCE7UYR7YN3RNUBJOMTK5UXOYZGOAU7RBWFSIWLZYPI7S3GXZ7WELEZD",
+    "fee_bump_transactions": 0,
+    "fee_charged_stroops": 100,
+    "transaction_count": 1
+   }
+  ],
+  "funder_groups": {
+   "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR": 2
+  },
+  "funder_lookups_skipped": 0,
+  "funders": [
+   {
+    "account": "GBJTPOWCXJZM56ZYHEFTM3P4ZPVEUYGVV453A43HDEGPJGXMHRCB532F",
+    "funder": "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR",
+    "reason": "funder = source of create_account; with sponsorship the reserve payer may differ",
+    "source_url": "https://horizon-testnet.stellar.org/operations/27821020027043841",
+    "status": "observed"
+   },
+   {
+    "account": "GCE7UYR7YN3RNUBJOMTK5UXOYZGOAU7RBWFSIWLZYPI7S3GXZ7WELEZD",
+    "funder": "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR",
+    "reason": "funder = source of create_account; with sponsorship the reserve payer may differ",
+    "source_url": "https://horizon-testnet.stellar.org/operations/27821024322002945",
+    "status": "observed"
+   }
+  ],
+  "ledger_max": 6477596,
+  "ledger_min": 6477592,
+  "ledger_transactions": 3,
+  "limits": {
+   "max_edges": 100,
+   "max_funder_lookups": 50,
+   "max_transaction_lookups": 200
+  },
+  "notes": [
+   "Edges are observed payer->target payments only; no return or onward transfer is inferred.",
+   "A shared funder or fee payer does not show common control; separate ones do not show different people."
+  ],
+  "transactions_fee_unknown": [],
+  "transactions_not_looked_up": 0,
+  "transactions_total": 3
+ },
+ "scenario": {
+  "assumptions": [
+   {
+    "basis": "assumed",
+    "name": "controls_target",
+    "statement": "The actor controls the target, or the return of funds from it; this is not observed."
+   },
+   {
+    "basis": "assumed",
+    "name": "controls_payers",
+    "statement": "The actor already controls the payer accounts; account creation and reserves are out of scope (new-account scenario, later)."
+   },
+   {
+    "basis": "assumed",
+    "name": "payers_hold_fee_xlm",
+    "statement": "Payers and target hold enough native balance for fees and reserves; not costed or checked here."
+   },
+   {
+    "basis": "assumed",
+    "name": "payment_amounts",
+    "statement": "Volume is split evenly (remainder as +1 stroop on first payments); the historical amount distribution is not reproduced."
+   },
+   {
+    "basis": "assumed",
+    "name": "immediate_return",
+    "statement": "Each payment is returned before the payer's next one, so a payer's float equals its largest payment."
+   },
+   {
+    "basis": "assumed",
+    "name": "funds_return_possible",
+    "statement": "Funds sent to the target can be returned in the same asset (e.g. no clawback, authorization or trustline limit blocks it)."
+   },
+   {
+    "basis": "assumed",
+    "name": "other_nonrecoverable_assumed_zero",
+    "statement": "other_nonrecoverable not provided; zero is assumed and does not prove the real cost is zero."
+   },
+   {
+    "basis": "assumed",
+    "name": "external_service_assumed_zero",
+    "statement": "external_service not provided; zero is assumed and does not prove the real cost is zero."
+   }
+  ],
+  "conversion": null,
+  "intermediate_calculations": [
+   {
+    "amount_stroops": 1000,
+    "basis": "parameter",
+    "formula": "total_operations x base_fee_stroops_per_operation",
+    "inputs": {
+     "base_fee_stroops_per_operation": "100",
+     "total_operations": "10"
+    },
+    "intermediate": {
+     "exact": "1000"
+    },
+    "missing": [],
+    "name": "transaction_fees",
+    "note": "Inclusion fee only; surge pricing, Soroban resource fees and failed attempts are not modeled.",
+    "unit": "XLM"
+   },
+   {
+    "amount_stroops": 0,
+    "basis": "assumed",
+    "formula": "user-supplied amount",
+    "inputs": {},
+    "intermediate": {},
+    "missing": [],
+    "name": "other_nonrecoverable",
+    "note": "Not provided: zero is a disclosed assumption and does not mean the real cost is zero.",
+    "unit": "XLM"
+   },
+   {
+    "amount_stroops": 9132,
+    "basis": "assumed",
+    "formula": "locked_capital x annual_rate x lock_days / 365 [x xlm_per_asset_unit if asset is not native]",
+    "inputs": {
+     "annual_opportunity_rate": "0.05",
+     "asset": "native",
+     "lock_days": "1",
+     "locked_capital_stroops": "66666667"
+    },
+    "intermediate": {
+     "in_asset_stroops_exact": "9132.420136986301369863013699",
+     "xlm_stroops_exact": "9132.420136986301369863013699"
+    },
+    "missing": [],
+    "name": "capital_opportunity_cost",
+    "note": "Cost of locking recoverable principal; the principal itself is not counted as an expense.",
+    "unit": "XLM"
+   },
+   {
+    "amount_stroops": 0,
+    "basis": "assumed",
+    "formula": "user-supplied amount",
+    "inputs": {},
+    "intermediate": {},
+    "missing": [],
+    "name": "external_service",
+    "note": "Not provided: zero is a disclosed assumption and does not mean the real cost is zero.",
+    "unit": "XLM"
+   }
+  ],
+  "name": "controlled_target",
+  "parameters": {
+   "costs": {
+    "annual_opportunity_rate": "0.05",
+    "base_fee_stroops_per_operation": 100,
+    "conversion": null,
+    "external_service_stroops": null,
+    "other_nonrecoverable_stroops": null
+   },
+   "scenario": {
+    "consolidate_at_end": true,
+    "lock_days": "1",
+    "payers_needing_trustline": null
+   }
+  },
+  "plan": {
+   "feasibility": [
+    {
+     "item": "Operation count and fees per step under real Stellar rules",
+     "note": "Fees are charged per operation; batching, multi-source signing and the 100-operation transaction limit are not modeled.",
+     "status": "unverified"
+    },
+    {
+     "item": "Issued asset allows the plan (trustlines, authorization flags, clawback, limits)",
+     "note": "Native asset needs no trustline.",
+     "status": "not_applicable"
+    },
+    {
+     "item": "Rate limits and ledger throughput for the number of operations",
+     "note": "Testnet throughput and Horizon/RPC rate limits have not been measured.",
+     "status": "unverified"
+    },
+    {
+     "item": "Payer and target account availability and reserves",
+     "note": "Assumed controlled and funded; see assumptions.",
+     "status": "assumed"
+    },
+    {
+     "item": "Plan executed on Testnet",
+     "note": "This plan was not executed. One separate small native-asset example (docs/EXPERIMENT.md) ran on Testnet with fees equal to the expected value; that does not validate this plan or prove a minimum.",
+     "status": "unverified"
+    }
+   ],
+   "locked_capital_stroops": 66666667,
+   "reproduced": {
+    "payment_count": 3,
+    "unique_payers": 2,
+    "volume_stroops": 100000000
+   },
+   "steps": [
+    {
+     "amount_stroops": 66666667,
+     "basis": "assumed",
+     "description": "Actor's funder account sends each payer a float equal to that payer's largest payment",
+     "kind": "funding",
+     "operation_count": 2
+    },
+    {
+     "amount_stroops": 100000000,
+     "basis": "assumed",
+     "description": "Payments payer -> target in the same asset; counts and total match the observation",
+     "kind": "payment",
+     "operation_count": 3
+    },
+    {
+     "amount_stroops": 100000000,
+     "basis": "assumed",
+     "description": "Controlled target sends each payment amount back to its payer (not an observed event)",
+     "kind": "return",
+     "operation_count": 3
+    },
+    {
+     "amount_stroops": 66666667,
+     "basis": "assumed",
+     "description": "Payers return the floats to the funder account",
+     "kind": "consolidation",
+     "operation_count": 2
+    }
+   ],
+   "total_operations": 10
+  },
+  "result": {
+   "estimated_total_stroops": 10132,
+   "feasibility_validated": false,
+   "missing_inputs": [],
+   "statement": "Estimated cost of one defined imitation plan under the stated assumptions. It is not a proven minimum, not evidence that the target did this, and not a safety guarantee.",
+   "unit": "XLM"
+  },
+  "rounding": "ROUND_HALF_UP to 1 stroop, once per component",
+  "status": "complete",
+  "version": "0.1.0"
+ },
+ "scenario_player": {
+  "assumptions": [
+   "controls_target",
+   "controls_payers",
+   "payers_hold_fee_xlm",
+   "payment_amounts",
+   "immediate_return",
+   "funds_return_possible",
+   "other_nonrecoverable_assumed_zero",
+   "external_service_assumed_zero"
+  ],
+  "feasibility_validated": false,
+  "notice": "Every step is hypothetical: it is part of a model plan, not an observed event and not a record of what the target did.",
+  "observed_transactions_included": false,
+  "player_version": "0.1.0",
+  "reproduced": {
+   "payment_count": 3,
+   "unique_payers": 2,
+   "volume_stroops": 100000000
+  },
+  "scenario": "controlled_target",
+  "scenario_version": "0.1.0",
+  "status": "complete",
+  "step_count": 4,
+  "steps": [
+   {
+    "amount_asset": "native",
+    "amount_stroops": 66666667,
+    "basis": "assumed",
+    "cumulative_fee_note": "cumulative_operations x base_fee_stroops_per_operation (XLM stroops)",
+    "cumulative_fee_stroops": 200,
+    "cumulative_operations": 2,
+    "description": "Actor's funder account sends each payer a float equal to that payer's largest payment",
+    "hypothetical": true,
+    "index": 1,
+    "kind": "funding",
+    "operation_count": 2,
+    "opportunity_cost": "not_available_per_step"
+   },
+   {
+    "amount_asset": "native",
+    "amount_stroops": 100000000,
+    "basis": "assumed",
+    "cumulative_fee_note": "cumulative_operations x base_fee_stroops_per_operation (XLM stroops)",
+    "cumulative_fee_stroops": 500,
+    "cumulative_operations": 5,
+    "description": "Payments payer -> target in the same asset; counts and total match the observation",
+    "hypothetical": true,
+    "index": 2,
+    "kind": "payment",
+    "operation_count": 3,
+    "opportunity_cost": "not_available_per_step"
+   },
+   {
+    "amount_asset": "native",
+    "amount_stroops": 100000000,
+    "basis": "assumed",
+    "cumulative_fee_note": "cumulative_operations x base_fee_stroops_per_operation (XLM stroops)",
+    "cumulative_fee_stroops": 800,
+    "cumulative_operations": 8,
+    "description": "Controlled target sends each payment amount back to its payer (not an observed event)",
+    "hypothetical": true,
+    "index": 3,
+    "kind": "return",
+    "operation_count": 3,
+    "opportunity_cost": "not_available_per_step"
+   },
+   {
+    "amount_asset": "native",
+    "amount_stroops": 66666667,
+    "basis": "assumed",
+    "cumulative_fee_note": "cumulative_operations x base_fee_stroops_per_operation (XLM stroops)",
+    "cumulative_fee_stroops": 1000,
+    "cumulative_operations": 10,
+    "description": "Payers return the floats to the funder account",
+    "hypothetical": true,
+    "index": 4,
+    "kind": "consolidation",
+    "operation_count": 2,
+    "opportunity_cost": "not_available_per_step"
+   }
+  ],
+  "totals": {
+   "estimated_total_stroops": 10132,
+   "fee_stroops": 1000,
+   "operations": 10,
+   "unit": "XLM"
+  }
+ },
+ "source": {
+  "base_url": "https://horizon-testnet.stellar.org",
+  "collected_at": "2026-12-27T22:49:15.258931+00:00",
+  "coverage": "complete",
+  "kind": "Horizon /accounts/{id}/payments",
+  "pages_fetched": 2,
+  "partial_reasons": [],
+  "records_seen": 7,
+  "transaction_url_template": "https://horizon-testnet.stellar.org/transactions/{hash}",
+  "unsupported": [
+   "create_account: 1 operation(s) not counted"
+  ]
+ },
+ "unknown_fields": [
+  "fee_account",
+  "fee_charged_stroops"
+ ],
+ "versions": {
+  "evidence": "1.0",
+  "scenario": "0.1.0",
+  "scenario_name": "controlled_target"
+ },
+ "warnings": [
+  "Zero assumed for: other_nonrecoverable, external_service. Real costs may be higher.",
+  "Estimate for one defined plan under stated assumptions; not a proven minimum.",
+  "Plan feasibility is unverified (see feasibility checklist)."
+ ]
+}

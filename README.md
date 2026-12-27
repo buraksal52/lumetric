@@ -108,4 +108,4 @@ cargo test
 stellar contract build
 ```
 
-A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`); it is not the product contract. Demo records are not available yet.
+A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`); it is not the product contract. A backend demo with real Testnet input, evidence and operation links is described in [docs/DEMO.md](docs/DEMO.md) (records in `demo/records/`); a Testnet scenario experiment is in [docs/EXPERIMENT.md](docs/EXPERIMENT.md).

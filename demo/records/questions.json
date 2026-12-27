@@ -1,0 +1,27 @@
+{
+ "analysis_id": "2a71bc27-9ee7-4af5-bb38-1e4b0bdd2ede",
+ "questions": [
+  {
+   "evidence": [
+    "observations.activity.payment_count",
+    "observations.activity.distinct_payers",
+    "relationships.edges"
+   ],
+   "id": "payer_independence",
+   "kind": "payers",
+   "observation": "3 payments came from 2 distinct payer address(es). The largest payer address accounts for 66% of the volume.",
+   "question": "How do customers of this address typically pay, and can you describe which payer addresses belong to independent customers? (An address is not necessarily a person.)"
+  },
+  {
+   "evidence": [
+    "relationships.funder_groups",
+    "relationships.funders"
+   ],
+   "id": "shared_funder",
+   "kind": "relationships",
+   "observation": "2 of 2 payer address(es) with an observed funder were created by the same account.",
+   "question": "Is there a business reason for these accounts sharing a creator (for example a wallet provider or onboarding service)? A shared creator does not by itself show common control."
+  }
+ ],
+ "status": "complete"
+}

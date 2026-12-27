@@ -308,15 +308,15 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### DEMO-BE — Backend demo and delivery
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S5.4
 - Dependencies: API-01, REPORT-01
 - Description: Prepare a backend-only demo: run one supported analysis on real Testnet input; produce the analysis result, evidence JSON and operation/transaction links; write clean setup steps and check them; state limitations and unsupported capabilities; document the Soroban flow (if present) in a separate section.
 - Acceptance criteria: The backend demo can be followed without the dashboard. Setup instructions are clean and were tried, or the reason they were not is written. Verifiable transaction references exist. Unsupported capabilities are explicit. Anything not verified (clean-environment run, Testnet access) is stated as not verified.
 - Verification: Clean-environment check of the written steps, or record the blocker. Re-run the evidence hash check on the produced evidence file.
-- Result: —
-- Notes / blocker: Replaces the backend half of DEMO-01. No dependency on any UI task. Sections for COV-01, TRACE-01, PLAY-01, PLANCMP-02 or EXP-03 are added only if those tasks are DONE when this task is executed; they are not dependencies.
+- Result: Backend demo documented in `docs/DEMO.md` with saved records in `demo/records/` (analysis, evidence, plan, questions) produced by `demo/scripts/demo_backend.py` against a running uvicorn (clean venv, SQLite) on real Testnet input: target `GB6AX3RU…RCQKL`, period 2026-12-27 UTC. Result: status complete, coverage complete, 3 payments / 2 payers / 100,000,000 stroops, observed fees 300 for 3 transactions, ledger range 6477592–6477596, estimate 10,132 stroops, evidence hash independently recomputed (MATCH), the 3 operation links opened on Horizon and matched. Setup steps tried in a fresh Python 3.12.10 venv outside the repo: the README `pip install` line, `pytest` 152 passed, uvicorn `/health` ok. The Soroban flow is a separate section pointing to the CONTRACT-03 Testnet records. Includes COV-01, TRACE-01 and PLAY-01 outputs (all DONE). Verification: clean-environment check ran as described; not run on another machine/OS.
+- Notes / blocker: Follow-able without the dashboard. Limits written in the document: controlled example target (not organic activity), same machine, Python 3.11 untried, Mainnet and large-address behaviour unverified, contract steps not re-run for the demo document, Testnet may reset and break links. Agreement between observation and the experiment's planned values is by construction, not validation. PLANCMP-02 is not included (not done).
 
 ### DEMO-UI — Dashboard demo and delivery
 
