@@ -1,6 +1,7 @@
 """Runs one analysis: collect -> analyze -> scenario. Status always reflects what actually happened."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Callable
 
 from app.core.activity import compute_activity
@@ -27,9 +28,11 @@ def run_analysis(analysis_id: str, create: AnalysisCreate, repo: Repository, fet
         fetch, base_url = fetch_factory(req.network.value)
         repo.set_status(analysis_id, AnalysisStatus.COLLECTING)
         first_url = f"{base_url}/accounts/{req.target}/payments?order=desc&limit=200"
+        collected_at = datetime.now(timezone.utc).isoformat()
         col = collect_payments(req, first_url, fetch, source=base_url)
         if col.quality.coverage is Coverage.FAILED:
-            repo.set_result(analysis_id, {"quality": col.quality.model_dump(mode="json")})
+            repo.set_result(analysis_id, {"source": {"base_url": base_url, "collected_at": collected_at},
+                                          "data_quality": col.quality.model_dump(mode="json")})
             repo.set_status(analysis_id, AnalysisStatus.FAILED, "; ".join(col.quality.partial_reasons))
             return
 
@@ -45,8 +48,13 @@ def run_analysis(analysis_id: str, create: AnalysisCreate, repo: Repository, fet
         if rel.edges_truncated or rel.funder_lookups_skipped or rel.transactions_not_looked_up:
             reasons.append("relationship data truncated or not fully looked up")
         result = {
+            "source": {"base_url": base_url, "collected_at": collected_at},
             "observations": {"activity": activity.model_dump(mode="json"),
-                             "excluded": col.excluded, "duplicates_dropped": col.duplicates_dropped},
+                             "excluded": col.excluded, "duplicates_dropped": col.duplicates_dropped,
+                             "operations": [{"operation_id": p.operation_id, "transaction_hash": p.transaction_hash,
+                                             "created_at": p.created_at.isoformat(), "payer": p.payer,
+                                             "amount_stroops": p.amount_stroops, "source_url": p.source_url}
+                                            for p in col.payments]},
             "data_quality": col.quality.model_dump(mode="json"),
             "relationships": rel.model_dump(mode="json"),
             "scenario": scenario.model_dump(mode="json"),

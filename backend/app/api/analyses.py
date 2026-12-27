@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
+from app.core.evidence import EvidenceError, build_evidence
 from app.schemas.api import AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
 from app.services.analysis_service import run_analysis, to_request
 
@@ -36,3 +37,15 @@ def get_analysis(analysis_id: str, request: Request):
     if rec is None:
         raise HTTPException(status_code=404, detail="analysis not found")
     return rec
+
+
+@router.get("/{analysis_id}/evidence")
+def get_evidence(analysis_id: str, request: Request):
+    """Versioned evidence JSON with canonical hash. 404 unknown analysis; 409 if not finished."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    try:
+        return build_evidence(rec)
+    except EvidenceError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e

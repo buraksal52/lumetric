@@ -168,15 +168,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### REPORT-01 — Evidence file
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S3.3
 - Dependencies: API-02
 - Description: Produce evidence JSON with source coverage, identifiers, assumptions, intermediate calculations, and versions.
 - Acceptance criteria: Document canonical serialization/hash and accessible source references; do not claim the hash proves correctness.
 - Verification: Deterministic output and missing-record tests.
-- Result: —
-- Notes / blocker: —
+- Result: `GET /analyses/{id}/evidence` returns versioned evidence JSON (v1.0) built by `backend/app/core/evidence.py`: input, source and coverage, all counted operation ids with transaction hashes and operation URLs, relationships, scenario plan/parameters/assumptions/intermediate calculations/result, unknown fields, reasons, limitations, versions, and an integrity block (SHA-256 over canonical JSON without that block). Canonical serialization and the limits of the hash are documented in METHODOLOGY section 14. The analysis service now stores the operation list, source and collection time in the result. Verification: `backend/tests/test_evidence.py`, 6 tests (deterministic output; hash recomputed independently from the delivered JSON; tampering detected and key order irrelevant; floats rejected; 404 unknown / 409 unfinished; failed and partial evidence honest; missing-input evidence has no total); suite 83 passed. Live (Testnet, target `GA2SUSJJ…PEM4Y`, 2026-12-26..28): two requests byte-identical, hash recomputed outside the server matches, 8 operations, first 3 operation URLs resolved on Horizon and matched id, transaction hash and payer.
+- Notes / blocker: Ledger range is not captured (unknown_fields). The evidence embeds the stored operation list (up to the collector's 50-page cap), so large analyses make large files. Replay needs live access to the source; Testnet resets can invalidate references. The hash is not a signature (no signer/key). Evidence is for finished analyses only.
 
 ### REPORT-02 — Comparison and follow-up questions
 
