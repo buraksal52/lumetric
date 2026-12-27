@@ -84,15 +84,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DATA-04 — Relationships and flow data
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S1.4
 - Dependencies: DATA-02, DISC-03
 - Description: Produce available funder, fee-payer, and in-scope transfer relationships with source references.
 - Acceptance criteria: Unknowns are separate; an unobserved return is never emitted as an observed edge.
 - Verification: Known/unknown relationship fixtures and non-duplicated transaction-fee checks.
-- Result: —
-- Notes / blocker: —
+- Result: `backend/app/core/relationships.py` (`build_relationships`): (1) observed payer->target edges aggregated per payer with operation ids and source URLs, plus truncation flags (max edges/refs); no edge is ever emitted for a return or onward transfer; (2) first-known funder per payer via first account operation: OBSERVED only for `create_account`, otherwise UNKNOWN with a reason (sponsorship start, lookup failure, none found), with unlooked payers beyond the lookup limit disclosed; (3) fee payers from /transactions, each transaction counted once (fee_charged summed per fee_account, fee-bump count), failed lookups listed as unknown and not guessed. Verification: `backend/tests/test_relationships.py`, 5 fixture tests (observed edges only, known/unknown funders, fee once for a tx with two ops, unknown tx fee excluded, truncation/limit disclosure, empty); suite 38 passed. Live Testnet check (target `GA2SUSJJ…PEM4Y`, native, 2026-12-26..28 UTC): 7 payments, 2 payers/edges, both funders observed (same Testnet friendbot creator), 2 fee payers, 7 transactions, report fee sum 700 stroops = independent sum 700.
+- Notes / blocker: Funder is the create_account source; with sponsorship the reserve payer may differ (caveat in record, not resolved). Accounts whose first operation is not create_account stay unknown. Muxed accounts, fee refunds and contract-address payers are unsupported/unverified. Fee and funder lookups cost one HTTP request per payer/transaction (bounded by max_lookups for funders; fee lookups are unbounded and need a limit in API-01 for large histories). Live example is a low-volume Testnet target; the shared funder is the friendbot creator, which says nothing about identity.
 
 ### MODEL-01 — First scenario contract
 
