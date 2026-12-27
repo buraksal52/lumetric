@@ -6,7 +6,7 @@ Cost-to-Fake is designed as a decision-support system for grant, cashback, and i
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; Sprint 2 (scenario contract, cost components, result status, sensitivity) is implemented and unit-tested on fixtures only, without any Testnet execution of a scenario plan. Sprint 3 adds the analysis API (`/analyses`, SQLite history, evidence JSON with hash, comparison, follow-up questions), verified with fixtures and live Testnet runs. There is no dashboard yet (Sprint 4 is handled separately). Sprint 5 (branch `sprint-5-soroban`) adds the optional reward-gate contract (campaign, attestation, claim, refund) and a Python client, verified with contract unit tests and a Testnet run; DEMO-01 waits for the dashboard. Sprint 6 (library level, same branch): sponsored-fee, new-account and third-party-target scenarios and a SAC-transfer adapter, tested with fixtures; none is wired to the API. Per-task status lives in [docs/BACKLOG.md](docs/BACKLOG.md); discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet, performance at scale, or the reward-gate contract.
+**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; Sprint 2 (scenario contract, cost components, result status, sensitivity) is implemented and unit-tested on fixtures. Sprint 3 adds the analysis API (`/analyses`, SQLite history, evidence JSON with hash, comparison, follow-up questions), verified with fixtures and live Testnet runs. Sprint 4 adds the React dashboard, checked in a browser against live Testnet data. Sprint 5 adds the optional reward-gate contract (campaign, attestation, claim, refund) and a Python client, verified with contract unit tests and a Testnet run. Sprint 6 adds sponsored-fee, new-account and third-party-target scenarios and a SAC-transfer adapter (library level). Later work (coverage report, calculation trace, scenario player, plan comparison, Testnet experiment, backend demo) is recorded per task in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet or performance at scale.
 
 ## Why?
 
@@ -62,10 +62,10 @@ React + Vite; FastAPI + Python; Horizon and other verified Stellar data tools as
 
 ## Setup and demo status
 
-Implemented so far (Sprints 0–3): Horizon payment collection, activity metrics and timeline, observed relationships, the controlled-target scenario with cost components, result status and sensitivity, and an API with SQLite history, evidence JSON, comparison and follow-up questions (no UI, no product contract). Endpoints: `POST /analyses`, `GET /analyses`, `GET /analyses/{id}`, `GET /analyses/{id}/evidence`, `GET /analyses/{id}/questions`, `POST /analyses/compare`, `GET /health`. The sensitivity function exists as library code but has no endpoint yet; there is no authentication. Commands below were run on macOS with Python 3.12 and Node 24.
+Implemented so far (Sprints 0–3): Horizon payment collection, activity metrics and timeline, observed relationships, the controlled-target scenario with cost components, result status and sensitivity, and an API with SQLite history, evidence JSON, comparison and follow-up questions (no product contract), plus the dashboard (input form, flow graph, timeline, data quality, cost and sensitivity, grant comparison, questions, history, evidence download). Endpoints: `POST /analyses`, `GET /analyses`, `GET /analyses/{id}`, `GET /analyses/{id}/evidence`, `GET /analyses/{id}/questions`, `POST /analyses/{id}/sensitivity`, `POST /analyses/compare`, `GET /health`. There is no authentication. Commands below were run on macOS with Python 3.12 and Node 24.
 
 ```text
-backend/     FastAPI app (GET /health only) plus tested library code:
+backend/     FastAPI app and tested library code:
              app/schemas/analysis.py     normalized models (period, asset, payment, data quality)
              app/stellar/horizon_client.py  minimal Horizon client
              app/core/collector.py       target payment collection (pagination, filters, partial status)
@@ -75,13 +75,13 @@ backend/     FastAPI app (GET /health only) plus tested library code:
              app/core/costs.py, sensitivity.py  cost components, parameter sensitivity
              app/core/evidence.py, comparison.py, questions.py  evidence JSON + hash, comparison, follow-up questions
              app/api/, services/, storage/  endpoints, analysis pipeline, in-memory and SQLite repositories
-frontend/    React + Vite skeleton: static placeholder page
+frontend/    React + Vite dashboard (calls the API through the Vite /api proxy; API_URL overrides http://127.0.0.1:8000)
 contracts/   reward_gate contract (soroban-sdk 30.1.0): campaign + deposit, attest, claim, refund; trusts one attestor
 demo/        discovery scripts (demo/scripts/disc0*.py); fixtures/ is empty
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
 
-Backend (verified: `pytest` 90 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
+Backend (verified: `pytest` 92 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
 
 ```bash
 cd backend
@@ -91,13 +91,14 @@ python -m pytest -q
 uvicorn app.main:app --reload   # serves /health, /analyses (verified); history DB path from DATABASE_URL, default ./cost_to_fake.db
 ```
 
-Frontend (verified: `npm run build` succeeds; `npm run dev` served HTTP 200):
+Frontend (verified: `npm run build` and `npm test` succeed; needs Node 22.6+ for the tests and the backend running for data):
 
 ```bash
 cd frontend
 npm install
+npm test
 npm run build
-npm run dev
+npm run dev    # http://localhost:5173
 ```
 
 Contract (verified: `cargo test` 1 passed; `stellar contract build` succeeds; needs Rust with the `wasm32v1-none` target and Stellar CLI 30.x):

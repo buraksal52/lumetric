@@ -1,6 +1,6 @@
 # Cost-to-Fake — Roadmap
 
-Status: Plan. Phase 0 (discovery and skeleton), Phase 1 (activity analysis on Testnet data, library level) Phase 2 (scenario engine, fixture-tested, not executed on Testnet) and Phase 3 (API, history, evidence, comparison) are complete per `BACKLOG.md`. Later phases are not started; their implementation and integrations are not assumed complete. This status line can lag the branches; `BACKLOG.md` (including its Branch status section) is authoritative.
+Status: Plan. Phases 0–4 (discovery, activity analysis, scenario engine, API and reporting, dashboard) are complete per `BACKLOG.md`; later phases are tracked task by task there. This status line can lag; `BACKLOG.md` is authoritative.
 
 ## Product direction
 

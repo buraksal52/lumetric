@@ -6,15 +6,13 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ## Documentation completed
 
-- Architecture, methodology, and project description drafts were prepared. Sprints 0–1 have since been implemented and verified (see task Results); the scenario engine, API, dashboard, evidence output and product contract have no implementation and no Testnet validation.
+- Architecture, methodology, and project description drafts were prepared. Sprints 0–1 have since been implemented and verified (see task Results); see each task for the current state. The product contract is not implemented.
 
-## Branch status (recorded 2026-12-28)
+## Branch status (updated 2026-12-28)
 
-Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5af`) contains separate work that this branch does not have; nothing was merged or cherry-picked, and the records here are not changed to match it.
+`origin/main` (commit `6b5b5af`, dashboard UI-01..UI-05 and `POST /analyses/{id}/sensitivity`) was merged into `sprint-5-soroban` under INT-01; `main` itself was not modified. Task statuses below are those of the integrated branch. UI-01..UI-05 results were written by the dashboard track and re-checked only by building and testing the frontend on the integrated branch (see INT-01).
 
-- On `origin/main` only: UI-01..UI-05 recorded DONE there (dashboard), and `POST /analyses/{id}/sensitivity`. In this branch UI-01..UI-05 stay TODO and the sensitivity endpoint does not exist (the engine function exists). Reconciliation is INT-01.
-- On this branch only: CONTRACT-01..03 (reward-gate contract, Python client, Testnet run) and MODEL-05..07, DATA-05 (Sprint 6 library code).
-- Absent on both: `GET /analyses/{id}/flow` (see API-03), `POST /campaigns/{id}/attest` (see CONTRACT-04), API exposure of the Sprint 6 scenarios and of plan comparison (see PLANCMP-02).
+- Still absent after the merge until their own tasks are done: see API-03 (`GET /analyses/{id}/flow`), CONTRACT-04 (`POST /campaigns/{id}/attest`) and PLANCMP-02 (plan comparison and Sprint 6 scenarios in the API).
 
 ## Tasks
 
@@ -200,62 +198,62 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### UI-01 — Input and overview
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S4.1
 - Dependencies: API-01
 - Description: Show address/period/asset form, metrics, and analysis status.
 - Acceptance criteria: Errors and partial data are visible; fixtures are not presented as real data.
 - Verification: Controlled user flow and status checks.
-- Result: —
-- Notes / blocker: —
+- Result: Address/network/asset/UTC period form with shortcuts, assumption inputs (nothing prefilled; an explicit button fills labelled example values), status polling, metrics, errors. Browser checks ran on 2026-12-27/28 (UTC dates in data) in headless Chrome against the local API and Horizon Testnet, using a controlled target funded by friendbot (3 payer accounts, 5 payments, 95.75 XLM); fixture states were injected only into the test browser. The browser scripts are not in the repository. Verified: Invalid address message; live run reached complete with 95.75 XLM / 5 payments / 3 payers; missing inputs shown as partial with estimate 'unknown'; partial and failed fixtures visibly flagged, failed shows no metrics; issued-asset (USDC) and empty-period live runs; API-down and unknown-id messages; 390px width without horizontal overflow. `npm run build` (tsc + vite) succeeds.
+- Notes / blocker: UI language is English, matching backend messages. The hero animation is decorative and labelled 'illustration, not data'.
 
 ### UI-02 — Flow and relationships
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S4.2
 - Dependencies: DATA-04, API-01
 - Description: Show observed/assumed edges and funder/fee-payer summaries.
 - Acceptance criteria: Observed-edge sources open; assumed edges are explicitly labeled and coverage/unknowns are visible.
 - Verification: Check both edge types and missing-data display on an example report.
-- Result: —
-- Notes / blocker: —
+- Result: Flow graph of observed payer->target edges with per-operation source links, separately styled assumed return edges and plan steps with a show/hide toggle, funder and fee-payer summaries. Verified: Live report: 2 source links on the selected edge, 4 assumed steps, 3 assumed return edges that disappear when hidden; empty period shows an empty state. `npm run build` (tsc + vite) succeeds.
+- Notes / blocker: Graph shows the 10 largest payers and says so when there are more; truncation with >10 payers was not exercised in the browser.
 
 ### UI-03 — Timeline and data quality
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S4.3
 - Dependencies: DATA-03, API-01
 - Description: Show daily activity chart and observed/assumed/missing panel.
 - Acceptance criteria: Daily distinct addresses are not period totals; a spike is not an accusation.
 - Verification: Date, empty-state, and partial-data displays.
-- Result: —
+- Result: Daily volume/payments/payer-address bar chart and a measured/assumed/missing panel. Verified: Live two-day period, empty period and partial fixture displayed; note states daily payer counts are not summable and a spike is not evidence. `npm run build` (tsc + vite) succeeds.
 - Notes / blocker: —
 
 ### UI-04 — Cost and sensitivity display
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S4.4
 - Dependencies: MODEL-04, API-01
 - Description: Show cost breakdown, assumptions, and effects of changed parameters.
 - Acceptance criteria: Unit and status are visible; estimate is not presented as a minimum or safety guarantee.
 - Verification: Check an example calculation and parameter change.
-- Result: —
+- Result: Cost breakdown, assumptions, warnings/feasibility and parameter what-if via new POST /analyses/{id}/sensitivity (documented in ARCHITECTURE section 7). Verified: pytest 92 passed (2 new endpoint tests: original record unchanged, 404/409/422). Live: fee 100->200 changed the estimate 0.055249->0.055409 XLM. `npm run build` (tsc + vite) succeeds.
 - Notes / blocker: —
 
 ### UI-05 — Grant, questions, and history
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S4.5
 - Dependencies: REPORT-02, API-02
 - Description: Implement positive reward comparison, follow-up questions, and history/compatibility display.
 - Acceptance criteria: The ratio is not fraud probability; warn on differences in rate, parameters, and versions.
 - Verification: Zero reward, different units, and incompatible analysis checks.
-- Result: —
+- Result: Grant ratio (BigInt, manual rate for other units), follow-up questions, history with filter and two-row comparison showing compatibility issues, evidence download. Verified: npm test 4 passed (exact formatting, zero reward, unit without rate, missing estimate). Live: zero rejected, USD without rate rejected, ratio with manual rate; incompatible comparison flagged; 2 questions; evidence file downloaded with hash. `npm run build` (tsc + vite) succeeds.
 - Notes / blocker: —
 
 ### CONTRACT-01 — Campaign and reward contract
@@ -380,15 +378,15 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### INT-01 — Branch integration check
 
-- Status: IN_PROGRESS
+- Status: DONE
 - Priority: P1
 - Sprint: S7.1
 - Dependencies: —
 - Description: Record the state of `sprint-5-soroban` against `origin/main`, then (only after the user decides to integrate) reconcile them and run both test suites.
 - Acceptance criteria: A written difference list exists (features, endpoints, docs). If integration is performed, conflicts in docs/BACKLOG.md and docs/ARCHITECTURE.md are resolved without dropping any task result, and backend tests and the frontend build pass on the integrated branch.
 - Verification: `git diff` between the branches; backend `pytest`; frontend `npm test` and `npm run build` after integration.
-- Result: —
-- Notes / blocker: Needs a user decision to merge. The documentation task of 2026-12-28 performed no merge or cherry-pick. Known difference at that date: `origin/main` has UI-01..05 recorded DONE and `POST /analyses/{id}/sensitivity`; this branch has CONTRACT-01..03 and Sprint 6 work.
+- Result: `origin/main` (6b5b5af: dashboard UI-01..05, `POST /analyses/{id}/sensitivity`) merged into `sprint-5-soroban` with a merge commit; conflicts only in README.md, docs/ARCHITECTURE.md and docs/ROADMAP.md (status lines), resolved by combining both sides; docs/BACKLOG.md and `backend/app/api/analyses.py` merged automatically with no task result dropped. Difference list: main had UI-01..05 (React dashboard in `frontend/`) and the sensitivity endpoint; this branch had CONTRACT-01..03, Sprint 6 library code, coverage/trace/player/comparison work, the Testnet experiment and the backend demo. Verification on the integrated branch: backend `pytest` 154 passed (152 + the 2 sensitivity tests from main); frontend `npm test` 4 passed; `npm run build` (tsc + vite) succeeded. `main` was not modified; nothing was pushed to it.
+- Notes / blocker: UI-01..05 statuses and their browser verification come from the dashboard track; here they were re-checked only by building and testing the frontend, not by re-running the browser checks. The merge into `main` itself remains the user's decision.
 
 ### COV-01 — Coverage and missing-data report
 

@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 from pydantic import BaseModel
+from typing import Any
+
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
 from app.core.comparison import compare_records
 from app.core.player import build_player
 from app.core.questions import generate_questions
+from app.core.scenarios.result import ScenarioResult
+from app.core.sensitivity import SensitivityResult, run_sensitivity
 from app.core.evidence import EvidenceError, build_evidence
 from app.schemas.api import AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
 from app.services.analysis_service import run_analysis, to_request
@@ -67,6 +71,25 @@ def get_questions(analysis_id: str, request: Request):
     if rec is None:
         raise HTTPException(status_code=404, detail="analysis not found")
     return {"analysis_id": rec.id, "status": rec.status.value, "questions": generate_questions(rec.result)}
+
+
+class SensitivityBody(BaseModel):
+    changes: dict[str, Any]
+
+
+@router.post("/{analysis_id}/sensitivity", response_model=SensitivityResult)
+def sensitivity(analysis_id: str, body: SensitivityBody, request: Request):
+    """Recalculate with changed parameters; nothing is stored and the original record is untouched."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    scenario = (rec.result or {}).get("scenario")
+    if not scenario:
+        raise HTTPException(status_code=409, detail="analysis has no scenario result to vary")
+    try:
+        return run_sensitivity(ScenarioResult.model_validate(scenario), body.changes)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
 
 
 @router.post("/compare")
