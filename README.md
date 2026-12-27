@@ -6,7 +6,7 @@ Cost-to-Fake is designed as a decision-support system for grant, cashback, and i
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** Design stage. This documentation does not claim that implementation, integrations, tests, performance, or contract deployment are complete.
+**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; there is no scenario engine, API flow, dashboard, or product contract yet. Per-task status lives in [docs/BACKLOG.md](docs/BACKLOG.md); discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet, performance at scale, or the reward-gate contract.
 
 ## Why?
 
@@ -57,26 +57,32 @@ React + Vite; FastAPI + Python; Horizon and other verified Stellar data tools as
 
 - [Architecture](docs/ARCHITECTURE.md): components, dashboard, data flow, API sketch, repository structure, and validation sequence.
 - [Methodology](docs/METHODOLOGY.md): observed metrics, scenario model, cost components, limitations, and checks.
+- [Discovery notes](docs/DISCOVERY.md): Testnet evidence for payment data, funders, fee payers, contract activity, and Python–Soroban.
 - [Roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), and [sprints](docs/SPRINTS.md): implementation planning and progress tracking.
 
 ## Setup and demo status
 
-Only a repository skeleton exists (DISC-01). There is no analysis logic, Horizon integration, scenario engine, or contract yet. Commands below were run on macOS with Python 3.12 and Node 24.
+Implemented so far (Sprints 0–1): Horizon payment collection, activity metrics and timeline, and observed relationships, all as library code with tests (no API endpoints beyond `/health`, no UI, no scenario/cost engine, no product contract). Commands below were run on macOS with Python 3.12 and Node 24.
 
 ```text
-backend/     FastAPI skeleton: GET /health only
+backend/     FastAPI app (GET /health only) plus tested library code:
+             app/schemas/analysis.py     normalized models (period, asset, payment, data quality)
+             app/stellar/horizon_client.py  minimal Horizon client
+             app/core/collector.py       target payment collection (pagination, filters, partial status)
+             app/core/activity.py        volume, count, distinct payers, daily timeline
+             app/core/relationships.py   observed edges, funders, fee payers
 frontend/    React + Vite skeleton: static placeholder page
 contracts/   reward_gate skeleton (soroban-sdk 30.1.0, spike `ping` fn only; no reward logic)
-demo/        empty fixtures/ and scripts/
+demo/        discovery scripts (demo/scripts/disc0*.py); fixtures/ is empty
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
 
-Backend (verified: `pytest` 1 passed):
+Backend (verified: `pytest` 38 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
 
 ```bash
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
-pip install fastapi uvicorn httpx pytest
+pip install fastapi uvicorn httpx pydantic stellar-sdk pytest
 python -m pytest -q
 uvicorn app.main:app --reload   # serves GET /health (verified: returned {"status":"ok"})
 ```

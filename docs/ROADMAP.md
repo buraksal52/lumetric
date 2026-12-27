@@ -1,6 +1,6 @@
 # Cost-to-Fake — Roadmap
 
-Status: Plan. Implementation and integrations are not assumed complete.
+Status: Plan. Phase 0 (discovery and skeleton) and Phase 1 (activity analysis on Testnet data, library level) are complete per `BACKLOG.md`. Later phases are not started; their implementation and integrations are not assumed complete.
 
 ## Product direction
 

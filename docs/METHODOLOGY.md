@@ -1,6 +1,6 @@
 # Cost-to-Fake — Calculation Methodology
 
-Status: Design. Formulae and the scenario plan have not yet been verified through a Testnet implementation.
+Status: Design. Section 2 (observations) is implemented and tested on Testnet data; sections 3–7 (scenario, cost, sensitivity, evidence) are not yet implemented, and no scenario plan has been validated on Testnet.
 
 ## 1. Question
 
@@ -92,3 +92,9 @@ Distinguish complete data with a model estimate, partial/missing data, failed an
 ## 9. Open technical questions
 
 Data-access limits for large histories; reliable fee-bump and fee-payer identification; funder records; interpretation of contract events; and actual Testnet plan, reserve, and setup costs require implementation and verification.
+
+## 10. Implementation notes for observations (Sprint 1)
+
+- `payment_count`, `volume` and `unique_payers` are computed from collected, deduplicated, successful `payment` operations to the target in the selected asset; amounts are integer stroops (7 decimals), days are UTC calendar days, and period-wide distinct payers come from the set over the whole period.
+- Payments where the payer is the target (self-payments) are included in the counts and reported separately; whether to exclude them is an open methodology decision, not yet taken.
+- Fees are taken once per transaction. A funder is "observed" only when the account's first operation is `create_account`; otherwise it is unknown.

@@ -1,6 +1,6 @@
 # Cost-to-Fake — Technical Architecture
 
-Status: Design document. Implementation and integrations have not yet been verified.
+Status: Design document. Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. The scenario engine, API, dashboard, evidence output and reward-gate contract are not implemented.
 
 ## 1. Purpose and scope
 
@@ -174,3 +174,12 @@ Checks include successful/failed and different-asset operations; pagination and 
 - How will transaction count, asset setup, returns, reserves, and fees work under actual Stellar rules for the chosen scenario?
 - Which critical gaps must cause an attestor to refuse submission?
 - What demo scale, team allocation, and delivery order fit available capacity?
+
+## 13. Findings from Sprints 0–1 (Testnet, 2026-12-27; details in `DISCOVERY.md`)
+
+- Horizon `/accounts/{id}/payments`: cursor pagination, `limit` max 200; `start_time`/`end_time` are **not** honored, so the `[start, end)` period is filtered client-side while walking newest-first. Failed transactions are excluded by default (the `transaction_successful` flag is still checked). The feed also contains other types (`create_account`, path payments, `invoke_host_function`); only `payment` is counted, others are reported as unsupported.
+- Fees are per transaction and come from `/transactions/{hash}` (`fee_account`, `fee_charged`, fee-bump fields); the first-known funder comes from the account's first operation and is established only for `create_account` (sponsored creation is ambiguous).
+- Contract activity: only SAC transfers via `asset_balance_changes` were observed; general contract support and x402 detection remain unverified.
+- Python + `stellar-sdk` can simulate, sign, send and poll Soroban transactions on Testnet (spike contract and a SAC transfer). No product contract logic exists.
+- Implemented module layout so far: `schemas/analysis.py`, `stellar/horizon_client.py`, `core/collector.py`, `core/activity.py`, `core/relationships.py`; `contract_client.py` and others in section 10 are not yet created.
+- Open decisions partly answered: source access/performance limits for large addresses, muxed accounts, fee refunds and Mainnet behaviour are still unknown; fee lookups need an explicit bound in the API flow.

@@ -6,7 +6,7 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ## Documentation completed
 
-- Architecture, methodology, and project description drafts were prepared; no product code or Testnet validation is claimed complete.
+- Architecture, methodology, and project description drafts were prepared. Sprints 0–1 have since been implemented and verified (see task Results); the scenario engine, API, dashboard, evidence output and product contract have no implementation and no Testnet validation.
 
 ## Tasks
 
@@ -349,3 +349,4 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 ## Update log
 
 - Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.
+- Sprint 0 (DISC-01..03) and Sprint 1 (DATA-01..04) completed with tests and Testnet checks; README, ARCHITECTURE, METHODOLOGY, ROADMAP and DISCOVERY updated to match. Sprint 2 not started at this entry.
