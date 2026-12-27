@@ -24,19 +24,19 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DISC-02 — Payment data discovery
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S0.2
 - Dependencies: DISC-01
 - Description: Use a small Testnet query to check target-payment fields, pagination, asset identification, and period coverage.
 - Acceptance criteria: Record source, example reference, available/missing fields, and limits.
 - Verification: Testnet response or evidence of an access blocker.
-- Result: —
-- Notes / blocker: —
+- Result: Horizon Testnet queried (live, 2026-12-27). Source, example op references, available/missing fields, pagination, asset identification and limits recorded in `docs/DISCOVERY.md` (DISC-02). Key findings: cursor pagination, limit max 200, server-side start_time ignored (period must be filtered client-side), failed txs excluded by default, fee data only via /transactions/{hash}.
+- Notes / blocker: Probe script `demo/scripts/disc02_payments.py`. Not verified: rate limits, large-address performance, long-period coverage, muxed accounts, fee-bump resolution, path-payment handling. Examples are Testnet-only and may vanish on a Testnet reset.
 
 ### DISC-03 — Relationship and integration discovery
 
-- Status: TODO
+- Status: IN_PROGRESS
 - Priority: P0
 - Sprint: S0.3
 - Dependencies: DISC-01
