@@ -464,7 +464,7 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### EXP-02 — Testnet experiment: execute the plan
 
-- Status: TODO
+- Status: IN_PROGRESS
 - Priority: P1
 - Sprint: S8.2
 - Dependencies: EXP-01
