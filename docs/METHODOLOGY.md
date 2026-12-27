@@ -98,3 +98,15 @@ Data-access limits for large histories; reliable fee-bump and fee-payer identifi
 - `payment_count`, `volume` and `unique_payers` are computed from collected, deduplicated, successful `payment` operations to the target in the selected asset; amounts are integer stroops (7 decimals), days are UTC calendar days, and period-wide distinct payers come from the set over the whole period.
 - Payments where the payer is the target (self-payments) are included in the counts and reported separately; whether to exclude them is an open methodology decision, not yet taken.
 - Fees are taken once per transaction. A funder is "observed" only when the account's first operation is `create_account`; otherwise it is unknown.
+
+## 11. Controlled-target plan contract (`controlled_target` v0.1.0, MODEL-01)
+
+Code: `backend/app/core/scenarios/controlled_target.py`. Input: observed `payment_count` (P), `unique_payers` (N), `volume` (V, stroops) and asset; parameters `payers_needing_trustline` (issued assets only), `lock_days`, `consolidate_at_end`. Missing parameters are listed in `missing_parameters` and never defaulted. No costs are computed in this version of the contract.
+
+Steps (all assumed, none observed): (1) trustline setup for payers lacking one (issued assets); (2) funding: N transfers, each payer receiving a float equal to its largest payment; (3) P payments payer to target, amounts `V // P` with the remainder as +1 stroop on the first payments, payer `i mod N`; (4) P returns target to payer, assuming each payment is returned before the payer's next one; (5) optional consolidation: N transfers of the floats back to the funder. Operation count = trustlines + N + P + P + N (consolidation on). Locked capital = sum of the floats (recoverable principal, not an expense).
+
+Reproduced: P, N and V exactly. Not reproduced: timestamps, daily shape, amount distribution, payer identities. Assumed: actor controls target and payers, payers hold fee/reserve XLM, funds can be returned in the asset. Out of scope here: new-account creation/reserves, sponsored fees, third-party targets.
+
+Small example (not real data): P = 3, N = 2, V = 10.0000000 XLM → amounts 3.3333334, 3.3333333, 3.3333333; payer 0 pays amounts 1 and 3, payer 1 pays amount 2; floats 3.3333334 + 3.3333333 = 6.6666667 XLM locked; operations 2 funding + 3 payments + 3 returns + 2 consolidation = 10.
+
+Feasibility checklist (status at this version): per-operation fees, batching and the 100-operation limit under real rules: unverified; issued-asset flags (authorization, clawback, trustline limits): unverified for issued assets, not applicable for native; rate limits/throughput: unverified; payer and target availability/reserves: assumed; plan executed on Testnet: unverified. One working Testnet execution would still not prove a minimum.

@@ -96,15 +96,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### MODEL-01 — First scenario contract
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S2.1
 - Dependencies: DATA-01
 - Description: Define controlled-target plan steps, reproduced metrics, prerequisites, and parameters.
 - Acceptance criteria: Observations and assumptions are separate; do not claim a true minimum or validated feasibility.
 - Verification: Review the plan with a small example and a feasibility checklist.
-- Result: —
-- Notes / blocker: —
+- Result: Scenario contract `controlled_target` v0.1.0 in `backend/app/core/scenarios/controlled_target.py`: `Observations` (from activity metrics), `ScenarioParameters`, `build_plan` -> `ScenarioPlan` with ordered steps (trustline setup, funding, payments, returns, optional consolidation) and operation counts, reproduced metrics (count, unique payers, volume exactly), locked capital, explicit assumptions, missing parameters, feasibility checklist, limitations (no minimum / validity claim). Plan and small worked example documented in METHODOLOGY section 11. Verification: `backend/tests/test_scenario.py`, 6 tests (small example reproduces P/N/V exactly with 10 operations and 6.6666667 XLM locked; observations vs assumptions separated; issued-asset trustline parameter; missing lock_days; zero payments and invalid observations rejected; determinism and int64-max volume); suite 44 passed.
+- Notes / blocker: Modeling choices to review: payers and target are assumed already controlled (account creation/reserves deferred to MODEL-06), amounts split evenly, immediate return after each payment so float = largest payment, unlimited consolidation back to a funder account. No cost is computed (MODEL-02). The plan has not been executed on Testnet and operation/fee rules (batching, 100-op limit) are unverified.
 
 ### MODEL-02 — Cost components
 
