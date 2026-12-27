@@ -36,15 +36,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DISC-03 — Relationship and integration discovery
 
-- Status: IN_PROGRESS
+- Status: DONE
 - Priority: P0
 - Sprint: S0.3
 - Dependencies: DISC-01
 - Description: Investigate funder, fee payer, contract activity, and Python–Soroban interaction through separate small experiments.
 - Acceptance criteria: Mark each topic verified/partial/unknown with evidence or blocker; do not invent unavailable data.
 - Verification: Per experiment, record result and Testnet reference or error.
-- Result: —
-- Notes / blocker: —
+- Result: Four separate Testnet experiments, details in `docs/DISCOVERY.md` (DISC-03). Funder: partial (create_account `funder` verified; sponsored creation ambiguous). Fee payer/fee-bump: verified for Horizon fields (tx `6bef4e68…263ebb`). Contract activity: partial (SAC transfers via `asset_balance_changes`, op `27807263246921729`; custom contract events unknown). Python–Soroban: verified for RPC read/simulate and SAC transfer submit (tx `12d87c022fbb4cd6c9be081200d26b1f1e37ea4f394a7f2c7bd006326a332cfc`, SUCCESS); no custom contract built.
+- Notes / blocker: Rust/cargo/Stellar CLI not installed, so contract build/deploy is unverified (relevant to CONTRACT-01+). Friendbot rejects Python's default urllib User-Agent (403). Throwaway Testnet keys were in memory only, none stored. Unknown: muxed/fee refunds, funders other than create_account, generic contract events, x402.
 
 ### DATA-01 — Normalized data models
 

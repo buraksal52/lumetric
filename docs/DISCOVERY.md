@@ -37,3 +37,38 @@ Issued assets: `asset_type` (`credit_alphanum4`/`credit_alphanum12`) + `asset_co
 ### Result summary
 
 Verified: payment fields, issued/native asset identification, cursor pagination, page limit, failed-transaction handling, absence of server-side time filter. Not verified: rate limits, large-address performance, muxed accounts, fee-bump resolution, path-payment handling, long-period coverage.
+
+## DISC-03 — Relationship and integration discovery (Testnet, 2026-12-27)
+
+Each topic is a separate experiment. Status vocabulary: verified / partial / unknown. Scripts: `demo/scripts/disc03_soroban.py` (exp. 4); exp. 1–3 were ad-hoc read-only Horizon queries on the endpoints named below.
+
+| # | Topic | Status |
+|---|---|---|
+| 1 | Funder (first known funder of an account) | **partial** |
+| 2 | Fee payer / fee-bump | **verified** for Horizon-visible fields; resolution rules beyond that unknown |
+| 3 | Contract activity | **partial** (SAC asset transfers only) |
+| 4 | Python–Soroban interaction | **verified** for RPC read and SAC transfer submit; custom contract **unknown** |
+
+### 1. Funder — partial
+
+- `GET /accounts/{id}/operations?order=asc&limit=1` returns the first operation; if it is `create_account`, the `funder` field names the creator. Example: `GAIPQXYC…C6MLE` was created by `GAIH3ULL…ZNSR` (starting balance 10000 XLM; this is the Testnet friendbot's creator account), op `27807155872608257`, tx `90f091d3…c232`.
+- Among 12 recent payers sampled: 7 first ops were `create_account` (6 funded by the same `GAIH3ULL…` account), 5 started with `begin_sponsoring_future_reserves`. In the sponsored case (e.g. `GBBYRKHT…2TBN`, tx `12673f9f…6d09`) the `create_account` op follows in the same transaction; `funder` is that op's source, and the reserve payer is the sponsor. Whether those are the same party, and who economically funded the balance, was **not** resolved.
+- Not verified: accounts that received their first funds some other way than `create_account` (e.g. a payment cannot create an account, but account history may be pre-reset or merged), accounts re-created after `account_merge`, and a "first funder" notion beyond account creation. A shared funder is not proof of common control, and a friendbot funder says nothing about a person. Report unknown when the first operation is not `create_account`.
+
+### 2. Fee payer and fee-bump — verified (observed fields)
+
+- `GET /transactions/{hash}` exposes `fee_account`, `source_account`, `fee_charged`, `max_fee`, `operation_count`, and for fee-bumps `fee_bump_transaction` + `inner_transaction`. In 200 recent global transactions, 20 were fee-bumps and in exactly those 20 `fee_account != source_account`. Example fee-bump tx `6bef4e68…263ebb` (fee_account `GAFT2AW6…BFGV`, inner source `GDMDPWSH…GDDM`, fee_charged 200, max_fee 20000, 1 operation).
+- The fee is charged **per transaction**, not per operation; `operation_count` is separate. Fee accounting must therefore be taken from the transaction once (consistent with the "count fees once" rule). `fee_charged` can differ from `max_fee`, and for Soroban transactions it includes resource fees (e.g. 6942 stroops for the SAC transfer below).
+- Not verified: muxed fee accounts, fee refunds, and how fee-bump relates to other fee-payer relationships at scale. A different fee payer is not itself suspicious.
+
+### 3. Contract activity — partial
+
+- Horizon's account payments feed includes `invoke_host_function` operations with an `asset_balance_changes` array (`type: transfer`, `from`, `to`, asset, `amount`). All 64 invoke ops in a 200-record global sample carried it. Example op `27807263246921729` (USDC transfer from contract `CBX657PJ…POMEH` to `GAWLAXVX…Y5DQ`); `/operations/{id}/effects` shows `contract_debited` + `account_credited`. The account feed of the receiving account does contain this op.
+- 0 of the sampled classic `payment` ops had a `C…` destination.
+- So Stellar Asset Contract (SAC) transfers visible through `asset_balance_changes` are partially observable. Arbitrary contract events (custom tokens, application logic) were **not** examined; no generic contract-address support is claimed. x402-specific detection is unknown. `DATA-05` stays deferred.
+
+### 4. Python–Soroban interaction — verified (limited)
+
+- With `stellar-sdk` 17.1.0 against `https://soroban-testnet.stellar.org`: `getHealth` = healthy; `getLatestLedger` works; a read-only `simulateTransaction` of native-asset SAC `balance(account)` (SAC id `CDLZFC3S…GCYSC`) returned a result and `min_resource_fee` 7166 stroops.
+- Write path (`--submit`, throwaway keys in memory only, funded by Testnet friendbot): SAC `transfer` of 1 XLM, prepared with simulation, signed, sent, polled to `SUCCESS`. Tx `12d87c02…2cfc` in ledger 6474407: https://horizon-testnet.stellar.org/transactions/12d87c022fbb4cd6c9be081200d26b1f1e37ea4f394a7f2c7bd006326a332cfc (fee_charged 6942, one `invoke_host_function`, balance change 1 XLM as expected).
+- Environment issues found: `friendbot.stellar.org` returns HTTP 403 (error 1010) for Python's default `urllib` User-Agent; a generic UA works. Rust, cargo and the Stellar CLI are not installed here, so **no custom Soroban contract was built, deployed or invoked**; contract authorization, attestation and refund flows remain unverified (CONTRACT-01..03).
