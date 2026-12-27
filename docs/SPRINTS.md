@@ -2,7 +2,7 @@
 
 Product: Analyze existing Stellar activity and report scenario costs for selected metrics. The user decides; Soroban is optional.
 
-Each subsprint targets one observable outcome. BACKLOG.md is the single source for task status; statuses are not duplicated here. If dependencies are missing, mark the task BLOCKED. No time or team estimate has been set. S5.4 is the core demo and does not require S5.1–S5.3; present Soroban separately if available.
+Each subsprint targets one observable outcome. BACKLOG.md is the single source for task status; statuses are not duplicated here. If dependencies are missing, mark the task BLOCKED. No time or team estimate has been set. S5.4 (backend demo, DEMO-BE) is the core demo and does not require S5.1–S5.3 or any UI task; S5.5 (dashboard demo, DEMO-UI) depends on the dashboard tasks. Present Soroban separately if available. Sprints 7–10 were added on 2026-12-28; their order follows the dependencies in BACKLOG.md.
 
 ## Shared workflow and completion
 
@@ -300,17 +300,29 @@ Each subsprint targets one observable outcome. BACKLOG.md is the single source f
 
 **Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `CONTRACT-03`.
 
-### S5.4 — Core demo and delivery (DEMO-01)
+### S5.4 — Backend demo and delivery (DEMO-BE; replaces the backend part of DEMO-01)
 
-**Goal and tasks:** Prepare real Testnet input, evidence, limitations, setup, and reporting demo; present Soroban separately if available.
+**Goal and tasks:** Prepare a backend-only demo: run one supported analysis on real Testnet input; produce the analysis result, evidence JSON and operation/transaction links; write clean setup steps and check them; state limitations and unsupported capabilities; document the Soroban flow (if present) in a separate section.
 
-**Dependencies:** UI-05, REPORT-01
+**Dependencies:** API-01, REPORT-01
 
-**Acceptance criteria:** Clean setup instructions and verifiable transaction references exist; unsupported capabilities are explicit.
+**Acceptance criteria:** The backend demo can be followed without the dashboard. Setup instructions are clean and were tried, or the reason they were not is written. Verifiable transaction references exist. Unsupported capabilities are explicit. Anything not verified (clean-environment run, Testnet access) is stated as not verified.
 
-**Verification:** Clean-environment check or record the blocker.
+**Verification:** Clean-environment check of the written steps, or record the blocker. Re-run the evidence hash check on the produced evidence file.
 
-**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `DEMO-01`.
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `DEMO-BE`.
+
+### S5.5 — Dashboard demo and delivery (DEMO-UI; replaces the dashboard part of DEMO-01)
+
+**Goal and tasks:** Demonstrate the analysis flow through the dashboard built on the dashboard track; verify the dashboard works against the real API; prepare demo screens or a video flow.
+
+**Dependencies:** UI-01, UI-02, UI-03, UI-04, UI-05, API-01, API-02
+
+**Acceptance criteria:** The dashboard runs against the real API with real Testnet data (not fixtures presented as real). Demo screens or a video script exist. Limits and unverified parts are stated.
+
+**Verification:** Run the dashboard against the local API and a real Testnet target; record what was checked and what was not.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `DEMO-UI`.
 
 ## Sprint 6 — Additional scenarios: if time permits
 
@@ -361,6 +373,194 @@ Each subsprint targets one observable outcome. BACKLOG.md is the single source f
 **Verification:** Supported contract fixture and Testnet reference.
 
 **Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `DATA-05`.
+
+## Sprint 7 — Integration and backend explainability
+
+### S7.1 — Branch integration check (INT-01)
+
+**Goal and tasks:** Record the state of `sprint-5-soroban` against `origin/main`, then (only after the user decides to integrate) reconcile them and run both test suites.
+
+**Dependencies:** —
+
+**Acceptance criteria:** A written difference list exists (features, endpoints, docs). If integration is performed, conflicts in docs/BACKLOG.md and docs/ARCHITECTURE.md are resolved without dropping any task result, and backend tests and the frontend build pass on the integrated branch.
+
+**Verification:** `git diff` between the branches; backend `pytest`; frontend `npm test` and `npm run build` after integration.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `INT-01`.
+
+### S7.2 — Coverage and missing-data report (COV-01)
+
+**Goal and tasks:** Close the gaps in what the report says about data reach. Already present (do not rebuild): coverage status, pages fetched, records seen, partial reasons, unknown and unsupported fields, funder and fee-payer known/unknown records, source URL and collection time. Gaps to examine and fill if feasible: requested period versus the window actually examined (oldest and newest record reached), ledger range (evidence currently lists it as unknown), applied limits (page cap, per-page limit, lookup limits) and errors as structured fields, not only text.
+
+**Dependencies:** DATA-02, API-01, REPORT-01
+
+**Acceptance criteria:** A report states the requested period, the examined window, the source, the ledger range or the fact that it is unavailable, pagination status, applied limits and encountered errors. The word complete is used only when period and pagination coverage can be verified under the collection rules; inaccessible fields are listed, never estimated.
+
+**Verification:** Fixture tests for complete, page-capped, source-error and empty-period cases; one live Testnet check of the new fields against an independent walk.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `COV-01`.
+
+### S7.3 — Step-by-step calculation trace data (TRACE-01)
+
+**Goal and tasks:** Make the origin of the total traceable. Already present (do not rebuild): plan steps with operation counts, cost components with formula, inputs, intermediate values, unit, basis and missing inputs, disclosed zero assumptions, and the assumptions list in the evidence. Gaps to examine and fill: attribute operations and the fee component to each plan step; show observed fees (from fee lookups) and scenario-estimated fees as separate, labeled values with a note on why they are not like-for-like; link each component to the steps and assumptions it uses; list unknown inputs explicitly.
+
+**Dependencies:** MODEL-02, MODEL-03, REPORT-01
+
+**Acceptance criteria:** From the report or API output a user can follow the total through steps, components, inputs and assumptions. Observed and estimated fees are separate. No unknown input appears as a silent zero.
+
+**Verification:** Fixture tests: totals equal the sum of traced parts; missing input shown as unknown; observed fees unavailable or partial are labeled so. One live check.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `TRACE-01`.
+
+### S7.4 — Scenario player data (backend) (PLAY-01)
+
+**Goal and tasks:** Expose the existing scenario plan as ordered data a frontend can step through: index, step kind, description, operation count, amount if any, basis (assumed, parameter, observed) and cumulative operation count. Add a cumulative fee only when the fee parameter is known (cumulative operations x fee); otherwise report it as unknown. Step-level opportunity cost is not modeled and is reported as not available.
+
+**Dependencies:** MODEL-01, MODEL-03
+
+**Acceptance criteria:** Output is ordered and marked as assumed (hypothetical) at every step; it contains no observed transactions mixed into the steps. Unknown values are labeled unknown, not zero.
+
+**Verification:** Fixture tests for native and issued assets, missing fee, zero payments; response matches the plan used for the total.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `PLAY-01`.
+
+### S7.5 — Scenario plan comparison library (PLANCMP-01)
+
+**Goal and tasks:** Compare existing scenario results on the same observation: controlled_target, sponsored_fee, new_account, third_party_target. Do not rewrite these engines. Needs an adapter because sponsored_fee returns its own result type. Each row shows plan name, version, cost, unit, data status, assumptions, validation status and missing inputs.
+
+**Dependencies:** MODEL-03, MODEL-05, MODEL-06, MODEL-07
+
+**Acceptance criteria:** A plan with a missing required parameter shows no cost. Results that are not directly comparable (different cost meaning, such as sponsor-borne fees or different data status) are flagged. A lower estimate is named only among compared, comparable plans, with wording that it is not a global minimum or a safety guarantee.
+
+**Verification:** Unit tests: missing parameter, partial data, sponsor split, mixed units, only one comparable plan.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `PLANCMP-01`.
+
+### S7.6 — Plan comparison output (API and evidence) (PLANCMP-02)
+
+**Goal and tasks:** Expose plan comparison through the API and include it in the evidence, with the Sprint 6 scenarios reachable from an analysis (parameters supplied by the caller).
+
+**Dependencies:** PLANCMP-01, API-01, REPORT-01, INT-01
+
+**Acceptance criteria:** Output matches PLANCMP-01 rules, is deterministic, and is part of the hashed evidence when requested. Missing parameters yield `missing_inputs`, not numbers.
+
+**Verification:** API tests with fixtures; one live Testnet run.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `PLANCMP-02`.
+
+## Sprint 8 — Testnet scenario experiment
+
+### S8.1 — Testnet experiment: preconditions and plan export (EXP-01)
+
+**Goal and tasks:** Define the preconditions and the exact transaction plan of one small, controlled, native-asset controlled_target example: accounts and funding source, observation values used, scenario parameters, expected operation count and expected fees, how results will be recorded. Provide a script or export that turns the engine's plan into this list without touching the network.
+
+**Dependencies:** MODEL-01, MODEL-03, DISC-03
+
+**Acceptance criteria:** A reviewer can read the planned transactions, preconditions and expected numbers before anything runs. Testnet only; no real funds. Issued assets are out of scope unless added as a separate task.
+
+**Verification:** Run the export on the example observation and compare its counts with the engine's total operations.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `EXP-01`.
+
+### S8.2 — Testnet experiment: execute the plan (EXP-02)
+
+**Goal and tasks:** Run the planned funding, payments, returns and consolidation with controlled Testnet accounts; record network, dates, transaction ids and outcomes.
+
+**Dependencies:** EXP-01
+
+**Acceptance criteria:** Every executed step has a transaction id and result recorded. Failures are recorded as failures. Only Testnet is used; throwaway keys are never stored in the repository.
+
+**Verification:** Horizon lookup of each recorded transaction.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `EXP-02`.
+
+### S8.3 — Testnet experiment: estimate versus observed (EXP-03)
+
+**Goal and tasks:** Compare expected and observed operation counts and fees (`fee_charged` per transaction), explain differences, and update the scenario feasibility wording honestly.
+
+**Dependencies:** EXP-02, DATA-04
+
+**Acceptance criteria:** A written comparison exists with every difference explained or marked unexplained. The report states that Testnet fees are not Mainnet fees and that one working example does not show a minimum cost or cover other attacks.
+
+**Verification:** Independent recomputation of observed totals from Horizon.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `EXP-03`.
+
+## Sprint 9 — Dashboard additions (frontend, dashboard track)
+
+### S9.1 — Dashboard: coverage and missing-data view (COV-UI)
+
+**Goal and tasks:** Show the COV-01 data in the dashboard, separate from scenario assumptions.
+
+**Dependencies:** COV-01, UI-03
+
+**Acceptance criteria:** Requested period, examined window, source, ledger range (or unavailable), pagination, limits, errors and the complete/partial/failed reason are visible; partial data is never labeled complete.
+
+**Verification:** Browser check with complete, partial, failed and empty examples.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `COV-UI`.
+
+### S9.2 — Dashboard: calculation trace view (TRACE-UI)
+
+**Goal and tasks:** Show the trace: steps, components, formulas, inputs, observed versus estimated fees, assumptions and unknowns.
+
+**Dependencies:** TRACE-01, UI-04
+
+**Acceptance criteria:** A user can follow the total from the screen; unknown inputs are not shown as zero; observed and estimated fees are visibly separate.
+
+**Verification:** Browser check with a complete result and a missing-input result.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `TRACE-UI`.
+
+### S9.3 — Dashboard: scenario player (PLAY-UI)
+
+**Goal and tasks:** Let the user step through the plan with previous/next controls. Observed transactions and hypothetical steps are shown separately. No animation engine is required.
+
+**Dependencies:** PLAY-01, UI-02
+
+**Acceptance criteria:** Every step is labeled hypothetical; first and last step behave correctly; unknown cumulative values are shown as unknown.
+
+**Verification:** Browser check of stepping, first/last step and a missing-fee case.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `PLAY-UI`.
+
+### S9.4 — Dashboard: plan comparison view (PLANCMP-UI)
+
+**Goal and tasks:** Show the plan comparison table with assumptions and validation status.
+
+**Dependencies:** PLANCMP-02, UI-04
+
+**Acceptance criteria:** Missing-parameter plans show no cost; non-comparable rows are flagged; the lowest-estimate wording follows PLANCMP-01.
+
+**Verification:** Browser check with one missing-parameter plan and one non-comparable plan.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `PLANCMP-UI`.
+
+## Sprint 10 — Optional API connections
+
+### S10.1 — Flow endpoint decision (API-03)
+
+**Goal and tasks:** Decide whether `GET /analyses/{id}/flow` is needed. It is listed in ARCHITECTURE section 7 and absent on both branches; the dashboard on `origin/main` reads flow data from the analysis record. Either implement it with source-referenced observed edges and separately marked assumed steps, or correct the architecture sketch.
+
+**Dependencies:** DATA-04, API-01, INT-01
+
+**Acceptance criteria:** The decision is recorded. If implemented: observed and assumed edges are separate and source links resolve. If dropped: ARCHITECTURE section 7 no longer lists it.
+
+**Verification:** API test with fixtures, or a documentation consistency check.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `API-03`.
+
+### S10.2 — Optional attestation endpoint (CONTRACT-04)
+
+**Goal and tasks:** Add `POST /campaigns/{id}/attest` for authorized integration only, using the existing Python contract client and evidence rules (refuse unless evidence verifies and is complete).
+
+**Dependencies:** CONTRACT-03, REPORT-01
+
+**Acceptance criteria:** An unauthorized call is rejected; a partial or tampered evidence file never produces a submission; contract errors are returned as errors.
+
+**Verification:** API tests with a fake RPC server; one Testnet run.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `CONTRACT-04`.
 
 ## Agent task template
 

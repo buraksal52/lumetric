@@ -8,6 +8,14 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 - Architecture, methodology, and project description drafts were prepared. Sprints 0–1 have since been implemented and verified (see task Results); the scenario engine, API, dashboard, evidence output and product contract have no implementation and no Testnet validation.
 
+## Branch status (recorded 2026-12-28)
+
+Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5af`) contains separate work that this branch does not have; nothing was merged or cherry-picked, and the records here are not changed to match it.
+
+- On `origin/main` only: UI-01..UI-05 recorded DONE there (dashboard), and `POST /analyses/{id}/sensitivity`. In this branch UI-01..UI-05 stay TODO and the sensitivity endpoint does not exist (the engine function exists). Reconciliation is INT-01.
+- On this branch only: CONTRACT-01..03 (reward-gate contract, Python client, Testnet run) and MODEL-05..07, DATA-05 (Sprint 6 library code).
+- Absent on both: `GET /analyses/{id}/flow` (see API-03), `POST /campaigns/{id}/attest` (see CONTRACT-04), API exposure of the Sprint 6 scenarios and of plan comparison (see PLANCMP-02).
+
 ## Tasks
 
 ### DISC-01 — Repository skeleton
@@ -288,7 +296,7 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DEMO-01 — Core demo and delivery
 
-- Status: BLOCKED
+- Status: DEFERRED
 - Priority: P0
 - Sprint: S5.4
 - Dependencies: UI-05, REPORT-01
@@ -296,7 +304,31 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Acceptance criteria: Clean setup instructions and verifiable transaction references exist; unsupported capabilities are explicit.
 - Verification: Clean-environment check or record the blocker.
 - Result: —
-- Notes / blocker: Depends on UI-05 (Sprint 4), which another team member is doing on a different track; not started here.
+- Notes / blocker: SPLIT on 2026-12-28 (documentation task): replaced by DEMO-BE (backend demo, no UI dependency) and DEMO-UI (dashboard demo). This record is kept for history and is not DONE; no demo work was performed under it. Previous note, kept: Depends on UI-05 (Sprint 4), which another team member is doing on a different track; not started here.
+
+### DEMO-BE — Backend demo and delivery
+
+- Status: TODO
+- Priority: P0
+- Sprint: S5.4
+- Dependencies: API-01, REPORT-01
+- Description: Prepare a backend-only demo: run one supported analysis on real Testnet input; produce the analysis result, evidence JSON and operation/transaction links; write clean setup steps and check them; state limitations and unsupported capabilities; document the Soroban flow (if present) in a separate section.
+- Acceptance criteria: The backend demo can be followed without the dashboard. Setup instructions are clean and were tried, or the reason they were not is written. Verifiable transaction references exist. Unsupported capabilities are explicit. Anything not verified (clean-environment run, Testnet access) is stated as not verified.
+- Verification: Clean-environment check of the written steps, or record the blocker. Re-run the evidence hash check on the produced evidence file.
+- Result: —
+- Notes / blocker: Replaces the backend half of DEMO-01. No dependency on any UI task. Sections for COV-01, TRACE-01, PLAY-01, PLANCMP-02 or EXP-03 are added only if those tasks are DONE when this task is executed; they are not dependencies.
+
+### DEMO-UI — Dashboard demo and delivery
+
+- Status: TODO
+- Priority: P0
+- Sprint: S5.5
+- Dependencies: UI-01, UI-02, UI-03, UI-04, UI-05, API-01, API-02
+- Description: Demonstrate the analysis flow through the dashboard built on the dashboard track; verify the dashboard works against the real API; prepare demo screens or a video flow.
+- Acceptance criteria: The dashboard runs against the real API with real Testnet data (not fixtures presented as real). Demo screens or a video script exist. Limits and unverified parts are stated.
+- Verification: Run the dashboard against the local API and a real Testnet target; record what was checked and what was not.
+- Result: —
+- Notes / blocker: Replaces the dashboard half of DEMO-01. Dashboard items COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI are shown only if DONE at that time; they are not dependencies. If real data is shown, the backend API integration used must be recorded.
 
 ### MODEL-05 — Sponsored-fee scenario
 
@@ -346,9 +378,190 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Result: `sac_transfers_from_operation` (`backend/app/stellar/sac_transfers.py`) parses SAC `transfer` entries of `invoke_host_function.asset_balance_changes` into `SacTransfer`; everything else is returned as `unsupported` with a reason. Verification: `backend/tests/test_sac_transfers.py` 6 tests incl. the real Testnet op `27807263246921729` saved as fixture (3.0000000 USDC, contract -> account); live run on that op parsed 1 transfer; live sample of 200 latest Testnet operations: 156 invoke ops, 106 without balance changes (unsupported), 69 transfers parsed (a null `asset_balance_changes` seen live is handled); full backend suite 126 passed.
 - Notes / blocker: Scope is SAC transfers only; custom contracts, other events and x402 remain unsupported and unverified; no generic contract-address support is claimed. Adapter is not wired into the collector or metrics: whether SAC transfers count as payments is an open decision for the user.
 
+### INT-01 — Branch integration check
+
+- Status: TODO
+- Priority: P1
+- Sprint: S7.1
+- Dependencies: —
+- Description: Record the state of `sprint-5-soroban` against `origin/main`, then (only after the user decides to integrate) reconcile them and run both test suites.
+- Acceptance criteria: A written difference list exists (features, endpoints, docs). If integration is performed, conflicts in docs/BACKLOG.md and docs/ARCHITECTURE.md are resolved without dropping any task result, and backend tests and the frontend build pass on the integrated branch.
+- Verification: `git diff` between the branches; backend `pytest`; frontend `npm test` and `npm run build` after integration.
+- Result: —
+- Notes / blocker: Needs a user decision to merge. The documentation task of 2026-12-28 performed no merge or cherry-pick. Known difference at that date: `origin/main` has UI-01..05 recorded DONE and `POST /analyses/{id}/sensitivity`; this branch has CONTRACT-01..03 and Sprint 6 work.
+
+### COV-01 — Coverage and missing-data report
+
+- Status: TODO
+- Priority: P1
+- Sprint: S7.2
+- Dependencies: DATA-02, API-01, REPORT-01
+- Description: Close the gaps in what the report says about data reach. Already present (do not rebuild): coverage status, pages fetched, records seen, partial reasons, unknown and unsupported fields, funder and fee-payer known/unknown records, source URL and collection time. Gaps to examine and fill if feasible: requested period versus the window actually examined (oldest and newest record reached), ledger range (evidence currently lists it as unknown), applied limits (page cap, per-page limit, lookup limits) and errors as structured fields, not only text.
+- Acceptance criteria: A report states the requested period, the examined window, the source, the ledger range or the fact that it is unavailable, pagination status, applied limits and encountered errors. The word complete is used only when period and pagination coverage can be verified under the collection rules; inaccessible fields are listed, never estimated.
+- Verification: Fixture tests for complete, page-capped, source-error and empty-period cases; one live Testnet check of the new fields against an independent walk.
+- Result: —
+- Notes / blocker: Observed data only; no scenario assumptions in this report. Ledger range may need transaction lookups; if that is too costly or impossible, record it as unavailable.
+
+### TRACE-01 — Step-by-step calculation trace data
+
+- Status: TODO
+- Priority: P1
+- Sprint: S7.3
+- Dependencies: MODEL-02, MODEL-03, REPORT-01
+- Description: Make the origin of the total traceable. Already present (do not rebuild): plan steps with operation counts, cost components with formula, inputs, intermediate values, unit, basis and missing inputs, disclosed zero assumptions, and the assumptions list in the evidence. Gaps to examine and fill: attribute operations and the fee component to each plan step; show observed fees (from fee lookups) and scenario-estimated fees as separate, labeled values with a note on why they are not like-for-like; link each component to the steps and assumptions it uses; list unknown inputs explicitly.
+- Acceptance criteria: From the report or API output a user can follow the total through steps, components, inputs and assumptions. Observed and estimated fees are separate. No unknown input appears as a silent zero.
+- Verification: Fixture tests: totals equal the sum of traced parts; missing input shown as unknown; observed fees unavailable or partial are labeled so. One live check.
+- Result: —
+- Notes / blocker: Do not invent per-step costs the model does not compute; opportunity cost is a whole-plan component and stays one.
+
+### PLAY-01 — Scenario player data (backend)
+
+- Status: TODO
+- Priority: P1
+- Sprint: S7.4
+- Dependencies: MODEL-01, MODEL-03
+- Description: Expose the existing scenario plan as ordered data a frontend can step through: index, step kind, description, operation count, amount if any, basis (assumed, parameter, observed) and cumulative operation count. Add a cumulative fee only when the fee parameter is known (cumulative operations x fee); otherwise report it as unknown. Step-level opportunity cost is not modeled and is reported as not available.
+- Acceptance criteria: Output is ordered and marked as assumed (hypothetical) at every step; it contains no observed transactions mixed into the steps. Unknown values are labeled unknown, not zero.
+- Verification: Fixture tests for native and issued assets, missing fee, zero payments; response matches the plan used for the total.
+- Result: —
+- Notes / blocker: Where the data is served (new read endpoint or an evidence section) is decided in the task and recorded. Independent of any UI task.
+
+### PLANCMP-01 — Scenario plan comparison library
+
+- Status: TODO
+- Priority: P2
+- Sprint: S7.5
+- Dependencies: MODEL-03, MODEL-05, MODEL-06, MODEL-07
+- Description: Compare existing scenario results on the same observation: controlled_target, sponsored_fee, new_account, third_party_target. Do not rewrite these engines. Needs an adapter because sponsored_fee returns its own result type. Each row shows plan name, version, cost, unit, data status, assumptions, validation status and missing inputs.
+- Acceptance criteria: A plan with a missing required parameter shows no cost. Results that are not directly comparable (different cost meaning, such as sponsor-borne fees or different data status) are flagged. A lower estimate is named only among compared, comparable plans, with wording that it is not a global minimum or a safety guarantee.
+- Verification: Unit tests: missing parameter, partial data, sponsor split, mixed units, only one comparable plan.
+- Result: —
+- Notes / blocker: Not an optimizer; it never searches for plans. Library level; exposure is PLANCMP-02.
+
+### PLANCMP-02 — Plan comparison output (API and evidence)
+
+- Status: TODO
+- Priority: P2
+- Sprint: S7.6
+- Dependencies: PLANCMP-01, API-01, REPORT-01, INT-01
+- Description: Expose plan comparison through the API and include it in the evidence, with the Sprint 6 scenarios reachable from an analysis (parameters supplied by the caller).
+- Acceptance criteria: Output matches PLANCMP-01 rules, is deterministic, and is part of the hashed evidence when requested. Missing parameters yield `missing_inputs`, not numbers.
+- Verification: API tests with fixtures; one live Testnet run.
+- Result: —
+- Notes / blocker: Depends on INT-01 because it edits the shared API module that also changed on `origin/main`.
+
+### EXP-01 — Testnet experiment: preconditions and plan export
+
+- Status: TODO
+- Priority: P1
+- Sprint: S8.1
+- Dependencies: MODEL-01, MODEL-03, DISC-03
+- Description: Define the preconditions and the exact transaction plan of one small, controlled, native-asset controlled_target example: accounts and funding source, observation values used, scenario parameters, expected operation count and expected fees, how results will be recorded. Provide a script or export that turns the engine's plan into this list without touching the network.
+- Acceptance criteria: A reviewer can read the planned transactions, preconditions and expected numbers before anything runs. Testnet only; no real funds. Issued assets are out of scope unless added as a separate task.
+- Verification: Run the export on the example observation and compare its counts with the engine's total operations.
+- Result: —
+- Notes / blocker: Does not execute anything. Pre-run estimates are recorded before execution so they cannot be adjusted afterwards.
+
+### EXP-02 — Testnet experiment: execute the plan
+
+- Status: TODO
+- Priority: P1
+- Sprint: S8.2
+- Dependencies: EXP-01
+- Description: Run the planned funding, payments, returns and consolidation with controlled Testnet accounts; record network, dates, transaction ids and outcomes.
+- Acceptance criteria: Every executed step has a transaction id and result recorded. Failures are recorded as failures. Only Testnet is used; throwaway keys are never stored in the repository.
+- Verification: Horizon lookup of each recorded transaction.
+- Result: —
+- Notes / blocker: If Testnet is unreachable or friendbot refuses, the task stays BLOCKED or partial with the reason; an unexecuted plan is never described as validated.
+
+### EXP-03 — Testnet experiment: estimate versus observed
+
+- Status: TODO
+- Priority: P1
+- Sprint: S8.3
+- Dependencies: EXP-02, DATA-04
+- Description: Compare expected and observed operation counts and fees (`fee_charged` per transaction), explain differences, and update the scenario feasibility wording honestly.
+- Acceptance criteria: A written comparison exists with every difference explained or marked unexplained. The report states that Testnet fees are not Mainnet fees and that one working example does not show a minimum cost or cover other attacks.
+- Verification: Independent recomputation of observed totals from Horizon.
+- Result: —
+- Notes / blocker: Feasibility items stay `unverified` for anything this example did not exercise (issued assets, limits, rate limits, Mainnet).
+
+### COV-UI — Dashboard: coverage and missing-data view
+
+- Status: TODO
+- Priority: P2
+- Sprint: S9.1
+- Dependencies: COV-01, UI-03
+- Description: Show the COV-01 data in the dashboard, separate from scenario assumptions.
+- Acceptance criteria: Requested period, examined window, source, ledger range (or unavailable), pagination, limits, errors and the complete/partial/failed reason are visible; partial data is never labeled complete.
+- Verification: Browser check with complete, partial, failed and empty examples.
+- Result: —
+- Notes / blocker: Frontend; handled on the dashboard track.
+
+### TRACE-UI — Dashboard: calculation trace view
+
+- Status: TODO
+- Priority: P2
+- Sprint: S9.2
+- Dependencies: TRACE-01, UI-04
+- Description: Show the trace: steps, components, formulas, inputs, observed versus estimated fees, assumptions and unknowns.
+- Acceptance criteria: A user can follow the total from the screen; unknown inputs are not shown as zero; observed and estimated fees are visibly separate.
+- Verification: Browser check with a complete result and a missing-input result.
+- Result: —
+- Notes / blocker: Frontend; handled on the dashboard track.
+
+### PLAY-UI — Dashboard: scenario player
+
+- Status: TODO
+- Priority: P2
+- Sprint: S9.3
+- Dependencies: PLAY-01, UI-02
+- Description: Let the user step through the plan with previous/next controls. Observed transactions and hypothetical steps are shown separately. No animation engine is required.
+- Acceptance criteria: Every step is labeled hypothetical; first and last step behave correctly; unknown cumulative values are shown as unknown.
+- Verification: Browser check of stepping, first/last step and a missing-fee case.
+- Result: —
+- Notes / blocker: Frontend; handled on the dashboard track.
+
+### PLANCMP-UI — Dashboard: plan comparison view
+
+- Status: TODO
+- Priority: P2
+- Sprint: S9.4
+- Dependencies: PLANCMP-02, UI-04
+- Description: Show the plan comparison table with assumptions and validation status.
+- Acceptance criteria: Missing-parameter plans show no cost; non-comparable rows are flagged; the lowest-estimate wording follows PLANCMP-01.
+- Verification: Browser check with one missing-parameter plan and one non-comparable plan.
+- Result: —
+- Notes / blocker: Frontend; handled on the dashboard track.
+
+### API-03 — Flow endpoint decision
+
+- Status: TODO
+- Priority: P2
+- Sprint: S10.1
+- Dependencies: DATA-04, API-01, INT-01
+- Description: Decide whether `GET /analyses/{id}/flow` is needed. It is listed in ARCHITECTURE section 7 and absent on both branches; the dashboard on `origin/main` reads flow data from the analysis record. Either implement it with source-referenced observed edges and separately marked assumed steps, or correct the architecture sketch.
+- Acceptance criteria: The decision is recorded. If implemented: observed and assumed edges are separate and source links resolve. If dropped: ARCHITECTURE section 7 no longer lists it.
+- Verification: API test with fixtures, or a documentation consistency check.
+- Result: —
+- Notes / blocker: Needs a user decision; no endpoint work was done in the documentation task.
+
+### CONTRACT-04 — Optional attestation endpoint
+
+- Status: TODO
+- Priority: P2
+- Sprint: S10.2
+- Dependencies: CONTRACT-03, REPORT-01
+- Description: Add `POST /campaigns/{id}/attest` for authorized integration only, using the existing Python contract client and evidence rules (refuse unless evidence verifies and is complete).
+- Acceptance criteria: An unauthorized call is rejected; a partial or tampered evidence file never produces a submission; contract errors are returned as errors.
+- Verification: API tests with a fake RPC server; one Testnet run.
+- Result: —
+- Notes / blocker: Optional Soroban integration. Needs a decision on how the attestor key is held; it must never be committed or logged.
+
 ## Update log
 
 - Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.
 - Sprint 0 (DISC-01..03) and Sprint 1 (DATA-01..04) completed with tests and Testnet checks; README, ARCHITECTURE, METHODOLOGY, ROADMAP and DISCOVERY updated to match. Sprint 2 not started at this entry.
 - Sprint 2 (MODEL-01..04) completed with unit tests on fixtures; no Testnet execution of a scenario plan was performed (not required by Sprint 2), so plan feasibility remains unverified. METHODOLOGY sections 11-13 document the contract, costs, status and sensitivity.
 - Sprint 3 (API-01, API-02, REPORT-01, REPORT-02) completed: analysis API with SQLite history, evidence JSON with canonical hash, comparison and follow-up questions; verified with fixture tests and live Testnet runs through uvicorn. Sprint 4 (dashboard) not started.
+- 2026-12-28 (documentation only; no product code changed): DEMO-01 split into DEMO-BE and DEMO-UI so the backend demo no longer waits for the dashboard. Added INT-01, COV-01, TRACE-01, PLAY-01, PLANCMP-01/02, EXP-01..03, COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI, API-03 and CONTRACT-04, all TODO. Existing coverage, trace and plan data were inspected first; the new records cover only the gaps. No task was marked DONE by this revision.

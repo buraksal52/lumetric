@@ -195,3 +195,15 @@ Scenarios `sponsored_fee`, `new_account`, `third_party_target` (`core/scenarios/
 - `claim` (beneficiary) pays once if the attestation is unexpired, the deadline has not passed and reward <= attested cost (example policy). `refund` (creator) is possible only after the deadline; refunded and claimed are final states.
 - Cost is compared with the reward directly, so the attestor must express cost in the reward token's smallest unit; the unit is a label, not a conversion.
 - Python: `backend/app/stellar/contract_client.py`; failures raise `ContractError`. Attestation is refused for evidence that is tampered, partial, failed or without an estimate. The server endpoint is not built. This is a trust-one-attestor design, not a safety proof.
+
+## 16. Planned explainability and comparison data (design only, not implemented)
+
+Boundaries for the backlog items COV-01, TRACE-01, PLAY-01, PLANCMP-01/02 and EXP-01..03. None of this exists as code; BACKLOG.md holds status.
+
+- Observed versus assumed: every new output labels each value as observed (from the source), parameter, or assumed (scenario). Observed transactions never appear inside scenario steps.
+- Coverage report (COV-01): extends the existing data-quality record and evidence source block with the requested period versus examined window, ledger range if obtainable (otherwise stated unavailable), applied limits and errors as structured fields. "Complete" requires verifiable period and pagination coverage under the collection rules; inaccessible fields are listed, not estimated.
+- Calculation trace (TRACE-01): builds on existing plan steps, cost components (formula, inputs, intermediates, unit, basis, missing) and assumptions. Adds per-step operation and fee attribution, a labeled separation of observed fees (fee lookups on the target's incoming transactions) from scenario-estimated fees (which also cover funding, returns and consolidation, so they are not like-for-like), and explicit unknown inputs. Opportunity cost stays a whole-plan component.
+- Scenario player data (PLAY-01): ordered, hypothetical steps with cumulative operations, and a cumulative fee only when the fee parameter is known; otherwise unknown. Served independently of the frontend; the frontend only steps through it.
+- Plan comparison (PLANCMP-01/02): compares existing engine results on one observation. Plans lacking required parameters show no cost; non-comparable results are flagged; a lower estimate is named only among comparable, evaluated plans and is never a global minimum or a safety statement. It does not search for plans.
+- Testnet experiment (EXP-01..03): one small, controlled, native-asset example executed with throwaway Testnet accounts. Expected operations and fees are recorded before execution. Results show that this example ran, not that the plan is minimal or applies on Mainnet; Testnet fees are not presented as Mainnet fees.
+- API state: `GET /analyses/{id}/flow` and `POST /campaigns/{id}/attest` do not exist on any known branch; `POST /analyses/{id}/sensitivity` exists only on `origin/main` as of 2026-12-28. See the BACKLOG Branch status section.
