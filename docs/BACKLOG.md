@@ -72,15 +72,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DATA-03 — Activity metrics and timeline
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S1.3
 - Dependencies: DATA-02
 - Description: Calculate volume, payment count, distinct payers, and daily metrics.
 - Acceptance criteria: Period-wide distinct payers are not a sum of daily counts; amounts retain precision.
 - Verification: Boundary-time, repeated-payer, and different-asset tests.
-- Result: —
-- Notes / blocker: —
+- Result: `backend/app/core/activity.py` (`compute_activity`): payment_count, volume (integer stroops), period-wide distinct payer addresses (set over the whole period, not a sum of daily counts), self_payments count, and a UTC daily series including zero-activity days. Mixed assets, out-of-period payments and duplicate ids raise ValueError instead of being counted. Verification: `backend/tests/test_activity.py`, 8 tests (repeated payer: daily distinct [1,1,2] vs period 2; 23:59:59/00:00:00 day boundaries; start inclusive/end exclusive; mid-day periods; different asset/issuer rejected; 1000 x 1 stroop and int64-max sums exact; empty period; duplicates); suite 33 passed. Live Testnet check (collector -> metrics, same account as DATA-02, 2026-12-26 12:00 to 2026-12-28 UTC): COMPLETE, 805 payments, 0.0000805 XLM, daily 267 + 538 = 805.
+- Notes / blocker: Counts are of payer addresses, not people. The live example is a high-frequency single-account self-payer (all 805 are self-payments, 1 distinct payer), so it checks consistency, not realistic payer diversity; diversity is covered by fixtures only. Self-payments are included in the counts and reported separately; excluding them would be a methodology decision not yet taken. Days are UTC calendar days; amounts are single-asset only.
 
 ### DATA-04 — Relationships and flow data
 
