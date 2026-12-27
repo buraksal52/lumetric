@@ -324,19 +324,19 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### MODEL-07 — Third-party target scenario
 
-- Status: IN_PROGRESS
+- Status: DONE
 - Priority: P2
 - Sprint: S6.3
 - Dependencies: MODEL-03
 - Description: Evaluate a separate plan where the actor does not control target funds.
 - Acceptance criteria: Assumptions and limits for non-recoverable amounts are explicit.
 - Verification: Calculation test without fund return.
-- Result: —
-- Notes / blocker: —
+- Result: `evaluate_third_party` (`backend/app/core/scenarios/third_party_target.py`): no return/consolidation steps, locked capital 0, `unrecovered_transfers` = volume x (1 - recovered_fraction) (converted for issued assets), fees per operation. Zero recovery is a disclosed assumption. Verification: `backend/tests/test_third_party.py` 7 tests (calculation without fund return, assumed-zero disclosure and partial recovery, cost above controlled-target for same observation, issued asset needs trustline count and conversion, missing fee gives no total, assumptions/limits/partial status, empty observation); full backend suite 120 passed. No Testnet run.
+- Notes / blocker: Modeling choices (reversible, mine): all transferred volume counts as spent apart from one `recovered_fraction` input; payers funded with exactly their payment sum; no reserve or account-creation costs (see new_account). Target acceptance unverified. Library only; not wired to API or evidence.
 
 ### DATA-05 — Additional contract activity adapter
 
-- Status: DEFERRED
+- Status: IN_PROGRESS
 - Priority: P2
 - Sprint: S6.4
 - Dependencies: DISC-03, DATA-01
