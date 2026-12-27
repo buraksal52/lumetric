@@ -1,0 +1,351 @@
+# Cost-to-Fake — Backlog
+
+Product: Analyze existing Stellar activity and report scenario costs for selected metrics. The user decides; Soroban is optional.
+
+This file is the single current source of task status. TODO: not started; IN_PROGRESS: active; BLOCKED: impeded (record blocker); DONE: acceptance and required verification complete; DEFERRED: intentionally postponed. Record reasons for scope or estimate changes.
+
+## Documentation completed
+
+- Architecture, methodology, and project description drafts were prepared; no product code or Testnet validation is claimed complete.
+
+## Tasks
+
+### DISC-01 — Repository skeleton
+
+- Status: TODO
+- Priority: P0
+- Sprint: S0.1
+- Dependencies: —
+- Description: Read the README and architecture; preserve the existing repository state while creating a minimal backend/frontend/contract skeleton and secret-free example configuration.
+- Acceptance criteria: The structure and currently available startup commands are documented honestly; no private key is added.
+- Verification: Inspect directories and configuration; run relevant quick checks if available.
+- Result: —
+- Notes / blocker: —
+
+### DISC-02 — Payment data discovery
+
+- Status: TODO
+- Priority: P0
+- Sprint: S0.2
+- Dependencies: DISC-01
+- Description: Use a small Testnet query to check target-payment fields, pagination, asset identification, and period coverage.
+- Acceptance criteria: Record source, example reference, available/missing fields, and limits.
+- Verification: Testnet response or evidence of an access blocker.
+- Result: —
+- Notes / blocker: —
+
+### DISC-03 — Relationship and integration discovery
+
+- Status: TODO
+- Priority: P0
+- Sprint: S0.3
+- Dependencies: DISC-01
+- Description: Investigate funder, fee payer, contract activity, and Python–Soroban interaction through separate small experiments.
+- Acceptance criteria: Mark each topic verified/partial/unknown with evidence or blocker; do not invent unavailable data.
+- Verification: Per experiment, record result and Testnet reference or error.
+- Result: —
+- Notes / blocker: —
+
+### DATA-01 — Normalized data models
+
+- Status: TODO
+- Priority: P0
+- Sprint: S1.1
+- Dependencies: DISC-02
+- Description: Define analysis request, asset, payment-operation, and data-quality models.
+- Acceptance criteria: Represent network, UTC [start,end), asset type/code/issuer, identity, and unknown fields.
+- Verification: Model validation and boundary cases.
+- Result: —
+- Notes / blocker: —
+
+### DATA-02 — Collect target payments
+
+- Status: TODO
+- Priority: P0
+- Sprint: S1.2
+- Dependencies: DATA-01
+- Description: Collect supported classic payments with period, asset, and target filtering, pagination, and deduplication.
+- Acceptance criteria: Exclude failed and out-of-scope operations; disclose partial collection.
+- Verification: Controlled paginated records and a Testnet example if available.
+- Result: —
+- Notes / blocker: —
+
+### DATA-03 — Activity metrics and timeline
+
+- Status: TODO
+- Priority: P0
+- Sprint: S1.3
+- Dependencies: DATA-02
+- Description: Calculate volume, payment count, distinct payers, and daily metrics.
+- Acceptance criteria: Period-wide distinct payers are not a sum of daily counts; amounts retain precision.
+- Verification: Boundary-time, repeated-payer, and different-asset tests.
+- Result: —
+- Notes / blocker: —
+
+### DATA-04 — Relationships and flow data
+
+- Status: TODO
+- Priority: P0
+- Sprint: S1.4
+- Dependencies: DATA-02, DISC-03
+- Description: Produce available funder, fee-payer, and in-scope transfer relationships with source references.
+- Acceptance criteria: Unknowns are separate; an unobserved return is never emitted as an observed edge.
+- Verification: Known/unknown relationship fixtures and non-duplicated transaction-fee checks.
+- Result: —
+- Notes / blocker: —
+
+### MODEL-01 — First scenario contract
+
+- Status: TODO
+- Priority: P0
+- Sprint: S2.1
+- Dependencies: DATA-01
+- Description: Define controlled-target plan steps, reproduced metrics, prerequisites, and parameters.
+- Acceptance criteria: Observations and assumptions are separate; do not claim a true minimum or validated feasibility.
+- Verification: Review the plan with a small example and a feasibility checklist.
+- Result: —
+- Notes / blocker: —
+
+### MODEL-02 — Cost components
+
+- Status: TODO
+- Priority: P0
+- Sprint: S2.2
+- Dependencies: MODEL-01
+- Description: Calculate transaction/setup fees, other expenses, and capital opportunity cost using explicit units and no double counting.
+- Acceptance criteria: Report intermediate values, units, rounding, and sources; do not treat recoverable principal as an expense.
+- Verification: Calculation fixtures, boundaries, and monotonicity tests.
+- Result: —
+- Notes / blocker: —
+
+### MODEL-03 — Scenario result and missing inputs
+
+- Status: TODO
+- Priority: P0
+- Sprint: S2.3
+- Dependencies: MODEL-02
+- Description: Produce scenario result, assumptions, and validation/missing-input status.
+- Acceptance criteria: Missing critical parameters are not presented as a complete estimate.
+- Verification: Complete and missing parameter tests.
+- Result: —
+- Notes / blocker: —
+
+### MODEL-04 — Parameter sensitivity
+
+- Status: TODO
+- Priority: P0
+- Sprint: S2.4
+- Dependencies: MODEL-03
+- Description: Produce a separate result with changed parameters under the same data and scenario version.
+- Acceptance criteria: The original record remains unchanged; changed and unchanged inputs are shown.
+- Verification: Repeated-input and parameter-change tests.
+- Result: —
+- Notes / blocker: —
+
+### API-01 — Analysis API flow
+
+- Status: TODO
+- Priority: P0
+- Sprint: S3.1
+- Dependencies: DATA-03, MODEL-03
+- Description: Implement analysis creation and status/result endpoints.
+- Acceptance criteria: Queued/collecting/analyzing/complete/partial/failed statuses reflect reality.
+- Verification: API success, partial-data, and failure tests.
+- Result: —
+- Notes / blocker: —
+
+### API-02 — SQLite analysis history
+
+- Status: TODO
+- Priority: P0
+- Sprint: S3.2
+- Dependencies: API-01
+- Description: Store and list inputs, versions, statuses, results, and parameters.
+- Acceptance criteria: Separate analyses and precise monetary values are preserved.
+- Verification: Save/read history and restart checks.
+- Result: —
+- Notes / blocker: —
+
+### REPORT-01 — Evidence file
+
+- Status: TODO
+- Priority: P0
+- Sprint: S3.3
+- Dependencies: API-02
+- Description: Produce evidence JSON with source coverage, identifiers, assumptions, intermediate calculations, and versions.
+- Acceptance criteria: Document canonical serialization/hash and accessible source references; do not claim the hash proves correctness.
+- Verification: Deterministic output and missing-record tests.
+- Result: —
+- Notes / blocker: —
+
+### REPORT-02 — Comparison and follow-up questions
+
+- Status: TODO
+- Priority: P0
+- Sprint: S3.4
+- Dependencies: API-02
+- Description: Expose version/asset/coverage/parameter differences between analyses and provide observation-based template questions.
+- Acceptance criteria: Warn about incompatibilities; do not generate accusations or unsupported observations.
+- Verification: Different-version and unknown-observation tests.
+- Result: —
+- Notes / blocker: —
+
+### UI-01 — Input and overview
+
+- Status: TODO
+- Priority: P0
+- Sprint: S4.1
+- Dependencies: API-01
+- Description: Show address/period/asset form, metrics, and analysis status.
+- Acceptance criteria: Errors and partial data are visible; fixtures are not presented as real data.
+- Verification: Controlled user flow and status checks.
+- Result: —
+- Notes / blocker: —
+
+### UI-02 — Flow and relationships
+
+- Status: TODO
+- Priority: P0
+- Sprint: S4.2
+- Dependencies: DATA-04, API-01
+- Description: Show observed/assumed edges and funder/fee-payer summaries.
+- Acceptance criteria: Observed-edge sources open; assumed edges are explicitly labeled and coverage/unknowns are visible.
+- Verification: Check both edge types and missing-data display on an example report.
+- Result: —
+- Notes / blocker: —
+
+### UI-03 — Timeline and data quality
+
+- Status: TODO
+- Priority: P0
+- Sprint: S4.3
+- Dependencies: DATA-03, API-01
+- Description: Show daily activity chart and observed/assumed/missing panel.
+- Acceptance criteria: Daily distinct addresses are not period totals; a spike is not an accusation.
+- Verification: Date, empty-state, and partial-data displays.
+- Result: —
+- Notes / blocker: —
+
+### UI-04 — Cost and sensitivity display
+
+- Status: TODO
+- Priority: P0
+- Sprint: S4.4
+- Dependencies: MODEL-04, API-01
+- Description: Show cost breakdown, assumptions, and effects of changed parameters.
+- Acceptance criteria: Unit and status are visible; estimate is not presented as a minimum or safety guarantee.
+- Verification: Check an example calculation and parameter change.
+- Result: —
+- Notes / blocker: —
+
+### UI-05 — Grant, questions, and history
+
+- Status: TODO
+- Priority: P0
+- Sprint: S4.5
+- Dependencies: REPORT-02, API-02
+- Description: Implement positive reward comparison, follow-up questions, and history/compatibility display.
+- Acceptance criteria: The ratio is not fraud probability; warn on differences in rate, parameters, and versions.
+- Verification: Zero reward, different units, and incompatible analysis checks.
+- Result: —
+- Notes / blocker: —
+
+### CONTRACT-01 — Campaign and reward contract
+
+- Status: TODO
+- Priority: P1
+- Sprint: S5.1
+- Dependencies: DISC-03
+- Description: Define campaign information, authorization, and reward-deposit flow.
+- Acceptance criteria: Target, beneficiary, asset, and period are fixed; rules are tested.
+- Verification: Contract unit tests.
+- Result: —
+- Notes / blocker: —
+
+### CONTRACT-02 — Attestation and claim
+
+- Status: TODO
+- Priority: P1
+- Sprint: S5.2
+- Dependencies: CONTRACT-01, REPORT-01
+- Description: Bind authorized score to campaign/policy/period/unit and implement claim.
+- Acceptance criteria: Reject unauthorized, expired, mismatched, and duplicate payments.
+- Verification: Positive and negative contract tests.
+- Result: —
+- Notes / blocker: —
+
+### CONTRACT-03 — Refund and integration
+
+- Status: TODO
+- Priority: P1
+- Sprint: S5.3
+- Dependencies: CONTRACT-02
+- Description: Implement post-deadline refund and optional Python-service-to-Testnet flow.
+- Acceptance criteria: Claim after refund is rejected; service errors are not returned as success.
+- Verification: Refund and end-to-end Testnet outcome.
+- Result: —
+- Notes / blocker: —
+
+### DEMO-01 — Core demo and delivery
+
+- Status: TODO
+- Priority: P0
+- Sprint: S5.4
+- Dependencies: UI-05, REPORT-01
+- Description: Prepare real Testnet input, evidence, limitations, setup, and reporting demo; present Soroban separately if available.
+- Acceptance criteria: Clean setup instructions and verifiable transaction references exist; unsupported capabilities are explicit.
+- Verification: Clean-environment check or record the blocker.
+- Result: —
+- Notes / blocker: —
+
+### MODEL-05 — Sponsored-fee scenario
+
+- Status: DEFERRED
+- Priority: P2
+- Sprint: S6.1
+- Dependencies: MODEL-03
+- Description: Add a separate plan defining accessible sponsorship prerequisites and costs.
+- Acceptance criteria: Sponsorship conditions and validation status are explicit.
+- Verification: Sponsor access and alternative cost tests.
+- Result: —
+- Notes / blocker: —
+
+### MODEL-06 — New-account scenario
+
+- Status: DEFERRED
+- Priority: P2
+- Sprint: S6.2
+- Dependencies: MODEL-03
+- Description: Calculate account setup and reserve conditions as a separate plan.
+- Acceptance criteria: Distinguish recoverable reserves from non-recoverable costs.
+- Verification: Setup-plan and cost tests.
+- Result: —
+- Notes / blocker: —
+
+### MODEL-07 — Third-party target scenario
+
+- Status: DEFERRED
+- Priority: P2
+- Sprint: S6.3
+- Dependencies: MODEL-03
+- Description: Evaluate a separate plan where the actor does not control target funds.
+- Acceptance criteria: Assumptions and limits for non-recoverable amounts are explicit.
+- Verification: Calculation test without fund return.
+- Result: —
+- Notes / blocker: —
+
+### DATA-05 — Additional contract activity adapter
+
+- Status: DEFERRED
+- Priority: P2
+- Sprint: S6.4
+- Dependencies: DISC-03, DATA-01
+- Description: Design an adapter only for contract/event types verified during discovery.
+- Acceptance criteria: Supported scope is concrete and unknowns visible; do not claim generic contract-address support.
+- Verification: Supported contract fixture and Testnet reference.
+- Result: —
+- Notes / blocker: —
+
+## Update log
+
+- Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.

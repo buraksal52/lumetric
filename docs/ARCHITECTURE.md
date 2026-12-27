@@ -1,0 +1,176 @@
+# Cost-to-Fake — Technical Architecture
+
+Status: Design document. Implementation and integrations have not yet been verified.
+
+## 1. Purpose and scope
+
+The user selects an existing Stellar merchant/target address and period. The system analyzes the supported historical activity, estimates the cost of a defined scenario that reproduces selected summary metrics, and presents findings with follow-up questions. The user makes the decision. Applying a preselected payment policy through Soroban is optional.
+
+The output is not proof of fraud, a real user count, a safety guarantee, or a proven minimum over all possible attacks. The first engine evaluates one defined plan. The plan's feasibility and each parameter's source are reported separately.
+
+The first data adapter covers classic Stellar payments to a specific address, during a selected period, in one specified asset. General contract-address activity and x402-specific detection are not verified; unsupported activity must not produce invented results. x402-specific recognition is outside the first version.
+
+## 2. System flow
+
+1. The user supplies an address, network, UTC period, asset, scenario parameters, and an optional reward amount.
+2. The API creates an analysis record; the data adapter collects paginated records and available relationships.
+3. Normalization records coverage, sources, ledger range, and missing fields, and deduplicates operations.
+4. The activity engine derives observed volume, payment count, distinct payers, time series, and known relationships.
+5. The scenario engine uses the observation summary and assumptions to produce a plan and cost breakdown.
+6. The question engine recommends follow-up questions based on observations. The report service adds evidence and data quality.
+7. The dashboard separates observations, assumptions, and derived results. The user decides; an optional authorized contract flow can be invoked separately.
+
+## 3. Technology decisions
+
+- React + Vite dashboard; FastAPI + Python backend, one application with modular code.
+- Horizon and other verified Stellar tools where necessary; external source coverage must be tested.
+- SQLite for development and a single-instance demo; JSON evidence and a file hash. Concurrency, backup, and access require further design for production.
+- Rust + Soroban for optional incentive integration; one authorized attestor is a trust assumption.
+- Monetary calculations use integer smallest units or Decimal; unit, precision, and rounding are explicit and versioned.
+
+## 4. Data boundaries
+
+The period is UTC `[start, end)`. An issued asset is identified by code plus issuer; native assets have a separate type. Count only successful, supported operations matching target and selected asset. Deduplicate operation IDs and do not count a transaction fee once per operation. Record pagination, timeouts, source limits, and partial responses.
+
+Only report observed fees, fee payers, first known funders, and transfers when accessible and verified; otherwise record unknown. The way fee-bump sources and relationships are resolved must be validated. A shared funder does not prove one person, separate funders do not prove different people, and a different fee payer is not automatically fraudulent.
+
+The flow graph shows observed, source-referenced edges within collected coverage and separately labeled assumed scenario steps. An unobserved return is not a historical event. Apply graph limits and aggregation, and disclose truncation. Complete history and processing time for millions of operations are not guaranteed; volume limits and scaling remain to be investigated.
+
+## 5. Scenario and calculation
+
+First plan: assume the actor controls payer accounts and the target or the return of funds. Explicitly list funding, payment, return, and necessary setup steps. Determine transaction counts, fees, capital, and duration using parameters and verified protocol constraints. Matching aggregate metrics is not identical to replaying historical activity.
+
+Estimated total = non-recoverable transaction/setup fees + other non-recoverable costs + assumed opportunity cost of locked capital + justified external-service/account-acquisition cost. Do not double-count. Recoverable principal is not an outright expense. If acquisition cost is unknown, a zero assumption is disclosed and does not prove actual zero cost. In the simple model, opportunity cost is locked amount × annual rate × days / 365; record rate, period, and rounding.
+
+If fees and reward use different assets, record conversion rate, source or manual origin, and timestamp. Do not portray a user-entered rate as a verified market price. Mark unverified or incomplete scenarios accordingly. A working Testnet example does not prove the minimum across all attacks.
+
+Scenario interface: normalized observation summary + versioned assumption set → plan steps, cost components, total, unit, warnings, and validation status. The initial implementation is the controlled-target scenario; sponsored-fee, new-account, and third-party-target scenarios come later. Sensitivity varies parameters within the same scenario and discloses changed inputs.
+
+## 6. Dashboard requirements
+
+- Overview: address, period, asset, volume, payments, distinct payers, and scenario result.
+- Flow graph: separate observed edges and assumed steps; include transaction references and coverage/truncation.
+- Funder and fee-payer relationships: known and unknown states, without identity or fraud claims.
+- Timeline: daily volume, payments, and daily distinct payers; daily distinct counts cannot simply be summed into a period-wide distinct count.
+- Assumptions and data-quality panel: measured, assumed, missing, and unsupported fields.
+- Parameter sensitivity within the same scenario version.
+- Grant/incentive comparison: estimate / positive reward amount; not a fraud probability or certain profit. Conversion is transparent.
+- Evidence recommendations: predefined follow-up questions based on observations; no automatic accusation.
+- Analysis history: compare periods for the same address while showing metric, asset, coverage, model version, parameter, and exchange-rate differences; warn when incompatible.
+- Evidence JSON and transaction links; make limitations and policy status visible.
+
+## 7. API sketch
+
+- `POST /analyses`: create a job with address, network, period, asset, and scenario parameters; return analysis ID/status.
+- `GET /analyses/{id}`: observations, result, quality, and status.
+- `GET /analyses/{id}/flow`: source-referenced observed edges and assumed steps.
+- `POST /analyses/{id}/sensitivity`: recalculate with a new parameter set without mutating the original.
+- `GET /analyses/{id}/evidence`: versioned evidence JSON.
+- `POST /analyses/compare`: compare two records and compatibility differences.
+- `POST /campaigns/{id}/attest`: authorized integration only; submit an eligible result matching policy.
+
+Statuses: `queued`, `collecting`, `analyzing`, `complete`, `partial`, `failed`. Missing critical data or a failed query must not be presented as complete. Even if a synchronous demo is possible, large queries need bounded work and explicit status; SQLite is a single-worker demo assumption. Handle repeated requests without duplicate records/payments.
+
+## 8. Evidence format
+
+Versioned evidence JSON includes network, address, `[start,end)`, asset, data source, collection time/ledger range, pagination and coverage, operation/transaction IDs, known/unknown fields, measurements, engine version, scenario plan, parameters, conversion source/rate, intermediate calculations, results, and warnings. A defined canonical serialization produces a hash. Without access to raw data or a reproducible snapshot, a hash alone does not permit replay. A hash supports file integrity; it does not prove truth or completeness.
+
+## 9. Optional Soroban integration
+
+A user may use the report without a contract. A campaign fixes target, beneficiary, reward asset/amount, measurement period, claim deadline, authorized attestor, and versioned policy. Attestation binds campaign ID, target, period, scenario/model version, policy hash, cost, unit, evidence hash, and expiration. The contract checks authorization, matching fields, duration, unit, campaign status, and one-payment rules; claim pays the designated beneficiary and eligible refunds are returned after the deadline.
+
+An optional example policy rejects a claim when reward exceeds the selected scenario estimate and permits it when all other conditions pass. This is not a safety proof. The contract does not independently verify history or calculation and trusts one authorized service. Protect the attestor key and service access.
+
+## 10. Suggested repository structure
+
+```text
+cost-to-fake/
+├── README.md
+├── .gitignore
+├── .env.example
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── METHODOLOGY.md
+│   └── DEMO.md
+├── backend/
+│   ├── pyproject.toml
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── config.py
+│   │   ├── api/
+│   │   │   ├── analyses.py
+│   │   │   └── comparisons.py
+│   │   ├── schemas/
+│   │   │   ├── analysis.py
+│   │   │   └── report.py
+│   │   ├── stellar/
+│   │   │   ├── horizon_client.py
+│   │   │   └── contract_client.py
+│   │   ├── core/
+│   │   │   ├── activity.py
+│   │   │   ├── relationships.py
+│   │   │   ├── scenarios/
+│   │   │   │   └── controlled_target.py
+│   │   │   ├── costs.py
+│   │   │   ├── sensitivity.py
+│   │   │   ├── questions.py
+│   │   │   └── evidence.py
+│   │   ├── services/
+│   │   │   └── analysis_service.py
+│   │   └── storage/
+│   │       └── repository.py
+│   └── tests/
+│       ├── test_activity.py
+│       ├── test_scenario.py
+│       ├── test_relationships.py
+│       └── test_api.py
+├── frontend/
+│   ├── package.json
+│   ├── index.html
+│   └── src/
+│       ├── main.tsx
+│       ├── App.tsx
+│       ├── api/client.ts
+│       ├── components/
+│       │   ├── ActivityOverview.tsx
+│       │   ├── FlowGraph.tsx
+│       │   ├── RelationshipSummary.tsx
+│       │   ├── ActivityTimeline.tsx
+│       │   ├── DataQualityPanel.tsx
+│       │   ├── SensitivityPanel.tsx
+│       │   ├── GrantComparison.tsx
+│       │   ├── FollowUpQuestions.tsx
+│       │   └── AnalysisHistory.tsx
+│       └── styles.css
+├── contracts/
+│   └── reward_gate/
+│       ├── Cargo.toml
+│       └── src/
+│           ├── lib.rs
+│           └── test.rs
+└── demo/
+    ├── fixtures/
+    └── scripts/
+```
+
+This is a proposed responsibility map; not every file needs to be created immediately or empty. Additional framework/tooling files may be required after verification. The original `PROJE.md` remains separate.
+
+## 11. Suggested implementation sequence
+
+0. Technical spike: Horizon coverage/pagination; funder and fee-payer evidence; contract-address support; Python–Soroban interactions; large-history limits. Document unsupported fields.
+1. Normalized data model, payment counts, daily series, and observed relationships; test against known examples.
+2. One scenario and cost breakdown, sensitivity and reproducibility tests, and Testnet feasibility.
+3. All selected dashboard sections, follow-up questions, saved history, and comparison compatibility.
+4. Evidence output, transaction links, and optional Soroban end-to-end test.
+5. If time allows, sponsored-fee, new-account, and third-party-target scenarios.
+
+Checks include successful/failed and different-asset operations; pagination and partial data; counting fees once; boundary periods; unknown relationships; cost monotonicity and deterministic calculation; observed/assumed graph labels; comparison warnings; unauthorized attestation; wrong campaign/period/unit; expired score; duplicate payments; and claim after refund.
+
+## 12. Open technical decisions
+
+- Exactly which contract and event types can be supported for contract addresses?
+- What are source access and performance limits for large addresses?
+- How reliably can the chosen source resolve fee-bump, account creation, and fee payer?
+- How will transaction count, asset setup, returns, reserves, and fees work under actual Stellar rules for the chosen scenario?
+- Which critical gaps must cause an attestor to refuse submission?
+- What demo scale, team allocation, and delivery order fit available capacity?
