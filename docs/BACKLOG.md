@@ -556,6 +556,66 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Result: `POST /campaigns/{id}/attest` (`backend/app/api/campaigns.py`): bearer-token authorized (`ATTEST_API_TOKEN`), attestor key and contract id from the environment (`ATTESTOR_SECRET_KEY`, `REWARD_GATE_CONTRACT_ID`), 503 when unconfigured, 401 on a wrong/missing token, 422 when `attestation_from_evidence` refuses (tampered, partial, failed, missing estimate), 502 with stage and tx hash on contract failure, never success. Verification: `backend/tests/test_attest_endpoint.py` 8 tests with a fake RPC server (valid submit and no secret in the response, disabled without config, unauthorized sends nothing, partial/failed/unknown analyses never submit, missing-inputs refused, tamper guard, contract errors as 502, bad inputs and bad key); suite 172 passed. Live Testnet (`demo/scripts/contract04_live.py`, contract `CBJ7DIPD…AIB3G`, real analysis of target `GB6AX3RU…RCQKL` for 2026-12-27T22:00Z–22:50Z, estimate 10,132): campaign created tx `26ac67e3…fb22`; attest without token 401; attest through the endpoint 200, tx `c85a9bb1…4e36` (cost 10,132); duplicate attestation and wrong policy hash rejected (502, simulation); claim by the beneficiary tx `8b43c951…d370` SUCCESS; second claim rejected; the attestor secret did not appear in any response.
 - Notes / blocker: Decisions (mine, reversible): token auth from the environment, key held only in the server environment (never committed or logged), policy hash supplied by the caller, 503 when unconfigured. Simple single-token authorization, no rate limiting or key rotation. The contract trusts one attestor. Testnet only. The reward in the live run (5,000 stroops) was below the attested cost; cost unit label `XLM_STROOPS` assumes the reward token's smallest unit.
 
+### HARD-01 — Restart recovery of interrupted analyses
+
+- Status: TODO
+- Priority: P1
+- Sprint: S11.1
+- Dependencies: API-02
+- Description: Analyses left in queued, collecting or analyzing when the server stopped must not stay in a non-terminal state forever. On startup mark them failed with a clear reason (an interrupted analysis is never silently re-run or shown as complete) and let the user start a new one.
+- Acceptance criteria: After a restart no analysis remains non-terminal because of the restart; the failure reason says it was interrupted; finished analyses are untouched.
+- Verification: Repository and API tests including a real restart with the SQLite file; one live uvicorn stop and start.
+- Result: —
+- Notes / blocker: Re-running automatically is out of scope (the original request is kept in the record, so a new analysis can be created from it).
+
+### HARD-02 — Optional API authentication
+
+- Status: TODO
+- Priority: P1
+- Sprint: S11.2
+- Dependencies: API-01
+- Description: Add an optional bearer-token check for all analysis and campaign endpoints, enabled by an environment variable, with /health open; make the dashboard development proxy able to send the token.
+- Acceptance criteria: With the variable set, requests without the right token get 401 and nothing is created; without it behavior is unchanged; the token never appears in responses or logs.
+- Verification: API tests for both modes; dashboard build; a live run through the Vite proxy with and without the token.
+- Result: —
+- Notes / blocker: A single shared token, no user accounts, no rate limiting. Not a substitute for a network boundary or TLS.
+
+### HARD-03 — Source resilience and rate-limit measurement
+
+- Status: TODO
+- Priority: P1
+- Sprint: S11.3
+- Dependencies: DATA-02
+- Description: Measure the rate-limit headers Horizon returns and make the client retry HTTP 429 and transient 5xx responses with bounded backoff (honoring Retry-After); when retries are exhausted it still raises an error so the analysis is partial or failed, never complete.
+- Acceptance criteria: Retry behavior is tested with a fake transport; exhausted retries raise HorizonError; the measured limits are recorded with date and endpoint.
+- Verification: Unit tests with a fake HTTP transport; a live read of the rate-limit headers.
+- Result: —
+- Notes / blocker: Backoff is bounded (few attempts, short waits). Limits observed on one day are not a guarantee.
+
+### HARD-04 — Verify unverified source cases
+
+- Status: TODO
+- Priority: P1
+- Sprint: S11.4
+- Dependencies: DATA-03, HARD-03
+- Description: Verify, with real data, the cases that were listed as unverified: a payment to a muxed address, an issued asset analyzed end to end, a busy address (page cap and timing), and a read-only analysis on the public network. Record what happened and fix defects found.
+- Acceptance criteria: Each case has a recorded result with evidence (transaction ids or timings); defects found are fixed or recorded; results are not generalized beyond what was run.
+- Verification: Live Testnet runs (muxed, issued asset, busy address) and a read-only public-network run; tests for any fix.
+- Result: —
+- Notes / blocker: Public-network use is read-only (no transaction is sent); results are labeled public-network, not Testnet. Fee refunds are not testable with classic payments and stay out of scope.
+
+### HARD-05 — Dashboard form and narrow-screen checks
+
+- Status: TODO
+- Priority: P2
+- Sprint: S11.5
+- Dependencies: UI-01, DEMO-UI
+- Description: Extend the headless-browser check to fill and submit the analysis form and to view the report at a phone width.
+- Acceptance criteria: The form submission creates an analysis through the page and reaches the report; the report at 390 px wide has no horizontal overflow; failures are recorded.
+- Verification: Headless Chrome script (DevTools Protocol) against the running backend and Vite server.
+- Result: —
+- Notes / blocker: Firefox, Safari and other Python versions are not covered by this task.
+
 ## Update log
 
 - Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.

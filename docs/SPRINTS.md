@@ -562,6 +562,68 @@ Each subsprint targets one observable outcome. BACKLOG.md is the single source f
 
 **Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `CONTRACT-04`.
 
+## Sprint 11 — Hardening of known gaps
+
+### S11.1 — Restart recovery of interrupted analyses (HARD-01)
+
+**Goal and tasks:** Analyses left in queued, collecting or analyzing when the server stopped must not stay in a non-terminal state forever. On startup mark them failed with a clear reason (an interrupted analysis is never silently re-run or shown as complete) and let the user start a new one.
+
+**Dependencies:** API-02
+
+**Acceptance criteria:** After a restart no analysis remains non-terminal because of the restart; the failure reason says it was interrupted; finished analyses are untouched.
+
+**Verification:** Repository and API tests including a real restart with the SQLite file; one live uvicorn stop and start.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `HARD-01`.
+
+### S11.2 — Optional API authentication (HARD-02)
+
+**Goal and tasks:** Add an optional bearer-token check for all analysis and campaign endpoints, enabled by an environment variable, with /health open; make the dashboard development proxy able to send the token.
+
+**Dependencies:** API-01
+
+**Acceptance criteria:** With the variable set, requests without the right token get 401 and nothing is created; without it behavior is unchanged; the token never appears in responses or logs.
+
+**Verification:** API tests for both modes; dashboard build; a live run through the Vite proxy with and without the token.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `HARD-02`.
+
+### S11.3 — Source resilience and rate-limit measurement (HARD-03)
+
+**Goal and tasks:** Measure the rate-limit headers Horizon returns and make the client retry HTTP 429 and transient 5xx responses with bounded backoff (honoring Retry-After); when retries are exhausted it still raises an error so the analysis is partial or failed, never complete.
+
+**Dependencies:** DATA-02
+
+**Acceptance criteria:** Retry behavior is tested with a fake transport; exhausted retries raise HorizonError; the measured limits are recorded with date and endpoint.
+
+**Verification:** Unit tests with a fake HTTP transport; a live read of the rate-limit headers.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `HARD-03`.
+
+### S11.4 — Verify unverified source cases (HARD-04)
+
+**Goal and tasks:** Verify, with real data, the cases that were listed as unverified: a payment to a muxed address, an issued asset analyzed end to end, a busy address (page cap and timing), and a read-only analysis on the public network. Record what happened and fix defects found.
+
+**Dependencies:** DATA-03, HARD-03
+
+**Acceptance criteria:** Each case has a recorded result with evidence (transaction ids or timings); defects found are fixed or recorded; results are not generalized beyond what was run.
+
+**Verification:** Live Testnet runs (muxed, issued asset, busy address) and a read-only public-network run; tests for any fix.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `HARD-04`.
+
+### S11.5 — Dashboard form and narrow-screen checks (HARD-05)
+
+**Goal and tasks:** Extend the headless-browser check to fill and submit the analysis form and to view the report at a phone width.
+
+**Dependencies:** UI-01, DEMO-UI
+
+**Acceptance criteria:** The form submission creates an analysis through the page and reaches the report; the report at 390 px wide has no horizontal overflow; failures are recorded.
+
+**Verification:** Headless Chrome script (DevTools Protocol) against the running backend and Vite server.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `HARD-05`.
+
 ## Agent task template
 
 Implement [subsprint] in `SPRINTS.md`. First read README, architecture, methodology, and [backlog ID]; preserve existing changes. Stay within this subsprint. Verify acceptance criteria and update the BACKLOG item with evidence and limitations. Report changed files, actual verification, and remaining blockers.
