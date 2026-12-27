@@ -300,19 +300,19 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### MODEL-05 — Sponsored-fee scenario
 
-- Status: DEFERRED
+- Status: DONE
 - Priority: P2
 - Sprint: S6.1
 - Dependencies: MODEL-03
 - Description: Add a separate plan defining accessible sponsorship prerequisites and costs.
 - Acceptance criteria: Sponsorship conditions and validation status are explicit.
 - Verification: Sponsor access and alternative cost tests.
-- Result: —
-- Notes / blocker: —
+- Result: `evaluate_sponsored` (`backend/app/core/scenarios/sponsored_fee.py`) reports actor cost, sponsor-borne fees and the no-sponsor alternative separately; `sponsor_access` None/True/False; prerequisites and `validation_status=unvalidated` explicit. Verification: `backend/tests/test_sponsored.py` 6 tests (sponsor access, no sponsor = alternative, unknown access gives no actor cost, missing base inputs, partial data, no 'verified' claim) passed. No Testnet run (nothing executed).
+- Notes / blocker: Modeling choices (reversible, mine): scope is fee sponsorship only (not reserve sponsorship); the sponsor's fees are the whole `transaction_fees` component; a sponsor's price goes through `external_service_stroops`. Library only, not wired to the API or evidence. Sponsorship feasibility was not tested on Testnet (a fee-bump was observed in DISC-03, but not a sponsor arrangement for this plan).
 
 ### MODEL-06 — New-account scenario
 
-- Status: DEFERRED
+- Status: IN_PROGRESS
 - Priority: P2
 - Sprint: S6.2
 - Dependencies: MODEL-03
