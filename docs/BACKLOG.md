@@ -48,15 +48,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DATA-01 — Normalized data models
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S1.1
 - Dependencies: DISC-02
 - Description: Define analysis request, asset, payment-operation, and data-quality models.
 - Acceptance criteria: Represent network, UTC [start,end), asset type/code/issuer, identity, and unknown fields.
 - Verification: Model validation and boundary cases.
-- Result: —
-- Notes / blocker: —
+- Result: `backend/app/schemas/analysis.py`: Network, Asset (native / alphanum4 / alphanum12; code+issuer identity key), Period (UTC [start,end), tz-aware only), AnalysisRequest, PaymentOperation (payer/recipient addresses, integer-stroop amounts, `from_horizon` normalizer, `unknown_fields`), DataQuality (coverage complete/partial/failed with required reasons). Verification: `backend/tests/test_models.py`, 16 model tests (period boundaries, naive/offset datetimes, asset validity and issuer identity, address validation, exact 7-decimal amounts, unknown fee fields, rejection of non-payment types); full backend suite 17 passed. Also normalized live Horizon Testnet payment ops without errors (44 live payment ops, 0 errors).
+- Notes / blocker: Models only; no collection or counting yet (DATA-02/03). Fee fields stay unknown until fetched from /transactions. Muxed addresses are not modelled (rejected by address validation). Amounts are non-negative integer stroops (7 decimals); no other precision supported. Added pydantic and stellar-sdk to backend dependencies.
 
 ### DATA-02 — Collect target payments
 
