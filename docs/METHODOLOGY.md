@@ -197,3 +197,7 @@ Code: `backend/app/core/plan_comparison.py` (`compare_plans`, `evaluate_plans`),
 ## 25. Testnet experiment result (EXP-01..03)
 
 A single native-asset instance of the controlled-target plan (P=3, N=2, V=10 XLM, one operation per transaction) was executed on Testnet; observed operations (10) and fees (1,000 stroops) equal the engine's fee component, and the balance changes equal the fees only (all principal returned). Details and limits are in `docs/EXPERIMENT.md`. The feasibility checklist item "plan executed on Testnet" remains `unverified` for any analysis, because the example was executed separately and by hand-built transactions, not from an analysis result; its note now says so.
+
+## 26. Plan comparison API (PLANCMP-02)
+
+`POST /analyses/{id}/plan-comparison` (`backend/app/services/plan_comparison_service.py`) takes optional parameter sets for `controlled`, `sponsored` (with `sponsor_access`), `new_account` and `third_party`, plus optional `costs`; the observation is the analysis' stored, observed activity, and the controlled and cost parameters default to the analysis' own. The output follows section 24, lists engines without parameters as `not_evaluated`, and is stored in the record (`result.plan_comparison`) so that the evidence includes it (`plan_comparison`) and its hash covers it; evidence hashes therefore change after a comparison is stored. Returns 404 for an unknown id, 409 when there are no observations or collection failed, 422 for unknown fields.

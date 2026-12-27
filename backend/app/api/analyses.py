@@ -13,6 +13,7 @@ from app.core.sensitivity import SensitivityResult, run_sensitivity
 from app.core.evidence import EvidenceError, build_evidence
 from app.schemas.api import AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
 from app.services.analysis_service import run_analysis, to_request
+from app.services.plan_comparison_service import ComparisonError, PlanComparisonBody, run_plan_comparison
 
 router = APIRouter(prefix="/analyses", tags=["analyses"])
 
@@ -111,3 +112,18 @@ def get_plan(analysis_id: str, request: Request):
     if player is None:
         raise HTTPException(status_code=409, detail="analysis has no scenario plan")
     return {"analysis_id": rec.id, "analysis_status": rec.status.value, **player}
+
+
+@router.post("/{analysis_id}/plan-comparison")
+def plan_comparison(analysis_id: str, body: PlanComparisonBody, request: Request):
+    """Compare scenario plans on this analysis' observation and store the comparison so the evidence can include it."""
+    repo = request.app.state.repo
+    rec = repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    try:
+        out = run_plan_comparison(rec, body)
+    except ComparisonError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    repo.set_result(analysis_id, {**(rec.result or {}), "plan_comparison": out})
+    return out

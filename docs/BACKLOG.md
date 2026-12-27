@@ -438,15 +438,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### PLANCMP-02 — Plan comparison output (API and evidence)
 
-- Status: TODO
+- Status: DONE
 - Priority: P2
 - Sprint: S7.6
 - Dependencies: PLANCMP-01, API-01, REPORT-01, INT-01
 - Description: Expose plan comparison through the API and include it in the evidence, with the Sprint 6 scenarios reachable from an analysis (parameters supplied by the caller).
 - Acceptance criteria: Output matches PLANCMP-01 rules, is deterministic, and is part of the hashed evidence when requested. Missing parameters yield `missing_inputs`, not numbers.
 - Verification: API tests with fixtures; one live Testnet run.
-- Result: —
-- Notes / blocker: Depends on INT-01 because it edits the shared API module that also changed on `origin/main`.
+- Result: `POST /analyses/{id}/plan-comparison` evaluates the controlled_target, sponsored_fee, new_account and third_party_target engines on the analysis' stored observation with caller-supplied parameters, stores the result in the record and the evidence includes it as `plan_comparison` (hash covers it). Missing parameters give no cost; engines without parameters are listed `not_evaluated`. Verification: `backend/tests/test_plan_comparison_api.py` 4 tests (all engines on stored observation, missing parameters, evidence inclusion with a verifying hash and determinism, 404/409/422); full backend suite 158 passed. Live Testnet (target `GB6AX3RU…RCQKL`, 2026-12-27): controlled_target 10,132, new_account 13,272 (1,400 fees + 9,132 float opportunity cost + 2,740 reserve opportunity cost), third_party_target 100,000,500, sponsored_fee actor cost 9,132 listed as not comparable; lowest among compared: controlled_target; the comparison was present in the evidence.
+- Notes / blocker: Hypothetical plans on one observed activity; a lowest estimate covers only the compared plans. The stored comparison changes the evidence hash (documented). Sponsor access is user-stated, not verified. No dashboard view in the React app (see PLANCMP-UI).
 
 ### EXP-01 — Testnet experiment: preconditions and plan export
 

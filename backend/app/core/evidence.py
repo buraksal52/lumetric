@@ -94,6 +94,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
         "coverage_report": cov,
         "calculation_trace": build_trace(scenario, rel),
         "scenario_player": build_player(scenario),
+        "plan_comparison": res.get("plan_comparison"),
         "relationships": rel,
         "scenario": None if scenario is None else {
             "name": scenario["scenario"], "version": scenario["scenario_version"], "status": scenario["status"],
