@@ -6,13 +6,13 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ## Documentation completed
 
-- Architecture, methodology, and project description drafts were prepared. Sprints 0–1 have since been implemented and verified (see task Results); see each task for the current state. The product contract is not implemented.
+- Architecture, methodology, and project description drafts were prepared. Every task has since been implemented or closed as recorded in its Result; see each task for the current state and its limits.
 
 ## Branch status (updated 2026-12-28)
 
 `origin/main` (commit `6b5b5af`, dashboard UI-01..UI-05 and `POST /analyses/{id}/sensitivity`) was merged into `sprint-5-soroban` under INT-01; `main` itself was not modified. Task statuses below are those of the integrated branch. UI-01..UI-05 results were written by the dashboard track and re-checked only by building and testing the frontend on the integrated branch (see INT-01).
 
-- Still absent after the merge until their own tasks are done: see API-03 (`GET /analyses/{id}/flow`), CONTRACT-04 (`POST /campaigns/{id}/attest`) and PLANCMP-02 (plan comparison and Sprint 6 scenarios in the API).
+- Added after the merge on this branch: `GET /analyses/{id}/flow` (API-03), `GET /analyses/{id}/plan` (PLAY-01), `POST /analyses/{id}/plan-comparison` (PLANCMP-02), `POST /campaigns/{id}/attest` (CONTRACT-04) and the dashboard panels COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI.
 
 ## Tasks
 
@@ -564,3 +564,4 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Sprint 3 (API-01, API-02, REPORT-01, REPORT-02) completed: analysis API with SQLite history, evidence JSON with canonical hash, comparison and follow-up questions; verified with fixture tests and live Testnet runs through uvicorn. Sprint 4 (dashboard) not started.
 - 2026-12-28 (documentation only; no product code changed): DEMO-01 split into DEMO-BE and DEMO-UI so the backend demo no longer waits for the dashboard. Added INT-01, COV-01, TRACE-01, PLAY-01, PLANCMP-01/02, EXP-01..03, COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI, API-03 and CONTRACT-04, all TODO. Existing coverage, trace and plan data were inspected first; the new records cover only the gaps. No task was marked DONE by this revision.
 - 2026-12-28 (implementation): COV-01, TRACE-01, PLAY-01, PLANCMP-01, EXP-01, EXP-02, EXP-03 and DEMO-BE completed with tests and live Testnet checks (backend suite 152 passed). Not done: INT-01 and API-03 and CONTRACT-04 (need user decisions), PLANCMP-02 (needs INT-01), DEMO-UI and the Sprint 9 dashboard items (frontend track), UI-01..05 (done only on `origin/main`).
+- 2026-12-27/28 (all remaining tasks): INT-01, PLANCMP-02, API-03, CONTRACT-04, COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI and DEMO-UI completed with tests and live Testnet/browser checks (backend suite 172 passed, frontend 5 passed). A flaw found on the way (a period ending in the future was reported complete) was fixed and the demo records re-made. DEMO-01 stays DEFERRED as superseded by DEMO-BE and DEMO-UI. Not done and not claimed: Mainnet, issued-asset end-to-end, large-address performance and rate limits, authentication beyond the single attestation token, crash recovery.

@@ -198,7 +198,7 @@ Scenarios `sponsored_fee`, `new_account`, `third_party_target` (`core/scenarios/
 
 ## 16. Explainability and comparison data (boundaries)
 
-Boundaries for the backlog items COV-01, TRACE-01, PLAY-01, PLANCMP-01/02 and EXP-01..03. BACKLOG.md holds status; METHODOLOGY sections 21–25 describe what was built. Not yet built at the time of this edit: the API/evidence exposure of plan comparison (PLANCMP-02).
+Boundaries for the backlog items COV-01, TRACE-01, PLAY-01, PLANCMP-01/02 and EXP-01..03. BACKLOG.md holds status; METHODOLOGY sections 21–25 describe what was built. All of these items are built; the endpoints are `GET /analyses/{id}/flow`, `GET /analyses/{id}/plan`, `POST /analyses/{id}/plan-comparison` and `POST /campaigns/{id}/attest`, and the evidence carries `coverage_report`, `calculation_trace`, `scenario_player` and `plan_comparison`.
 
 - Observed versus assumed: every new output labels each value as observed (from the source), parameter, or assumed (scenario). Observed transactions never appear inside scenario steps.
 - Coverage report (COV-01): extends the existing data-quality record and evidence source block with the requested period versus examined window, ledger range if obtainable (otherwise stated unavailable), applied limits and errors as structured fields. "Complete" requires verifiable period and pagination coverage under the collection rules; inaccessible fields are listed, not estimated.
