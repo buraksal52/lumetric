@@ -16,6 +16,18 @@ pub enum Error {
     CampaignExists = 1,
     CampaignNotFound = 2,
     InvalidParams = 3,
+    /// Attestation fields differ from the fixed campaign terms.
+    Mismatch = 4,
+    /// Attestation expired, or the claim deadline has passed.
+    Expired = 5,
+    AlreadyAttested = 6,
+    NotAttested = 7,
+    /// Campaign is not in the `Funded` state (already claimed).
+    NotFunded = 8,
+    /// Example policy: reward must not exceed the attested cost.
+    PolicyRejected = 9,
+    /// Attestation refers to a period that has not ended yet.
+    PeriodNotEnded = 10,
 }
 
 #[contracttype]
@@ -23,6 +35,27 @@ pub enum Error {
 pub enum Status {
     /// Reward deposited, nothing paid out or returned yet.
     Funded,
+    /// Reward paid to the beneficiary. Final.
+    Claimed,
+}
+
+/// Result submitted by the authorized attestor. It binds a cost estimate to one campaign.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Attestation {
+    pub campaign_id: u64,
+    pub target: Address,
+    pub period_start: u64,
+    pub period_end: u64,
+    pub model_version: String,
+    pub policy_hash: BytesN<32>,
+    /// Estimated cost in `unit`; must be >= 0.
+    pub cost: i128,
+    pub unit: Symbol,
+    /// SHA-256 of the evidence JSON (integrity of a file only; the contract cannot check it).
+    pub evidence_hash: BytesN<32>,
+    /// Unix seconds; the attestation is rejected at or after this time.
+    pub expires_at: u64,
 }
 
 /// Fixed campaign terms. None of these fields can be changed after creation.
@@ -57,6 +90,7 @@ pub struct Campaign {
 #[contracttype]
 enum DataKey {
     Campaign(u64),
+    Attestation(u64),
 }
 
 #[contract]
@@ -124,6 +158,67 @@ impl RewardGate {
         };
         env.storage().persistent().set(&key, &c);
         env.storage().persistent().extend_ttl(&key, TTL_THRESHOLD, TTL_BUMP);
+        Ok(())
+    }
+
+    /// Stores an attestation for a campaign. Only the campaign's attestor may call it; at most one per campaign.
+    pub fn attest(env: Env, a: Attestation) -> Result<(), Error> {
+        let c = load(&env, a.campaign_id)?;
+        c.attestor.require_auth();
+        let now = env.ledger().timestamp();
+        if c.status != Status::Funded {
+            return Err(Error::NotFunded);
+        }
+        if a.target != c.target
+            || a.period_start != c.period_start
+            || a.period_end != c.period_end
+            || a.model_version != c.model_version
+            || a.policy_hash != c.policy_hash
+            || a.unit != c.cost_unit
+        {
+            return Err(Error::Mismatch);
+        }
+        if a.cost < 0 {
+            return Err(Error::InvalidParams);
+        }
+        if now < c.period_end {
+            return Err(Error::PeriodNotEnded);
+        }
+        if now >= a.expires_at || now > c.claim_deadline {
+            return Err(Error::Expired);
+        }
+        let key = DataKey::Attestation(a.campaign_id);
+        if env.storage().persistent().has(&key) {
+            return Err(Error::AlreadyAttested);
+        }
+        env.storage().persistent().set(&key, &a);
+        env.storage().persistent().extend_ttl(&key, TTL_THRESHOLD, TTL_BUMP);
+        Ok(())
+    }
+
+    pub fn get_attestation(env: Env, id: u64) -> Result<Attestation, Error> {
+        env.storage().persistent().get(&DataKey::Attestation(id)).ok_or(Error::NotAttested)
+    }
+
+    /// Pays the reward to the beneficiary once, if the attestation is still valid and the example policy
+    /// (reward <= attested cost) passes. The beneficiary must authorize.
+    pub fn claim(env: Env, id: u64) -> Result<(), Error> {
+        let mut c = load(&env, id)?;
+        c.beneficiary.require_auth();
+        if c.status != Status::Funded {
+            return Err(Error::NotFunded);
+        }
+        let a = Self::get_attestation(env.clone(), id)?;
+        let now = env.ledger().timestamp();
+        if now >= a.expires_at || now > c.claim_deadline {
+            return Err(Error::Expired);
+        }
+        if c.reward > a.cost {
+            return Err(Error::PolicyRejected);
+        }
+        c.status = Status::Claimed;
+        env.storage().persistent().set(&DataKey::Campaign(id), &c);
+        token::Client::new(&env, &c.token).transfer(&env.current_contract_address(), &c.beneficiary, &c.reward);
         Ok(())
     }
 

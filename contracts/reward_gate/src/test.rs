@@ -1,4 +1,5 @@
 use super::*;
+use soroban_sdk::IntoVal;
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
     token::{Client as TokenClient, StellarAssetClient},
@@ -140,4 +141,226 @@ fn creator_authorization_is_required() {
         &Symbol::new(&env, "U"),
     );
     assert!(r.is_err());
+}
+
+// ---- CONTRACT-02: attestation and claim ----
+use soroban_sdk::testutils::MockAuth;
+
+fn att(s: &Setup, id: u64, cost: i128, expires: u64) -> Attestation {
+    Attestation {
+        campaign_id: id,
+        target: s.target.clone(),
+        period_start: START,
+        period_end: END,
+        model_version: String::from_str(&s.env, "controlled_target@0.1.0"),
+        policy_hash: policy(&s.env),
+        cost,
+        unit: Symbol::new(&s.env, "XLM_STROOPS"),
+        evidence_hash: BytesN::from_array(&s.env, &[9u8; 32]),
+        expires_at: expires,
+    }
+}
+
+fn try_attest(s: &Setup, a: &Attestation) -> Result<(), Error> {
+    match s.c.try_attest(a) {
+        Ok(Ok(())) => Ok(()),
+        Err(Ok(e)) => Err(e),
+        other => panic!("unexpected: {:?}", other),
+    }
+}
+
+fn try_claim(s: &Setup, id: u64) -> Result<(), Error> {
+    match s.c.try_claim(&id) {
+        Ok(Ok(())) => Ok(()),
+        Err(Ok(e)) => Err(e),
+        other => panic!("unexpected: {:?}", other),
+    }
+}
+
+fn after_period(s: &Setup) {
+    s.env.ledger().set_timestamp(2_500);
+}
+
+#[test]
+fn attest_then_claim_pays_beneficiary_once() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    let a = att(&s, 1, 5_000, 2_900);
+    try_attest(&s, &a).unwrap();
+    assert_eq!(s.c.get_attestation(&1), a);
+    try_claim(&s, 1).unwrap();
+    assert_eq!(s.bal(&s.beneficiary), REWARD);
+    assert_eq!(s.bal(&s.c.address), 0);
+    assert_eq!(s.c.get_campaign(&1).status, Status::Claimed);
+}
+
+#[test]
+fn claim_at_equal_cost_is_allowed() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    try_attest(&s, &att(&s, 1, REWARD, 2_900)).unwrap();
+    try_claim(&s, 1).unwrap();
+}
+
+#[test]
+fn duplicate_claim_rejected_no_second_payment() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    try_attest(&s, &att(&s, 1, 5_000, 2_900)).unwrap();
+    try_claim(&s, 1).unwrap();
+    assert_eq!(try_claim(&s, 1), Err(Error::NotFunded));
+    assert_eq!(s.bal(&s.beneficiary), REWARD);
+}
+
+#[test]
+fn duplicate_attestation_rejected() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    try_attest(&s, &att(&s, 1, 5_000, 2_900)).unwrap();
+    assert_eq!(try_attest(&s, &att(&s, 1, 9_999, 2_900)), Err(Error::AlreadyAttested));
+    assert_eq!(s.c.get_attestation(&1).cost, 5_000);
+}
+
+#[test]
+fn claim_without_attestation_rejected() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    assert_eq!(try_claim(&s, 1), Err(Error::NotAttested));
+    assert_eq!(s.bal(&s.beneficiary), 0);
+}
+
+#[test]
+fn policy_rejects_reward_above_cost() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    try_attest(&s, &att(&s, 1, REWARD - 1, 2_900)).unwrap();
+    assert_eq!(try_claim(&s, 1), Err(Error::PolicyRejected));
+    assert_eq!(s.bal(&s.c.address), REWARD);
+}
+
+#[test]
+fn mismatched_attestations_rejected() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    let mut a = att(&s, 1, 5_000, 2_900);
+    a.target = Address::generate(&s.env);
+    assert_eq!(try_attest(&s, &a), Err(Error::Mismatch));
+    let mut a = att(&s, 1, 5_000, 2_900);
+    a.period_start += 1;
+    assert_eq!(try_attest(&s, &a), Err(Error::Mismatch));
+    let mut a = att(&s, 1, 5_000, 2_900);
+    a.period_end += 1;
+    assert_eq!(try_attest(&s, &a), Err(Error::Mismatch));
+    let mut a = att(&s, 1, 5_000, 2_900);
+    a.policy_hash = BytesN::from_array(&s.env, &[1u8; 32]);
+    assert_eq!(try_attest(&s, &a), Err(Error::Mismatch));
+    let mut a = att(&s, 1, 5_000, 2_900);
+    a.model_version = String::from_str(&s.env, "other@9");
+    assert_eq!(try_attest(&s, &a), Err(Error::Mismatch));
+    let mut a = att(&s, 1, 5_000, 2_900);
+    a.unit = Symbol::new(&s.env, "USD");
+    assert_eq!(try_attest(&s, &a), Err(Error::Mismatch));
+    // unknown campaign
+    assert_eq!(try_attest(&s, &att(&s, 77, 5_000, 2_900)), Err(Error::CampaignNotFound));
+    // nothing was stored by any rejected call
+    assert!(matches!(s.c.try_get_attestation(&1), Err(Ok(Error::NotAttested))));
+}
+
+#[test]
+fn negative_cost_and_early_attestation_rejected() {
+    let s = setup();
+    s.create(1).unwrap();
+    // period not ended (now=500)
+    assert_eq!(try_attest(&s, &att(&s, 1, 5_000, 2_900)), Err(Error::PeriodNotEnded));
+    after_period(&s);
+    assert_eq!(try_attest(&s, &att(&s, 1, -1, 2_900)), Err(Error::InvalidParams));
+}
+
+#[test]
+fn expired_attestation_rejected_at_attest_and_claim() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    // already expired when submitted
+    assert_eq!(try_attest(&s, &att(&s, 1, 5_000, 2_500)), Err(Error::Expired));
+    // valid when submitted, expired when claimed
+    try_attest(&s, &att(&s, 1, 5_000, 2_600)).unwrap();
+    s.env.ledger().set_timestamp(2_600);
+    assert_eq!(try_claim(&s, 1), Err(Error::Expired));
+    assert_eq!(s.bal(&s.beneficiary), 0);
+}
+
+#[test]
+fn claim_after_deadline_rejected() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    try_attest(&s, &att(&s, 1, 5_000, 9_000)).unwrap();
+    s.env.ledger().set_timestamp(DEADLINE + 1);
+    assert_eq!(try_claim(&s, 1), Err(Error::Expired));
+    // and no new attestation after the deadline either
+    let s2 = setup();
+    s2.create(1).unwrap();
+    s2.env.ledger().set_timestamp(DEADLINE + 1);
+    assert_eq!(try_attest(&s2, &att(&s2, 1, 5_000, 9_000)), Err(Error::Expired));
+}
+
+#[test]
+fn only_the_campaign_attestor_must_authorize_attest() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    try_attest(&s, &att(&s, 1, 5_000, 2_900)).unwrap();
+    // the contract asked the campaign's attestor (not a caller-chosen address) to authorize
+    let auths = s.env.auths();
+    assert_eq!(auths.len(), 1);
+    assert_eq!(auths[0].0, s.attestor);
+}
+
+#[test]
+fn attest_without_attestor_authorization_fails() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    let stranger = Address::generate(&s.env);
+    let a = att(&s, 1, 5_000, 2_900);
+    // only `stranger` authorizes; the campaign attestor does not
+    s.env.mock_auths(&[MockAuth {
+        address: &stranger,
+        invoke: &soroban_sdk::testutils::MockAuthInvoke {
+            contract: &s.c.address,
+            fn_name: "attest",
+            args: (a.clone(),).into_val(&s.env),
+            sub_invokes: &[],
+        },
+    }]);
+    assert!(s.c.try_attest(&a).is_err());
+    assert!(matches!(s.c.try_get_attestation(&1), Err(Ok(Error::NotAttested))));
+}
+
+#[test]
+fn claim_without_beneficiary_authorization_fails() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    try_attest(&s, &att(&s, 1, 5_000, 2_900)).unwrap();
+    let stranger = Address::generate(&s.env);
+    s.env.mock_auths(&[MockAuth {
+        address: &stranger,
+        invoke: &soroban_sdk::testutils::MockAuthInvoke {
+            contract: &s.c.address,
+            fn_name: "claim",
+            args: (1u64,).into_val(&s.env),
+            sub_invokes: &[],
+        },
+    }]);
+    assert!(s.c.try_claim(&1).is_err());
+    assert_eq!(s.bal(&s.beneficiary), 0);
 }

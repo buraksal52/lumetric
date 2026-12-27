@@ -264,15 +264,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### CONTRACT-02 — Attestation and claim
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S5.2
 - Dependencies: CONTRACT-01, REPORT-01
 - Description: Bind authorized score to campaign/policy/period/unit and implement claim.
 - Acceptance criteria: Reject unauthorized, expired, mismatched, and duplicate payments.
 - Verification: Positive and negative contract tests.
-- Result: —
-- Notes / blocker: —
+- Result: `attest(Attestation)` (campaign attestor must authorize; one per campaign) binds campaign id, target, period, model version, policy hash, cost, unit, evidence hash and expiry to the fixed campaign terms. `claim(id)` (beneficiary must authorize) pays the reward once if the attestation exists, is unexpired, the deadline has not passed and the example policy (reward <= attested cost) holds. Rejected, each tested: wrong/missing authorization, mismatch of target/period start/period end/policy hash/model version/unit, unknown campaign, attestation before period end, negative cost, expired (at attest and at claim), after claim deadline, duplicate attestation, duplicate claim (no second payment), claim without attestation, reward above cost. Verification: `cargo test` 19 passed (positive and negative); `stellar contract build` succeeded. Testnet not exercised for this subsprint.
+- Notes / blocker: Modeling choices (reversible): an attestation can only be submitted after the period has ended; a cost below the reward is stored but blocks the claim (the reward is then recoverable only via refund, CONTRACT-03); evidence hash is stored, not verified. The contract does not check the evidence or the calculation; one trusted attestor.
 
 ### CONTRACT-03 — Refund and integration
 
