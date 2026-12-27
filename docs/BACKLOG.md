@@ -416,15 +416,15 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### PLAY-01 — Scenario player data (backend)
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S7.4
 - Dependencies: MODEL-01, MODEL-03
 - Description: Expose the existing scenario plan as ordered data a frontend can step through: index, step kind, description, operation count, amount if any, basis (assumed, parameter, observed) and cumulative operation count. Add a cumulative fee only when the fee parameter is known (cumulative operations x fee); otherwise report it as unknown. Step-level opportunity cost is not modeled and is reported as not available.
 - Acceptance criteria: Output is ordered and marked as assumed (hypothetical) at every step; it contains no observed transactions mixed into the steps. Unknown values are labeled unknown, not zero.
 - Verification: Fixture tests for native and issued assets, missing fee, zero payments; response matches the plan used for the total.
-- Result: —
-- Notes / blocker: Where the data is served (new read endpoint or an evidence section) is decided in the task and recorded. Independent of any UI task.
+- Result: `build_player` (`backend/app/core/player.py`) exposes the stored plan as ordered hypothetical steps with cumulative operations and, only when the fee is known, cumulative fees; opportunity cost per step is `not_available_per_step`. Served by new read endpoint `GET /analyses/{id}/plan` (404 unknown id, 409 no scenario) and as `scenario_player` in the evidence. Verification: `backend/tests/test_player.py` 7 tests (native steps and cumulative numbers, missing fee gives unknown not zero, issued asset trustline step and asset label, zero payments, no scenario, endpoint and evidence match the stored plan and the totals, 404/409); full suite 146 passed. No live Testnet run: the output is a pure function of the stored plan, whose inputs were live-verified in earlier tasks.
+- Notes / blocker: Decision recorded: a read endpoint plus an evidence section (not evidence only), so a frontend can load the plan without the hash document. The endpoint was added at the end of the shared API module to limit conflicts with `origin/main`, which changed the same file; INT-01 must still reconcile it. Steps are hypothetical model steps only. Frontend stepping view is PLAY-UI.
 
 ### PLANCMP-01 — Scenario plan comparison library
 

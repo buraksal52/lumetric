@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
 from app.core.comparison import compare_records
+from app.core.player import build_player
 from app.core.questions import generate_questions
 from app.core.evidence import EvidenceError, build_evidence
 from app.schemas.api import AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
@@ -75,3 +76,15 @@ def compare(body: CompareBody, request: Request):
     if left is None or right is None:
         raise HTTPException(status_code=404, detail="analysis not found")
     return compare_records(left, right)
+
+
+@router.get("/{analysis_id}/plan")
+def get_plan(analysis_id: str, request: Request):
+    """The scenario plan as ordered, hypothetical steps (scenario player data)."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    player = build_player((rec.result or {}).get("scenario"))
+    if player is None:
+        raise HTTPException(status_code=409, detail="analysis has no scenario plan")
+    return {"analysis_id": rec.id, "analysis_status": rec.status.value, **player}
