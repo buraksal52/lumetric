@@ -1,0 +1,195 @@
+{
+ "conservation_check": {
+  "note": "assumes each account started with exactly 10,000 XLM from friendbot; if false this check is not valid",
+  "sum_of_balance_changes_equals_minus_observed_fees": true
+ },
+ "differences": {
+  "fee_stroops": 0,
+  "mismatched_transactions": 0,
+  "operations": 0
+ },
+ "expected": {
+  "engine_estimate_stroops": 10132,
+  "fee_stroops": 1000,
+  "operations": 10,
+  "opportunity_cost_stroops": 9132
+ },
+ "experiment": "EXP-03",
+ "network": "testnet",
+ "observed": {
+  "accounts": {
+   "funder": {
+    "balance_stroops": 99999999800,
+    "change_vs_10000_xlm": -200
+   },
+   "payer0": {
+    "balance_stroops": 99999999700,
+    "change_vs_10000_xlm": -300
+   },
+   "payer1": {
+    "balance_stroops": 99999999800,
+    "change_vs_10000_xlm": -200
+   },
+   "target": {
+    "balance_stroops": 99999999700,
+    "change_vs_10000_xlm": -300
+   }
+  },
+  "fee_stroops": 1000,
+  "net_balance_change_all_accounts_stroops": -1000,
+  "operations": 10,
+  "transactions_successful": 10
+ },
+ "transactions": [
+  {
+   "amount_stroops": 33333334,
+   "expected_amount_stroops": 33333334,
+   "expected_fee": 100,
+   "from_role": "funder",
+   "hash": "de87d2bfb1208be7d5fefc6dc1e2fd281f41908457d6e97c5aedd1605660fd87",
+   "kind": "funding",
+   "ledger": 6477590,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 1,
+   "successful": true,
+   "to_role": "payer0"
+  },
+  {
+   "amount_stroops": 33333333,
+   "expected_amount_stroops": 33333333,
+   "expected_fee": 100,
+   "from_role": "funder",
+   "hash": "743bfc5dcd706f4dec7693fd19ecc836b766dac78ed8060dc68dc244317bf116",
+   "kind": "funding",
+   "ledger": 6477591,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 2,
+   "successful": true,
+   "to_role": "payer1"
+  },
+  {
+   "amount_stroops": 33333334,
+   "expected_amount_stroops": 33333334,
+   "expected_fee": 100,
+   "from_role": "payer0",
+   "hash": "444d3f424dca1cbb56bca35a06a24398e563da3142ac78373166afd0830ec065",
+   "kind": "payment",
+   "ledger": 6477592,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 3,
+   "successful": true,
+   "to_role": "target"
+  },
+  {
+   "amount_stroops": 33333334,
+   "expected_amount_stroops": 33333334,
+   "expected_fee": 100,
+   "from_role": "target",
+   "hash": "89bd3351312d632e95d5097ef9ed33b06054b5b8c8b3d0995399e1cc308c7ad7",
+   "kind": "return",
+   "ledger": 6477593,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 4,
+   "successful": true,
+   "to_role": "payer0"
+  },
+  {
+   "amount_stroops": 33333333,
+   "expected_amount_stroops": 33333333,
+   "expected_fee": 100,
+   "from_role": "payer1",
+   "hash": "b43b46efb5d0e12a08a7cc2f2c89e203beb19c07dede093a41f550a3b9e197e0",
+   "kind": "payment",
+   "ledger": 6477594,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 5,
+   "successful": true,
+   "to_role": "target"
+  },
+  {
+   "amount_stroops": 33333333,
+   "expected_amount_stroops": 33333333,
+   "expected_fee": 100,
+   "from_role": "target",
+   "hash": "474f517a08d237cb3beeda699bd11872b9caf1e1c47493192afe387bdb1f78df",
+   "kind": "return",
+   "ledger": 6477595,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 6,
+   "successful": true,
+   "to_role": "payer1"
+  },
+  {
+   "amount_stroops": 33333333,
+   "expected_amount_stroops": 33333333,
+   "expected_fee": 100,
+   "from_role": "payer0",
+   "hash": "1ea732079f1fbb9f3f49af41087a16bc77219a2de7d05f72d87991fcb72b6be4",
+   "kind": "payment",
+   "ledger": 6477596,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 7,
+   "successful": true,
+   "to_role": "target"
+  },
+  {
+   "amount_stroops": 33333333,
+   "expected_amount_stroops": 33333333,
+   "expected_fee": 100,
+   "from_role": "target",
+   "hash": "0cedff94f8bdf6667fa934b802ad0ece30888d5dcc7b311d741090f17e542d0d",
+   "kind": "return",
+   "ledger": 6477597,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 8,
+   "successful": true,
+   "to_role": "payer0"
+  },
+  {
+   "amount_stroops": 33333334,
+   "expected_amount_stroops": 33333334,
+   "expected_fee": 100,
+   "from_role": "payer0",
+   "hash": "4d2ef563766505ef9591ea67977e57a125b2375ad3aadf874c15959e9850ee14",
+   "kind": "consolidation",
+   "ledger": 6477598,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 9,
+   "successful": true,
+   "to_role": "funder"
+  },
+  {
+   "amount_stroops": 33333333,
+   "expected_amount_stroops": 33333333,
+   "expected_fee": 100,
+   "from_role": "payer1",
+   "hash": "66dad0a13f2da4abab9374990923db31bb00776f0719f6293a1a376f8471960f",
+   "kind": "consolidation",
+   "ledger": 6477599,
+   "observed_fee": 100,
+   "op_type": "payment",
+   "operation_count": 1,
+   "seq": 10,
+   "successful": true,
+   "to_role": "funder"
+  }
+ ]
+}

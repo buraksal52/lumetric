@@ -33,3 +33,23 @@ On chain, only the fees (1,000 stroops expected) and the operation count are obs
 - Fee surge on Testnet could raise `fee_charged` above the bid fee cap logic; any difference is recorded and explained, not adjusted.
 - A failed transaction is recorded as failed; the experiment is then reported partial, not successful.
 - Issued assets, trustlines, reserve effects of new accounts, rate limits and throughput are not exercised and stay `unverified` in the feasibility checklist.
+
+## Execution record (EXP-02)
+
+Run on Stellar Testnet (Horizon `https://horizon-testnet.stellar.org`), window 2026-12-27T22:46:20Z–22:47:43Z UTC, four throwaway friendbot-funded accounts. All 10 transactions succeeded in ledgers 6477590–6477599. Transaction ids, ledgers and per-transaction Horizon facts: `demo/experiments/exp-02-results.json`. Any transaction can be opened as `https://horizon-testnet.stellar.org/transactions/<hash>`.
+
+## Comparison with the expectation (EXP-03)
+
+Produced by `demo/scripts/exp_compare.py`, which re-fetches every transaction and its operation from Horizon (output `demo/experiments/exp-03-comparison.json`).
+
+| Item | Expected (before run) | Observed on Testnet | Difference |
+|---|---|---|---|
+| Operations / transactions | 10 / 10 | 10 / 10, all successful | 0 |
+| Fees (`fee_charged`) | 1,000 stroops (10 × 100) | 1,000 stroops (100 each) | 0 |
+| Operation types, sources, destinations, amounts | per plan | all 10 matched the plan | 0 mismatches |
+| Sum of account balance changes | −1,000 (fees only, all principal returned) | −1,000 (funder −200, payer0 −300, payer1 −200, target −300) | 0 |
+| Opportunity cost (9,132 stroops) | not observable | not observable | cannot be compared |
+
+Explanation of the zero difference: every transaction held one operation and Testnet charged the base fee without surge, so `fee_charged` equalled the bid. The balance check assumes each account started with exactly 10,000 XLM from friendbot; it held, but it is an assumption of the check, not an independent measurement.
+
+What this does and does not show: this one example (native asset, 3 payments, 2 payers, one operation per transaction) ran as planned and its fees matched the engine's fee component on Testnet. It does not validate the plan for any analyzed target, does not cover issued assets, trustlines, new-account reserves, larger scale, surge pricing, rate limits or Mainnet, and gives no minimum cost. Testnet fees are not Mainnet fees. Feasibility items other than this example stay `unverified`.

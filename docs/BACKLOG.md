@@ -464,27 +464,27 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### EXP-02 — Testnet experiment: execute the plan
 
-- Status: IN_PROGRESS
+- Status: DONE
 - Priority: P1
 - Sprint: S8.2
 - Dependencies: EXP-01
 - Description: Run the planned funding, payments, returns and consolidation with controlled Testnet accounts; record network, dates, transaction ids and outcomes.
 - Acceptance criteria: Every executed step has a transaction id and result recorded. Failures are recorded as failures. Only Testnet is used; throwaway keys are never stored in the repository.
 - Verification: Horizon lookup of each recorded transaction.
-- Result: —
-- Notes / blocker: If Testnet is unreachable or friendbot refuses, the task stays BLOCKED or partial with the reason; an unexecuted plan is never described as validated.
+- Result: `demo/scripts/exp_execute.py` ran the 10-transaction plan of `demo/experiments/exp-01-plan.json` on Stellar Testnet (Horizon https://horizon-testnet.stellar.org) with four throwaway friendbot-funded accounts (keys in memory only, never stored). Run window 2026-12-27T22:46:20Z to 22:47:43Z UTC. All 10 transactions succeeded (ledgers 6477590–6477599). Transaction ids and per-transaction Horizon facts (fee_charged, max_fee, operation_count, created_at) are in `demo/experiments/exp-02-results.json`, e.g. first funding tx `de87d2bfb120…`, last consolidation `66dad0a13f2d…` (full hashes in the file). Verification: each hash looked up on Horizon by the script and by EXP-03 independently.
+- Notes / blocker: Testnet only, one run, one example; it shows this plan ran on Testnet, not that it is minimal or works on Mainnet or with issued assets. Accounts are throwaway and will not be reused. Results file contains public keys and hashes only (checked: no secret key pattern).
 
 ### EXP-03 — Testnet experiment: estimate versus observed
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S8.3
 - Dependencies: EXP-02, DATA-04
 - Description: Compare expected and observed operation counts and fees (`fee_charged` per transaction), explain differences, and update the scenario feasibility wording honestly.
 - Acceptance criteria: A written comparison exists with every difference explained or marked unexplained. The report states that Testnet fees are not Mainnet fees and that one working example does not show a minimum cost or cover other attacks.
 - Verification: Independent recomputation of observed totals from Horizon.
-- Result: —
-- Notes / blocker: Feasibility items stay `unverified` for anything this example did not exercise (issued assets, limits, rate limits, Mainnet).
+- Result: `demo/scripts/exp_compare.py` re-fetched all 10 executed transactions and their operations from Horizon Testnet and compared them with the pre-run expectation (`demo/experiments/exp-03-comparison.json`). Operations 10 vs expected 10 (difference 0); fees 1,000 vs 1,000 stroops (0); all 10 operation types, sources, destinations and amounts matched (0 mismatches); the account balance changes (funder -200, payer0 -300, payer1 -200, target -300) sum to -1,000 = the fees, so all principal returned. The 9,132-stroop opportunity cost has no on-chain counterpart. Written comparison and limits in `docs/EXPERIMENT.md`; METHODOLOGY section 25. Feasibility note in the controlled_target engine updated to say this separate example ran but does not validate an analyzed plan; backend suite 152 passed.
+- Notes / blocker: Zero difference because every transaction had one operation and Testnet charged the base fee with no surge. The balance check assumes 10,000 XLM start balances (friendbot). One example only: no issued assets, trustlines, reserves, scale, surge, rate limits or Mainnet; Testnet fees are not Mainnet fees; not a minimum cost. Feasibility items stay `unverified` for analyzed plans.
 
 ### COV-UI — Dashboard: coverage and missing-data view
 
