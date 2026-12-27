@@ -1,0 +1,54 @@
+// Headless-Chrome check of the dashboard panels against a running backend + Vite dev server, via the Chrome DevTools Protocol
+// (no extra packages; needs Node >= 22 for the global WebSocket). Usage: node demo/scripts/ui_cdp_check.mjs ANALYSIS_ID [BASE_URL]
+import { spawn } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const id = process.argv[2], base = process.argv[3] ?? "http://localhost:5173";
+const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const port = 9333 + Math.floor(Math.random() * 300);
+const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--no-first-run", "--window-size=1200,900", "about:blank"], { stdio: "ignore" });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws, n = 0; const pending = new Map();
+try {
+  let target;
+  for (let i = 0; i < 40 && !target; i++) { try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page"); } catch {} if (!target) await sleep(300); }
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => (ws.onopen = r));
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
+  const send = (method, params = {}) => new Promise((r) => { const i = ++n; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const js = async (expr) => (await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result.result.value;
+  const text = () => js("document.body.innerText");
+  const fails = [];
+  const check = (name, ok, extra = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : " " + extra}`); if (!ok) fails.push(name); };
+  const errors = [];
+  await send("Runtime.enable"); await send("Page.enable");
+  await send("Page.navigate", { url: `${base}/#/analysis/${id}` });
+  for (let i = 0; i < 40; i++) { await sleep(500); if ((await text()).includes("What the collection reached")) break; }
+  await sleep(2500);
+  let t = await text();
+  check("report page loaded with data", t.includes("Where the money moved") && t.includes("3") );
+  check("coverage panel", t.includes("What the collection reached") && t.includes("Ledger range: 6477592") && t.includes("Period ended when collected: yes"));
+  check("trace panel", t.includes("How the total is built") && t.includes("All steps are hypothetical") && t.includes("300 stroops over 3 of 3 transactions"), "");
+  check("player first step", t.includes("Step 1 of 4") && t.includes("hypothetical"));
+  // click Next three times, then check the last step and the disabled Next
+  const click = (label) => js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.includes(${JSON.stringify(label)}));if(!b||b.disabled)return false;b.click();return true})()`);
+  check("Previous disabled on step 1", (await js(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Previous')).disabled`)) === true);
+  for (let i = 0; i < 3; i++) { check(`next click ${i + 1}`, await click("Next")); await sleep(150); }
+  t = await text();
+  check("player last step", t.includes("Step 4 of 4") && t.includes("Operations so far: 10 of 10"));
+  check("Next disabled on last step", (await js(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Next')).disabled`)) === true);
+  // plan comparison: fill the form through the real UI
+  const setVal = (label, v) => js(`(()=>{const l=[...document.querySelectorAll('label')].find(l=>l.textContent.includes(${JSON.stringify(label)}));const i=l.querySelector('input,select');const proto=i.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(i,${JSON.stringify(v)});i.dispatchEvent(new Event(i.tagName==='SELECT'?'change':'input',{bubbles:true}));return true})()`);
+  await setVal("Sponsor available", "yes"); await setVal("Base reserve", "5000000"); await setVal("Lock days", "1");
+  await sleep(200);
+  check("compare click", await click("Compare plans"));
+  for (let i = 0; i < 20; i++) { await sleep(500); if ((await text()).includes("Lowest estimate among")) break; }
+  t = await text();
+  check("comparison table", t.includes("controlled_target") && t.includes("new_account") && t.includes("third_party_target") && t.includes("Lowest estimate among the compared plans only"));
+  check("sponsored row not ranked", t.includes("sponsored_fee not compared") && t.includes("not a total cost"));
+  check("no accusation wording", !/fraud confirmed|is fake/i.test(t));
+  console.log(fails.length ? `\n${fails.length} check(s) failed` : "\nall checks passed");
+  process.exitCode = fails.length ? 1 : 0;
+} finally { try { ws?.close(); } catch {} proc.kill(); }

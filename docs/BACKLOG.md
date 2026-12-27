@@ -318,15 +318,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DEMO-UI — Dashboard demo and delivery
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S5.5
 - Dependencies: UI-01, UI-02, UI-03, UI-04, UI-05, API-01, API-02
 - Description: Demonstrate the analysis flow through the dashboard built on the dashboard track; verify the dashboard works against the real API; prepare demo screens or a video flow.
 - Acceptance criteria: The dashboard runs against the real API with real Testnet data (not fixtures presented as real). Demo screens or a video script exist. Limits and unverified parts are stated.
 - Verification: Run the dashboard against the local API and a real Testnet target; record what was checked and what was not.
-- Result: —
-- Notes / blocker: Replaces the dashboard half of DEMO-01. Dashboard items COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI are shown only if DONE at that time; they are not dependencies. If real data is shown, the backend API integration used must be recorded.
+- Result: Dashboard demo documented in `docs/DEMO.md` (section 'Dashboard demo (DEMO-UI)'): run steps, an 8-step demo flow that doubles as the video outline, and screenshots `demo/screens/01-new-analysis.png`, `02-report.png`, `03-history.png`. The dashboard ran against the real local API with real Testnet data (controlled target `GB6AX3RU…RCQKL`, 2026-12-27T22:00Z–22:50Z): headless-Chrome check `demo/scripts/ui_cdp_check.mjs` 14 checks passed; `npm test` 5 passed; `npm run build` succeeded. COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI are shown (all DONE).
+- Notes / blocker: Not verified: typing the analysis into the first form (it was created via the API with the same body), Firefox/Safari, phone widths of the new panels, Claude-in-Chrome extension (not connected). No video produced, only the flow script. Controlled Testnet example, not organic activity; no Mainnet. Screenshots are a snapshot; Testnet resets can break the links.
 
 ### MODEL-05 — Sponsored-fee scenario
 
@@ -486,51 +486,51 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### COV-UI — Dashboard: coverage and missing-data view
 
-- Status: TODO
+- Status: DONE
 - Priority: P2
 - Sprint: S9.1
 - Dependencies: COV-01, UI-03
 - Description: Show the COV-01 data in the dashboard, separate from scenario assumptions.
 - Acceptance criteria: Requested period, examined window, source, ledger range (or unavailable), pagination, limits, errors and the complete/partial/failed reason are visible; partial data is never labeled complete.
 - Verification: Browser check with complete, partial, failed and empty examples.
-- Result: —
-- Notes / blocker: Frontend; handled on the dashboard track.
+- Result: `CoveragePanel` (`frontend/src/components/CoveragePanel.tsx`) in the report section 'What the collection reached': status, requested period, examined window and stop reason, pagination and limits, ledger range or 'unavailable', period-ended flag, funder and fee-payer known/unknown counts, reasons, errors, unknown and unsupported fields, kept separate from assumptions. Checked with a complete example and the missing-report state. Verification: `npm test` 5 passed (incl. the new step-clamp test), `npm run build` succeeded; headless-Chrome check `demo/scripts/ui_cdp_check.mjs` (14 checks passed, real backend + Vite dev server, real Testnet analysis of target `GB6AX3RU…RCQKL`, period 2026-12-27T22:00Z–22:50Z); `demo/scripts/ui_render_check.tsx` 7 checks passed on real API data.
+- Notes / blocker: Implemented as a plain, non-final panel added to the React dashboard (new component files, small edits in `Report.tsx`, `api/client.ts`, `styles.css`) under the user's 2026-12-28 permission for a simple UI. Not verified: Firefox/Safari, phone widths, the Claude-in-Chrome extension (not connected; plain headless Chrome used). Failed and partial examples were exercised by backend tests only, not in the browser.
 
 ### TRACE-UI — Dashboard: calculation trace view
 
-- Status: TODO
+- Status: DONE
 - Priority: P2
 - Sprint: S9.2
 - Dependencies: TRACE-01, UI-04
 - Description: Show the trace: steps, components, formulas, inputs, observed versus estimated fees, assumptions and unknowns.
 - Acceptance criteria: A user can follow the total from the screen; unknown inputs are not shown as zero; observed and estimated fees are visibly separate.
 - Verification: Browser check with a complete result and a missing-input result.
-- Result: —
-- Notes / blocker: Frontend; handled on the dashboard track.
+- Result: `TracePanel` ('How the total is built'): steps with fees, components with formula, intermediates, step and assumption links, unknown inputs, reconciliation sentence, and observed versus estimated fees shown apart with the not-like-for-like note. Checked on a complete result. Verification: `npm test` 5 passed (incl. the new step-clamp test), `npm run build` succeeded; headless-Chrome check `demo/scripts/ui_cdp_check.mjs` (14 checks passed, real backend + Vite dev server, real Testnet analysis of target `GB6AX3RU…RCQKL`, period 2026-12-27T22:00Z–22:50Z); `demo/scripts/ui_render_check.tsx` 7 checks passed on real API data.
+- Notes / blocker: Implemented as a plain, non-final panel added to the React dashboard (new component files, small edits in `Report.tsx`, `api/client.ts`, `styles.css`) under the user's 2026-12-28 permission for a simple UI. Not verified: Firefox/Safari, phone widths, the Claude-in-Chrome extension (not connected; plain headless Chrome used). The missing-input result was checked by backend tests only, not in the browser.
 
 ### PLAY-UI — Dashboard: scenario player
 
-- Status: TODO
+- Status: DONE
 - Priority: P2
 - Sprint: S9.3
 - Dependencies: PLAY-01, UI-02
 - Description: Let the user step through the plan with previous/next controls. Observed transactions and hypothetical steps are shown separately. No animation engine is required.
 - Acceptance criteria: Every step is labeled hypothetical; first and last step behave correctly; unknown cumulative values are shown as unknown.
 - Verification: Browser check of stepping, first/last step and a missing-fee case.
-- Result: —
-- Notes / blocker: Frontend; handled on the dashboard track.
+- Result: `PlayerPanel` ('The plan, step by step'): Previous/Next stepping with the hypothetical notice, per-step operations, amount, cumulative operations and fees, and 'not calculated' for step-level opportunity cost; observed transactions are not shown here. Checked in the browser: first step, Previous disabled, three Next clicks to step 4 of 4, Next disabled; unknown-fee rendering checked on real data with the fee removed. Verification: `npm test` 5 passed (incl. the new step-clamp test), `npm run build` succeeded; headless-Chrome check `demo/scripts/ui_cdp_check.mjs` (14 checks passed, real backend + Vite dev server, real Testnet analysis of target `GB6AX3RU…RCQKL`, period 2026-12-27T22:00Z–22:50Z); `demo/scripts/ui_render_check.tsx` 7 checks passed on real API data.
+- Notes / blocker: Implemented as a plain, non-final panel added to the React dashboard (new component files, small edits in `Report.tsx`, `api/client.ts`, `styles.css`) under the user's 2026-12-28 permission for a simple UI. Not verified: Firefox/Safari, phone widths, the Claude-in-Chrome extension (not connected; plain headless Chrome used).
 
 ### PLANCMP-UI — Dashboard: plan comparison view
 
-- Status: TODO
+- Status: DONE
 - Priority: P2
 - Sprint: S9.4
 - Dependencies: PLANCMP-02, UI-04
 - Description: Show the plan comparison table with assumptions and validation status.
 - Acceptance criteria: Missing-parameter plans show no cost; non-comparable rows are flagged; the lowest-estimate wording follows PLANCMP-01.
 - Verification: Browser check with one missing-parameter plan and one non-comparable plan.
-- Result: —
-- Notes / blocker: Frontend; handled on the dashboard track.
+- Result: `PlanComparisonPanel` ('Other plans on the same activity'): inputs for sponsor access, base reserve, lock days, third-party plan and recovered fraction, a table with cost, meaning, validation and missing inputs, not-compared and not-evaluated lists, and the 'among the compared plans only / not the lowest possible' wording. Checked in the browser by filling the form and submitting; a no-sponsor-stated, missing-reserve case checked on real data (plans without inputs show 'no cost reported'). Verification: `npm test` 5 passed (incl. the new step-clamp test), `npm run build` succeeded; headless-Chrome check `demo/scripts/ui_cdp_check.mjs` (14 checks passed, real backend + Vite dev server, real Testnet analysis of target `GB6AX3RU…RCQKL`, period 2026-12-27T22:00Z–22:50Z); `demo/scripts/ui_render_check.tsx` 7 checks passed on real API data.
+- Notes / blocker: Implemented as a plain, non-final panel added to the React dashboard (new component files, small edits in `Report.tsx`, `api/client.ts`, `styles.css`) under the user's 2026-12-28 permission for a simple UI. Not verified: Firefox/Safari, phone widths, the Claude-in-Chrome extension (not connected; plain headless Chrome used).
 
 ### API-03 — Flow endpoint decision
 

@@ -195,3 +195,8 @@ tbody tr:hover, tr.picked { background: #e3f6e7; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* simple tables for the plan comparison (non-final styling) */
+.table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+.table th, .table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table th { font-weight: 600; }
