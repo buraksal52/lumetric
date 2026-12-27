@@ -404,15 +404,15 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### TRACE-01 — Step-by-step calculation trace data
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S7.3
 - Dependencies: MODEL-02, MODEL-03, REPORT-01
 - Description: Make the origin of the total traceable. Already present (do not rebuild): plan steps with operation counts, cost components with formula, inputs, intermediate values, unit, basis and missing inputs, disclosed zero assumptions, and the assumptions list in the evidence. Gaps to examine and fill: attribute operations and the fee component to each plan step; show observed fees (from fee lookups) and scenario-estimated fees as separate, labeled values with a note on why they are not like-for-like; link each component to the steps and assumptions it uses; list unknown inputs explicitly.
 - Acceptance criteria: From the report or API output a user can follow the total through steps, components, inputs and assumptions. Observed and estimated fees are separate. No unknown input appears as a silent zero.
 - Verification: Fixture tests: totals equal the sum of traced parts; missing input shown as unknown; observed fees unavailable or partial are labeled so. One live check.
-- Result: —
-- Notes / blocker: Do not invent per-step costs the model does not compute; opportunity cost is a whole-plan component and stays one.
+- Result: `build_trace` (`backend/app/core/trace.py`) is included in the evidence JSON as `calculation_trace`: steps with operation counts and per-step fee (ops x fee, unknown if the fee is missing), components with formula/inputs/intermediates/unit/basis plus the steps and assumptions they use, explicit unknown inputs (missing, and optional inputs assumed zero), reconciliation checks, and observed versus scenario-estimated fees as separate values with `like_for_like: false`. Existing component formulas, intermediates and assumptions were reused. Verification: `backend/tests/test_trace.py` 6 tests (components sum to total and step fees to fee component; zero assumptions listed; missing fee gives unknown not zero; observed and estimated fees separate; incomplete observed fees flagged; no scenario gives no trace); full suite 139 passed. Live Testnet (3 days, 22 transactions): components 15497 = total 15497; step fees 4600 = fee component (46 operations x 100); observed fees 2200 for 22/22 transactions, equal to an independent per-transaction sum of 2200.
+- Notes / blocker: No per-step opportunity cost is invented (it stays one whole-plan component). Observed fees cover only the target's incoming payment transactions, so they are not comparable with the whole-plan estimate. Served through the evidence endpoint only; no separate trace endpoint was added (the shared API module also changed on `origin/main`). Links from components to steps/assumptions are fixed rules in `trace.py` for the four scenario engines' component names; a new component name has no links until added. Frontend view is TRACE-UI.
 
 ### PLAY-01 — Scenario player data (backend)
 

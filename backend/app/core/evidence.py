@@ -12,6 +12,7 @@ import hashlib
 import json
 from typing import Any
 
+from app.core.trace import build_trace
 from app.core.scenarios.controlled_target import SCENARIO_NAME, SCENARIO_VERSION
 from app.schemas.api import AnalysisRecord, AnalysisStatus, TERMINAL
 
@@ -90,6 +91,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
             "operation_ids": [o["operation_id"] for o in operations], "operations": operations,
             "transaction_hashes": tx_refs},
         "coverage_report": cov,
+        "calculation_trace": build_trace(scenario, rel),
         "relationships": rel,
         "scenario": None if scenario is None else {
             "name": scenario["scenario"], "version": scenario["scenario_version"], "status": scenario["status"],
