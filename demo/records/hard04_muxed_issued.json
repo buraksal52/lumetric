@@ -1,0 +1,88 @@
+{
+ "accounts": {
+  "issuer": "GAAHBBLFV6V3NU7CNZMV3T3HEDEXC362TV3VW2JWZYSUN4NZV4BD3V7D",
+  "payer": "GBTDWX7RO6V7COEJDS4MSXWZWWABFKH3NDUXW3R5NNRLQTFJQOTLAPUM",
+  "target": "GCPVJ32PPQ7NYFUP2ZWYF5IHNFJL4USUJDD2QLPJ3EYPDV7C4KUNBMMY"
+ },
+ "expected": {
+  "issued_TST": {
+   "payer_addresses": 1,
+   "payments": 1,
+   "volume_stroops": 300000000
+  },
+  "native": {
+   "payer_addresses": 1,
+   "payments": 2,
+   "volume_stroops": 70000000
+  }
+ },
+ "issued_TST": {
+  "coverage": "complete",
+  "excluded": {
+   "other_asset": 2
+  },
+  "payer_addresses": 1,
+  "payers": [
+   "GBTDWX7RO6V7COEJDS4MSXWZWWABFKH3NDUXW3R5NNRLQTFJQOTLAPUM"
+  ],
+  "payments": 1,
+  "status": "partial",
+  "unsupported": [
+   "create_account: 1 operation(s) not counted"
+  ],
+  "volume_stroops": 300000000
+ },
+ "native": {
+  "coverage": "complete",
+  "excluded": {
+   "other_asset": 1
+  },
+  "payer_addresses": 1,
+  "payers": [
+   "GBTDWX7RO6V7COEJDS4MSXWZWWABFKH3NDUXW3R5NNRLQTFJQOTLAPUM"
+  ],
+  "payments": 2,
+  "status": "partial",
+  "unsupported": [
+   "create_account: 1 operation(s) not counted"
+  ],
+  "volume_stroops": 70000000
+ },
+ "network": "testnet",
+ "period": [
+  "2026-12-27T23:13:16+00:00",
+  "2026-12-27T23:13:53+00:00"
+ ],
+ "transactions": [
+  {
+   "hash": "c9e341101fe0f0210e33d471b17db4c3342869eb1fb9dd656c74fc21e918e8db",
+   "ledger": 6477909,
+   "successful": true
+  },
+  {
+   "hash": "1ffc04d221a5bbd126a3c4c006b3e87dfd45a8f6b3b6d668889cdce61840c180",
+   "ledger": 6477910,
+   "successful": true
+  },
+  {
+   "hash": "1011c8678760c09c4415c474d410b5d6a0c95f6207df970ad87f57c94754d4f0",
+   "ledger": 6477911,
+   "successful": true
+  },
+  {
+   "hash": "98100a2f054d8983cd5bd600abd706fb8a91d160052aabc9037109b358fde359",
+   "ledger": 6477912,
+   "successful": true
+  },
+  {
+   "hash": "4c11ef6bb10eabe216087a44dccc5a6c401c97d2de5fe5d316af3d594be2854b",
+   "ledger": 6477913,
+   "successful": true
+  },
+  {
+   "hash": "1055d42a1c85b93ee1dce6fdabf35b11b697650fb5c984a0c6e677cde05e670d",
+   "ledger": 6477914,
+   "successful": true
+  }
+ ]
+}

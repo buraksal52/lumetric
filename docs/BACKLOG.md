@@ -594,19 +594,19 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### HARD-04 — Verify unverified source cases
 
-- Status: IN_PROGRESS
+- Status: DONE
 - Priority: P1
 - Sprint: S11.4
 - Dependencies: DATA-03, HARD-03
 - Description: Verify, with real data, the cases that were listed as unverified: a payment to a muxed address, an issued asset analyzed end to end, a busy address (page cap and timing), and a read-only analysis on the public network. Record what happened and fix defects found.
 - Acceptance criteria: Each case has a recorded result with evidence (transaction ids or timings); defects found are fixed or recorded; results are not generalized beyond what was run.
 - Verification: Live Testnet runs (muxed, issued asset, busy address) and a read-only public-network run; tests for any fix.
-- Result: —
-- Notes / blocker: Public-network use is read-only (no transaction is sent); results are labeled public-network, not Testnet. Fee refunds are not testable with classic payments and stay out of scope.
+- Result: Live runs, all through the real API code against Horizon: (a) Testnet, `demo/scripts/hard04_live.py` (record `demo/records/hard04_muxed_issued.json`): throwaway issuer/payer/target; 6 successful transactions, including a native payment to a MUXED destination (5 XLM), a native payment from a MUXED source (2 XLM) and 30 TST (issued asset, trust lines on both sides). Native analysis: 2 payments, 1 payer address, 70,000,000 stroops, the TST payment excluded as 'other_asset' — equal to the independently known 7 XLM; issued-asset analysis (TST:issuer): 1 payment, 1 payer, 300,000,000 stroops, native payments excluded. Coverage complete in both; both statuses partial only because no scenario inputs were given. (c) Public network, read-only (`demo/scripts/hard04_busy.py`, records `hard04_busy_public*.json`; the address was the most frequent native receiver in a 3,000-payment sample, shortened in the record): 3-day period, 35 pages, 7,000 records, 89.5 s, coverage complete, 2,721 payments counted; 10-day period, page cap of 50 reached (10,000 records, 82.6 s), coverage partial with the reason 'page cap of 50 reached before period start was covered', status partial. (d) The public-network runs sent only GET requests. No defect was found, so no code changed.
+- Notes / blocker: Not covered: fee refunds (none arise from classic payments, nothing was tested), Soroban-only activity, SAC transfers to the busy address, accounts with millions of operations, concurrent analyses. The busy address's counts were not independently recounted (only the Testnet cases have known expected values); for it the checks are the page cap and timing behavior. ~85 s per 7,000-10,000 records means an analysis of a busy address takes over a minute, and the dashboard shows 'collecting' meanwhile. Relationship lookups were truncated/not fully looked up on the busy address (shown as such); nothing was recorded about which part. The muxed/issued run used Testnet; the public network was only read.
 
 ### HARD-05 — Dashboard form and narrow-screen checks
 
-- Status: TODO
+- Status: IN_PROGRESS
 - Priority: P2
 - Sprint: S11.5
 - Dependencies: UI-01, DEMO-UI
