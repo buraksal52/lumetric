@@ -26,6 +26,9 @@ class StepKind(str, Enum):
     PAYMENT = "payment"
     RETURN = "return"
     CONSOLIDATION = "consolidation"
+    CREATE_ACCOUNT = "create_account"
+    TRUSTLINE_REMOVAL = "trustline_removal"
+    ACCOUNT_MERGE = "account_merge"
 
 
 class Basis(str, Enum):

@@ -312,19 +312,19 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### MODEL-06 — New-account scenario
 
-- Status: IN_PROGRESS
+- Status: DONE
 - Priority: P2
 - Sprint: S6.2
 - Dependencies: MODEL-03
 - Description: Calculate account setup and reserve conditions as a separate plan.
 - Acceptance criteria: Distinguish recoverable reserves from non-recoverable costs.
 - Verification: Setup-plan and cost tests.
-- Result: —
-- Notes / blocker: —
+- Result: `evaluate_new_account` (`backend/app/core/scenarios/new_account.py`) adds account creation (and trustlines for issued assets), reserves of (2 + subentries) x base reserve per account, and separates `reserve_opportunity_cost` (recoverable via merge) from `reserve_nonrecoverable` (no merge). Shared cost code gained an `ExtraCosts` hook (`compute_costs`, `evaluate_plan`); StepKind gained create_account / trustline_removal / account_merge. Verification: `backend/tests/test_new_account.py` 9 tests (reserve math native/issued, recoverable vs non-recoverable, operation counts, missing reserve/rate gives no total, merge needs consolidation, status carried, assumptions disclosed); full backend suite 113 passed. Live: only the base reserve was read from Horizon (5,000,000 stroops, ledger 6477208); no account was created.
+- Notes / blocker: Modeling choices (reversible, mine): merge-back is the default recovery path; unmerged reserve counts in full as non-recoverable; no extra fee buffer; target assumed existing. Minimum balance rule and merge preconditions unverified on Testnet. Library only; not wired to API or evidence.
 
 ### MODEL-07 — Third-party target scenario
 
-- Status: DEFERRED
+- Status: IN_PROGRESS
 - Priority: P2
 - Sprint: S6.3
 - Dependencies: MODEL-03

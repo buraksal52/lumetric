@@ -65,6 +65,16 @@ class CostComponent(BaseModel):
     note: str | None = None
 
 
+class ExtraCosts(BaseModel):
+    """Scenario-specific components (reserves, unrecovered transfers) added to the shared ones."""
+    model_config = ConfigDict(frozen=True)
+
+    components: tuple[CostComponent, ...] = ()
+    missing_critical: tuple[str, ...] = ()
+    assumed_zero: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+
+
 class CostBreakdown(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -81,7 +91,7 @@ def _round(d: Decimal) -> int:
     return int(d.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
-def compute_costs(plan: ScenarioPlan, cp: CostParameters) -> CostBreakdown:
+def compute_costs(plan: ScenarioPlan, cp: CostParameters, extra: ExtraCosts | None = None) -> CostBreakdown:
     missing_critical: list[str] = []
     assumed_zero: list[str] = []
     warnings: list[str] = []
@@ -152,7 +162,12 @@ def compute_costs(plan: ScenarioPlan, cp: CostParameters) -> CostBreakdown:
                             note="Cost of locking recoverable principal; the principal itself is not counted as an expense.")
 
     comps = (fees, other, opp, external)
-    total = None if missing_critical else sum(c.amount_stroops for c in comps)
+    if extra is not None:
+        comps = (*comps, *extra.components)
+        missing_critical.extend(extra.missing_critical)
+        assumed_zero.extend(extra.assumed_zero)
+        warnings.extend(extra.warnings)
+    total = None if missing_critical else sum(c.amount_stroops for c in comps if c.amount_stroops is not None)
     if assumed_zero:
         warnings.append("Zero assumed for: " + ", ".join(assumed_zero) + ". Real costs may be higher.")
     warnings.append("Estimate for one defined plan under stated assumptions; not a proven minimum.")
