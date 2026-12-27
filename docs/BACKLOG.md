@@ -452,15 +452,15 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### EXP-01 — Testnet experiment: preconditions and plan export
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S8.1
 - Dependencies: MODEL-01, MODEL-03, DISC-03
 - Description: Define the preconditions and the exact transaction plan of one small, controlled, native-asset controlled_target example: accounts and funding source, observation values used, scenario parameters, expected operation count and expected fees, how results will be recorded. Provide a script or export that turns the engine's plan into this list without touching the network.
 - Acceptance criteria: A reviewer can read the planned transactions, preconditions and expected numbers before anything runs. Testnet only; no real funds. Issued assets are out of scope unless added as a separate task.
 - Verification: Run the export on the example observation and compare its counts with the engine's total operations.
-- Result: —
-- Notes / blocker: Does not execute anything. Pre-run estimates are recorded before execution so they cannot be adjusted afterwards.
+- Result: `demo/scripts/exp_plan.py` converts the engine's controlled_target plan into an ordered list of 10 single-operation Testnet transactions (funding 2, payment 3, return 3, consolidation 2) and writes `demo/experiments/exp-01-plan.json`; experiment definition, preconditions, risks and the expected values recorded before execution are in `docs/EXPERIMENT.md`. Expected: 10 operations, fees 1000 stroops, locked capital 66,666,667, estimate 10,132 stroops (1000 fees + 9132 opportunity cost). Verification: the script asserts its per-kind operation counts equal the engine's steps and its transaction count equals `total_operations` (ran, passed); no network access used.
+- Notes / blocker: Observation values are illustrative, not from a real target. Nothing was executed in this task; execution is EXP-02. The opportunity-cost component has no on-chain counterpart.
 
 ### EXP-02 — Testnet experiment: execute the plan
 
