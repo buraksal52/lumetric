@@ -428,15 +428,15 @@ Statuses below describe branch `sprint-5-soroban`. `origin/main` (commit `6b5b5a
 
 ### PLANCMP-01 — Scenario plan comparison library
 
-- Status: TODO
+- Status: DONE
 - Priority: P2
 - Sprint: S7.5
 - Dependencies: MODEL-03, MODEL-05, MODEL-06, MODEL-07
 - Description: Compare existing scenario results on the same observation: controlled_target, sponsored_fee, new_account, third_party_target. Do not rewrite these engines. Needs an adapter because sponsored_fee returns its own result type. Each row shows plan name, version, cost, unit, data status, assumptions, validation status and missing inputs.
 - Acceptance criteria: A plan with a missing required parameter shows no cost. Results that are not directly comparable (different cost meaning, such as sponsor-borne fees or different data status) are flagged. A lower estimate is named only among compared, comparable plans, with wording that it is not a global minimum or a safety guarantee.
 - Verification: Unit tests: missing parameter, partial data, sponsor split, mixed units, only one comparable plan.
-- Result: —
-- Notes / blocker: Not an optimizer; it never searches for plans. Library level; exposure is PLANCMP-02.
+- Result: `compare_plans` / `evaluate_plans` (`backend/app/core/plan_comparison.py`) compare controlled_target, sponsored_fee, new_account and third_party_target on one observation without changing the engines (sponsored result adapted). Rows show plan, version, cost, cost meaning, unit, data coverage, assumptions, missing inputs and validation status; missing-parameter plans show no cost; the sponsored row, different units/observations/coverage are flagged not comparable; a lowest estimate is named only among two or more comparable plans with 'among the compared plans only' wording. Verification: `backend/tests/test_plan_comparison.py` 6 tests (field coverage, sponsored not ranked, missing parameter excluded, single plan names no lowest, different observation/coverage, determinism); full suite 152 passed. No Testnet run (library over fixtures).
+- Notes / blocker: Library only; API and evidence exposure is PLANCMP-02 (needs INT-01). Modeling choices (mine, reversible): the sponsored row is never ranked; partial_data and complete rows are not mixed in one ranking. Not an optimizer and not a minimum.
 
 ### PLANCMP-02 — Plan comparison output (API and evidence)
 
