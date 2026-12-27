@@ -6,13 +6,14 @@ only classic ``payment`` operations to the target are collected.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from app.core.relationships import RelationshipReport, Status
 from app.schemas.analysis import DataQuality
 
 COMPLETE_MEANS = ("Complete = the walk reached the start of the requested period (or the end of the feed) with no source error "
-                  "and no page cap. Only classic payment operations to the target are collected; other activity is not covered.")
+                  "and no page cap, and the requested period had ended at collection time. Only classic payment operations to the target are collected; other activity is not covered.")
 
 
 def _ledger(rel: RelationshipReport | None) -> dict[str, Any]:
@@ -35,6 +36,7 @@ def build_coverage_report(quality: DataQuality, rel: RelationshipReport | None, 
         "status": quality.coverage.value,
         "reasons": list(quality.partial_reasons),
         "complete_means": COMPLETE_MEANS,
+        "period_ended_at_collection": None if (d is None or not (source or {}).get("collected_at")) else d.requested_end <= datetime.fromisoformat(source["collected_at"]),
         "source": {"name": quality.source, **(source or {})},
         "requested_period": None if d is None else {"start": d.requested_start.isoformat(), "end_exclusive": d.requested_end.isoformat()},
         "examined_window": None if d is None else {

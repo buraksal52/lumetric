@@ -1,8 +1,8 @@
 {
  "analysis": {
-  "created_at": "2026-12-27T22:49:15.243326+00:00",
+  "created_at": "2026-12-27T22:55:27.291042+00:00",
   "error": null,
-  "id": "2a71bc27-9ee7-4af5-bb38-1e4b0bdd2ede",
+  "id": "fb215440-76da-40bd-b15a-93fda460b62d",
   "status": "complete"
  },
  "calculation_trace": {
@@ -178,7 +178,7 @@
   ]
  },
  "coverage_report": {
-  "complete_means": "Complete = the walk reached the start of the requested period (or the end of the feed) with no source error and no page cap. Only classic payment operations to the target are collected; other activity is not covered.",
+  "complete_means": "Complete = the walk reached the start of the requested period (or the end of the feed) with no source error and no page cap, and the requested period had ended at collection time. Only classic payment operations to the target are collected; other activity is not covered.",
   "errors": [],
   "examined_window": {
    "newest_record_at": "2026-12-27T22:47:25+00:00",
@@ -219,14 +219,15 @@
    "pages_fetched": 2,
    "records_seen": 7
   },
+  "period_ended_at_collection": true,
   "reasons": [],
   "requested_period": {
-   "end_exclusive": "2026-12-28T00:00:00+00:00",
-   "start": "2026-12-27T00:00:00+00:00"
+   "end_exclusive": "2026-12-27T22:50:00+00:00",
+   "start": "2026-12-27T22:00:00+00:00"
   },
   "source": {
    "base_url": "https://horizon-testnet.stellar.org",
-   "collected_at": "2026-12-27T22:49:15.258931+00:00",
+   "collected_at": "2026-12-27T22:55:27.305576+00:00",
    "name": "https://horizon-testnet.stellar.org"
   },
   "status": "complete",
@@ -253,20 +254,20 @@
    "external_service_stroops": null,
    "other_nonrecoverable_stroops": null
   },
-  "end": "2026-12-28T00:00:00Z",
+  "end": "2026-12-27T22:50:00Z",
   "network": "testnet",
   "scenario": {
    "consolidate_at_end": true,
    "lock_days": "1",
    "payers_needing_trustline": null
   },
-  "start": "2026-12-27T00:00:00Z",
+  "start": "2026-12-27T22:00:00Z",
   "target": "GB6AX3RU5CEF5S4PTDY2HKN3QUVTMT5PEA6AKGEUGGDZ3XADIJ2RCQKL"
  },
  "integrity": {
   "algorithm": "sha256",
   "canonicalization": "UTF-8 JSON; keys sorted; separators ',' and ':'; ensure_ascii=false; no NaN/Infinity; no floats; hash computed over the document without the 'integrity' block",
-  "hash": "dac4009ee76f4089e733869fcf66dbbcc87af288ec5d4acf5e394c54e2e79711"
+  "hash": "5d46934a628ee2c4cbb24ccdd5bf636adadcb16f1c3968666fc050986a63d29b"
  },
  "limitations": [
   "Observations cover only classic payment operations collected from the named source within the stated coverage.",
@@ -334,6 +335,7 @@
    "b43b46efb5d0e12a08a7cc2f2c89e203beb19c07dede093a41f550a3b9e197e0"
   ]
  },
+ "plan_comparison": null,
  "relationships": {
   "edges": [
    {
@@ -715,7 +717,7 @@
  },
  "source": {
   "base_url": "https://horizon-testnet.stellar.org",
-  "collected_at": "2026-12-27T22:49:15.258931+00:00",
+  "collected_at": "2026-12-27T22:55:27.305576+00:00",
   "coverage": "complete",
   "kind": "Horizon /accounts/{id}/payments",
   "pages_fetched": 2,

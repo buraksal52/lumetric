@@ -72,3 +72,17 @@ def test_evidence_carries_report_and_ledger_unknown_only_when_unavailable():
     c2, aid2, _ = run(tx_fetch(make_fetch()))
     ev2 = c2.get(f"/analyses/{aid2}/evidence").json()
     assert not any(u.startswith("ledger_range") for u in ev2["unknown_fields"])
+
+
+def test_period_ending_in_the_future_is_partial_not_complete():
+    body = dict(BODY, start="2026-12-02T00:00:00Z", end="2999-01-01T00:00:00Z")
+    _, _, rec = run(make_fetch(), body)
+    r = rec["result"]["coverage_report"]
+    assert rec["status"] == "partial" and r["status"] == "partial" and r["period_ended_at_collection"] is False
+    assert any("ends in the future" in x for x in r["reasons"])
+    assert rec["result"]["scenario"]["status"] == "partial_data"
+
+
+def test_finished_period_reports_period_ended():
+    _, _, rec = run(make_fetch())
+    assert rec["result"]["coverage_report"]["period_ended_at_collection"] is True

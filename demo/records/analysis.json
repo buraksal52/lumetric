@@ -1,8 +1,8 @@
 {
- "created_at": "2026-12-27T22:49:15.243326Z",
+ "created_at": "2026-12-27T22:55:27.291042Z",
  "error": null,
- "id": "2a71bc27-9ee7-4af5-bb38-1e4b0bdd2ede",
- "idempotency_key": "demo-be-GB6AX3RU-2026-12-27T00:00:00Z",
+ "id": "fb215440-76da-40bd-b15a-93fda460b62d",
+ "idempotency_key": "demo-be-GB6AX3RU-2026-12-27T22:00:00Z",
  "request": {
   "asset": {
    "code": null,
@@ -16,19 +16,19 @@
    "external_service_stroops": null,
    "other_nonrecoverable_stroops": null
   },
-  "end": "2026-12-28T00:00:00Z",
+  "end": "2026-12-27T22:50:00Z",
   "network": "testnet",
   "scenario": {
    "consolidate_at_end": true,
    "lock_days": "1",
    "payers_needing_trustline": null
   },
-  "start": "2026-12-27T00:00:00Z",
+  "start": "2026-12-27T22:00:00Z",
   "target": "GB6AX3RU5CEF5S4PTDY2HKN3QUVTMT5PEA6AKGEUGGDZ3XADIJ2RCQKL"
  },
  "result": {
   "coverage_report": {
-   "complete_means": "Complete = the walk reached the start of the requested period (or the end of the feed) with no source error and no page cap. Only classic payment operations to the target are collected; other activity is not covered.",
+   "complete_means": "Complete = the walk reached the start of the requested period (or the end of the feed) with no source error and no page cap, and the requested period had ended at collection time. Only classic payment operations to the target are collected; other activity is not covered.",
    "errors": [],
    "examined_window": {
     "newest_record_at": "2026-12-27T22:47:25+00:00",
@@ -69,14 +69,15 @@
     "pages_fetched": 2,
     "records_seen": 7
    },
+   "period_ended_at_collection": true,
    "reasons": [],
    "requested_period": {
-    "end_exclusive": "2026-12-28T00:00:00+00:00",
-    "start": "2026-12-27T00:00:00+00:00"
+    "end_exclusive": "2026-12-27T22:50:00+00:00",
+    "start": "2026-12-27T22:00:00+00:00"
    },
    "source": {
     "base_url": "https://horizon-testnet.stellar.org",
-    "collected_at": "2026-12-27T22:49:15.258931+00:00",
+    "collected_at": "2026-12-27T22:55:27.305576+00:00",
     "name": "https://horizon-testnet.stellar.org"
    },
    "status": "complete",
@@ -96,8 +97,8 @@
     "newest_record_at": "2026-12-27T22:47:25Z",
     "oldest_record_at": "2026-12-27T22:46:45Z",
     "page_limit": 200,
-    "requested_end": "2026-12-28T00:00:00Z",
-    "requested_start": "2026-12-27T00:00:00Z",
+    "requested_end": "2026-12-27T22:50:00Z",
+    "requested_start": "2026-12-27T22:00:00Z",
     "stop_reason": "feed_exhausted"
    },
    "pages_fetched": 2,
@@ -531,27 +532,27 @@
   },
   "source": {
    "base_url": "https://horizon-testnet.stellar.org",
-   "collected_at": "2026-12-27T22:49:15.258931+00:00"
+   "collected_at": "2026-12-27T22:55:27.305576+00:00"
   }
  },
  "status": "complete",
  "status_history": [
   {
-   "at": "2026-12-27T22:49:15.243326Z",
+   "at": "2026-12-27T22:55:27.291042Z",
    "status": "queued"
   },
   {
-   "at": "2026-12-27T22:49:15.258526Z",
+   "at": "2026-12-27T22:55:27.305264Z",
    "status": "collecting"
   },
   {
-   "at": "2026-12-27T22:49:15.984084Z",
+   "at": "2026-12-27T22:55:28.042898Z",
    "status": "analyzing"
   },
   {
-   "at": "2026-12-27T22:49:16.709671Z",
+   "at": "2026-12-27T22:55:28.795149Z",
    "status": "complete"
   }
  ],
- "updated_at": "2026-12-27T22:49:16.709671Z"
+ "updated_at": "2026-12-27T22:55:28.795149Z"
 }
