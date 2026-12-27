@@ -60,15 +60,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DATA-02 — Collect target payments
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S1.2
 - Dependencies: DATA-01
 - Description: Collect supported classic payments with period, asset, and target filtering, pagination, and deduplication.
 - Acceptance criteria: Exclude failed and out-of-scope operations; disclose partial collection.
 - Verification: Controlled paginated records and a Testnet example if available.
-- Result: —
-- Notes / blocker: —
+- Result: `backend/app/core/collector.py` (`collect_payments`) + `backend/app/stellar/horizon_client.py`. Counts only `payment` ops to the target, successful tx, requested asset (code+issuer), `created_at` in UTC [start,end); walks pages newest-first and stops at period start; dedupes by operation id; excluded counts and unsupported types (e.g. path payments) are reported; page cap, source errors and invalid records yield PARTIAL (FAILED if no page was fetched) with reasons. Verification: `backend/tests/test_collector.py`, 8 controlled paginated fixture tests (boundaries, failed tx, other asset/issuer, outgoing, dedup, cap, mid-stream error, invalid record, empty); suite 25 passed. Live Testnet example: target `GCGSAFWZ…BUTZY`, native, 2026-12-27 [12:00,13:00) UTC, page limit 50: 4 pages, 29 payments, COMPLETE, matching an independent raw walk exactly (29/29 ids); e.g. op https://horizon-testnet.stellar.org/operations/27787789865074689.
+- Notes / blocker: Fee fields remain unknown (collector does not fetch /transactions). Default page cap is 50 pages x 200 records; larger histories end PARTIAL by design. Self-payments (payer == target) are collected as-is; DATA-03 must decide how they affect payer counts. Rate limits, muxed accounts and path payments remain unsupported/unverified. Live check used a high-frequency Testnet account; it is not a representative merchant.
 
 ### DATA-03 — Activity metrics and timeline
 
