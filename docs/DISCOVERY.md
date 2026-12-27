@@ -47,7 +47,7 @@ Each topic is a separate experiment. Status vocabulary: verified / partial / unk
 | 1 | Funder (first known funder of an account) | **partial** |
 | 2 | Fee payer / fee-bump | **verified** for Horizon-visible fields; resolution rules beyond that unknown |
 | 3 | Contract activity | **partial** (SAC asset transfers only) |
-| 4 | Python–Soroban interaction | **verified** for RPC read and SAC transfer submit; custom contract **unknown** |
+| 4 | Python–Soroban interaction | **verified** for RPC read, SAC transfer submit and a custom spike contract call; contract business logic untested |
 
 ### 1. Funder — partial
 
@@ -71,4 +71,5 @@ Each topic is a separate experiment. Status vocabulary: verified / partial / unk
 
 - With `stellar-sdk` 17.1.0 against `https://soroban-testnet.stellar.org`: `getHealth` = healthy; `getLatestLedger` works; a read-only `simulateTransaction` of native-asset SAC `balance(account)` (SAC id `CDLZFC3S…GCYSC`) returned a result and `min_resource_fee` 7166 stroops.
 - Write path (`--submit`, throwaway keys in memory only, funded by Testnet friendbot): SAC `transfer` of 1 XLM, prepared with simulation, signed, sent, polled to `SUCCESS`. Tx `12d87c02…2cfc` in ledger 6474407: https://horizon-testnet.stellar.org/transactions/12d87c022fbb4cd6c9be081200d26b1f1e37ea4f394a7f2c7bd006326a332cfc (fee_charged 6942, one `invoke_host_function`, balance change 1 XLM as expected).
-- Environment issues found: `friendbot.stellar.org` returns HTTP 403 (error 1010) for Python's default `urllib` User-Agent; a generic UA works. Rust, cargo and the Stellar CLI are not installed here, so **no custom Soroban contract was built, deployed or invoked**; contract authorization, attestation and refund flows remain unverified (CONTRACT-01..03).
+- Custom contract (4c): after installing Rust 1.101.0 + wasm32v1-none and Stellar CLI 30.1.0, `contracts/reward_gate` (soroban-sdk 30.1.0, one spike fn `ping(u32)->u32`) passed `cargo test` (1 test), built with `stellar contract build`, and was deployed to Testnet: contract `CCWT6TJKA6OWTYKIFL6TCKFGAFQZPGFG2M5434RZ67ZYFFK4EEK64HXB` (deploy tx `6f09cb0b…7f91`). `demo/scripts/disc03_custom_contract.py` invoked `ping(41)` from Python via stellar-sdk: tx `59f0f4d2cf41dab4d0c68078527d3977d25699e2f3b356b6868ab2e864b3dfae` SUCCESS, return value 42. This is only the call path; no reward-gate logic exists or is verified.
+- Environment issues found: `friendbot.stellar.org` returns HTTP 403 (error 1010) for Python's default `urllib` User-Agent; a generic UA works. Contract authorization, attestation and refund flows remain unverified (CONTRACT-01..03). The Testnet deployer key lives only in the local Stellar CLI identity store (`~/.config/stellar`), not in the repository.

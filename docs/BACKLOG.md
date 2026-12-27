@@ -19,8 +19,8 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Description: Read the README and architecture; preserve the existing repository state while creating a minimal backend/frontend/contract skeleton and secret-free example configuration.
 - Acceptance criteria: The structure and currently available startup commands are documented honestly; no private key is added.
 - Verification: Inspect directories and configuration; run relevant quick checks if available.
-- Result: Created backend/ (FastAPI /health), frontend/ (React+Vite placeholder), contracts/reward_gate (placeholder), demo/, .env.example, extended .gitignore; README setup section rewritten to match reality. Verification: directories/config inspected; `pytest` in backend passed (1 test, venv outside repo); `npm install` + `npm run build` succeeded. No secret added (.env.example has an empty ATTESTOR_SECRET_KEY).
-- Notes / blocker: Contract skeleton not built or tested: cargo/rustc/stellar CLI are not installed. `npm run dev` and `uvicorn` were not started. Dependencies are unpinned in pyproject (no lockfile); frontend has package-lock.json.
+- Result: Created backend/ (FastAPI /health), frontend/ (React+Vite placeholder), contracts/reward_gate (placeholder), demo/, .env.example, extended .gitignore; README setup section rewritten to match reality (contract build commands added later). Verification: directories/config inspected; `pytest` in backend passed (1 test, venv outside repo); `npm install` + `npm run build` succeeded. No secret added (.env.example has an empty ATTESTOR_SECRET_KEY).
+- Notes / blocker: Update after tools were installed: `contracts/reward_gate` now has soroban-sdk 30.1.0 and a spike `ping` fn; `cargo test` passed (1 test) and `stellar contract build` produced the wasm. `npm run dev` and `uvicorn` were not started. Dependencies are unpinned in pyproject (no lockfile); frontend has package-lock.json.
 
 ### DISC-02 — Payment data discovery
 
@@ -43,8 +43,8 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Description: Investigate funder, fee payer, contract activity, and Python–Soroban interaction through separate small experiments.
 - Acceptance criteria: Mark each topic verified/partial/unknown with evidence or blocker; do not invent unavailable data.
 - Verification: Per experiment, record result and Testnet reference or error.
-- Result: Four separate Testnet experiments, details in `docs/DISCOVERY.md` (DISC-03). Funder: partial (create_account `funder` verified; sponsored creation ambiguous). Fee payer/fee-bump: verified for Horizon fields (tx `6bef4e68…263ebb`). Contract activity: partial (SAC transfers via `asset_balance_changes`, op `27807263246921729`; custom contract events unknown). Python–Soroban: verified for RPC read/simulate and SAC transfer submit (tx `12d87c022fbb4cd6c9be081200d26b1f1e37ea4f394a7f2c7bd006326a332cfc`, SUCCESS); no custom contract built.
-- Notes / blocker: Rust/cargo/Stellar CLI not installed, so contract build/deploy is unverified (relevant to CONTRACT-01+). Friendbot rejects Python's default urllib User-Agent (403). Throwaway Testnet keys were in memory only, none stored. Unknown: muxed/fee refunds, funders other than create_account, generic contract events, x402.
+- Result: Four separate Testnet experiments, details in `docs/DISCOVERY.md` (DISC-03). Funder: partial (create_account `funder` verified; sponsored creation ambiguous). Fee payer/fee-bump: verified for Horizon fields (tx `6bef4e68…263ebb`). Contract activity: partial (SAC transfers via `asset_balance_changes`, op `27807263246921729`; custom contract events unknown). Python–Soroban: verified for RPC read/simulate, SAC transfer submit (tx `12d87c022fbb4cd6c9be081200d26b1f1e37ea4f394a7f2c7bd006326a332cfc`) and a custom spike contract `CCWT6TJK…4HXB` called from Python (tx `59f0f4d2…dfae`, SUCCESS, returned 42).
+- Notes / blocker: Rust 1.101.0 and Stellar CLI 30.1.0 were installed later in this sprint, which closed the earlier contract build/deploy gap (spike contract only; no reward-gate logic). Friendbot rejects Python's default urllib User-Agent (403). Throwaway Testnet keys were in memory only, none stored. Unknown: muxed/fee refunds, funders other than create_account, generic contract events, x402.
 
 ### DATA-01 — Normalized data models
 

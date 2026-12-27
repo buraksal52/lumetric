@@ -66,7 +66,7 @@ Only a repository skeleton exists (DISC-01). There is no analysis logic, Horizon
 ```text
 backend/     FastAPI skeleton: GET /health only
 frontend/    React + Vite skeleton: static placeholder page
-contracts/   reward_gate placeholder (Cargo.toml, empty lib.rs); not built, Rust is not installed in the dev environment
+contracts/   reward_gate skeleton (soroban-sdk 30.1.0, spike `ping` fn only; no reward logic)
 demo/        empty fixtures/ and scripts/
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
@@ -90,4 +90,12 @@ npm run build
 npm run dev
 ```
 
-Contract: not verified. `cargo` and the Stellar CLI are not installed here; the contract build is deferred to CONTRACT-01. Testnet demo records and contract identifiers are not available yet.
+Contract (verified: `cargo test` 1 passed; `stellar contract build` succeeds; needs Rust with the `wasm32v1-none` target and Stellar CLI 30.x):
+
+```bash
+cd contracts/reward_gate
+cargo test
+stellar contract build
+```
+
+A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`); it is not the product contract. Demo records are not available yet.
