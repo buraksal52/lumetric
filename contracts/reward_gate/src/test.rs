@@ -364,3 +364,91 @@ fn claim_without_beneficiary_authorization_fails() {
     assert!(s.c.try_claim(&1).is_err());
     assert_eq!(s.bal(&s.beneficiary), 0);
 }
+
+// ---- CONTRACT-03: refund ----
+fn try_refund(s: &Setup, id: u64) -> Result<(), Error> {
+    match s.c.try_refund(&id) {
+        Ok(Ok(())) => Ok(()),
+        Err(Ok(e)) => Err(e),
+        other => panic!("unexpected: {:?}", other),
+    }
+}
+
+#[test]
+fn refund_after_deadline_returns_reward_to_creator() {
+    let s = setup();
+    s.create(1).unwrap();
+    s.env.ledger().set_timestamp(DEADLINE + 1);
+    try_refund(&s, 1).unwrap();
+    assert_eq!(s.bal(&s.creator), 10_000);
+    assert_eq!(s.bal(&s.c.address), 0);
+    assert_eq!(s.c.get_campaign(&1).status, Status::Refunded);
+}
+
+#[test]
+fn refund_before_or_at_deadline_rejected() {
+    let s = setup();
+    s.create(1).unwrap();
+    assert_eq!(try_refund(&s, 1), Err(Error::DeadlineNotPassed));
+    s.env.ledger().set_timestamp(DEADLINE);
+    assert_eq!(try_refund(&s, 1), Err(Error::DeadlineNotPassed));
+    assert_eq!(s.bal(&s.c.address), REWARD);
+}
+
+#[test]
+fn claim_after_refund_rejected() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    try_attest(&s, &att(&s, 1, 5_000, 9_000)).unwrap();
+    s.env.ledger().set_timestamp(DEADLINE + 1);
+    try_refund(&s, 1).unwrap();
+    assert_eq!(try_claim(&s, 1), Err(Error::NotFunded));
+    assert_eq!(s.bal(&s.beneficiary), 0);
+    assert_eq!(s.bal(&s.creator), 10_000);
+}
+
+#[test]
+fn refund_after_claim_and_double_refund_rejected() {
+    let s = setup();
+    s.create(1).unwrap();
+    after_period(&s);
+    try_attest(&s, &att(&s, 1, 5_000, 2_900)).unwrap();
+    try_claim(&s, 1).unwrap();
+    s.env.ledger().set_timestamp(DEADLINE + 1);
+    assert_eq!(try_refund(&s, 1), Err(Error::NotFunded));
+    let s2 = setup();
+    s2.create(1).unwrap();
+    s2.env.ledger().set_timestamp(DEADLINE + 1);
+    try_refund(&s2, 1).unwrap();
+    assert_eq!(try_refund(&s2, 1), Err(Error::NotFunded));
+    assert_eq!(s2.bal(&s2.creator), 10_000);
+}
+
+#[test]
+fn attest_after_refund_rejected() {
+    let s = setup();
+    s.create(1).unwrap();
+    s.env.ledger().set_timestamp(DEADLINE + 1);
+    try_refund(&s, 1).unwrap();
+    assert_eq!(try_attest(&s, &att(&s, 1, 5_000, 9_000)), Err(Error::NotFunded));
+}
+
+#[test]
+fn refund_requires_creator_authorization() {
+    let s = setup();
+    s.create(1).unwrap();
+    s.env.ledger().set_timestamp(DEADLINE + 1);
+    let stranger = Address::generate(&s.env);
+    s.env.mock_auths(&[MockAuth {
+        address: &stranger,
+        invoke: &soroban_sdk::testutils::MockAuthInvoke {
+            contract: &s.c.address,
+            fn_name: "refund",
+            args: (1u64,).into_val(&s.env),
+            sub_invokes: &[],
+        },
+    }]);
+    assert!(s.c.try_refund(&1).is_err());
+    assert_eq!(s.bal(&s.c.address), REWARD);
+}

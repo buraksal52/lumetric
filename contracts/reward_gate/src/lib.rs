@@ -28,6 +28,8 @@ pub enum Error {
     PolicyRejected = 9,
     /// Attestation refers to a period that has not ended yet.
     PeriodNotEnded = 10,
+    /// Refund requested before the claim deadline has passed.
+    DeadlineNotPassed = 11,
 }
 
 #[contracttype]
@@ -37,6 +39,8 @@ pub enum Status {
     Funded,
     /// Reward paid to the beneficiary. Final.
     Claimed,
+    /// Reward returned to the creator after the deadline. Final.
+    Refunded,
 }
 
 /// Result submitted by the authorized attestor. It binds a cost estimate to one campaign.
@@ -219,6 +223,22 @@ impl RewardGate {
         c.status = Status::Claimed;
         env.storage().persistent().set(&DataKey::Campaign(id), &c);
         token::Client::new(&env, &c.token).transfer(&env.current_contract_address(), &c.beneficiary, &c.reward);
+        Ok(())
+    }
+
+    /// Returns the unclaimed reward to the creator once the claim deadline has passed. Final: later claims fail.
+    pub fn refund(env: Env, id: u64) -> Result<(), Error> {
+        let mut c = load(&env, id)?;
+        c.creator.require_auth();
+        if c.status != Status::Funded {
+            return Err(Error::NotFunded);
+        }
+        if env.ledger().timestamp() <= c.claim_deadline {
+            return Err(Error::DeadlineNotPassed);
+        }
+        c.status = Status::Refunded;
+        env.storage().persistent().set(&DataKey::Campaign(id), &c);
+        token::Client::new(&env, &c.token).transfer(&env.current_contract_address(), &c.creator, &c.reward);
         Ok(())
     }
 

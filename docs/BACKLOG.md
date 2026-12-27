@@ -276,19 +276,19 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### CONTRACT-03 — Refund and integration
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S5.3
 - Dependencies: CONTRACT-02
 - Description: Implement post-deadline refund and optional Python-service-to-Testnet flow.
 - Acceptance criteria: Claim after refund is rejected; service errors are not returned as success.
 - Verification: Refund and end-to-end Testnet outcome.
-- Result: —
-- Notes / blocker: —
+- Result: `refund(id)` (creator authorizes) returns the unclaimed reward only after the claim deadline; the campaign becomes Refunded (final), so later claim/attest/refund fail. Python: `backend/app/stellar/contract_client.py` (`RewardGateClient.attest/claim/refund`, `attestation_from_evidence`); every simulation, send, on-chain failure or timeout raises `ContractError` and never returns a hash. `attestation_from_evidence` refuses unless the evidence hash verifies and analysis and scenario are `complete` with an estimate. Verification: `cargo test` 25 passed; backend `pytest` 98 passed (8 new, fake server); Testnet end-to-end (`demo/scripts/contract03_e2e.py`, contract `CBJ7DIPD43F6EBEDR7BGD5VSFZUBUQB5FZKXHFDPTRJIPDAR2WZAIB3G`, native SAC `CDLZFC3S…HHGCYSC`): campaign A create `76facf67…8d69` -> attest `a52524b5…2341` -> claim `55332d32…2501` (beneficiary balance +100000 reward − fee, matches); rejected on chain/simulation: wrong unit, attest by non-attestor (tx `84a9fdee…8117` FAILED), duplicate attest, duplicate claim; B policy rejection (reward > cost) claim rejected; C refund before deadline rejected, refund after deadline `fd760cbc…71e1` SUCCESS, claim after refund rejected, second refund rejected.
+- Notes / blocker: Testnet only, not Mainnet. The cost in the end-to-end run was supplied directly, not derived from a live analysis (that path is unit-tested only; DEMO-01 covers a real input). No API endpoint `POST /campaigns/{id}/attest` exists yet; the Python client is a library plus a script. Attestor/creator keys are passed by the caller; throwaway attestor and beneficiary keys were generated in memory and not stored. Simulation errors from the RPC do not expose the contract error number through the SDK message in the live run (the code was changed afterwards to include the RPC error text; that change is covered by unit tests only, not re-run live). The contract does not verify history or the calculation and trusts one attestor.
 
 ### DEMO-01 — Core demo and delivery
 
-- Status: TODO
+- Status: BLOCKED
 - Priority: P0
 - Sprint: S5.4
 - Dependencies: UI-05, REPORT-01
@@ -296,7 +296,7 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Acceptance criteria: Clean setup instructions and verifiable transaction references exist; unsupported capabilities are explicit.
 - Verification: Clean-environment check or record the blocker.
 - Result: —
-- Notes / blocker: —
+- Notes / blocker: Depends on UI-05 (Sprint 4), which another team member is doing on a different track; not started here.
 
 ### MODEL-05 — Sponsored-fee scenario
 

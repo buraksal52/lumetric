@@ -6,7 +6,7 @@ Cost-to-Fake is designed as a decision-support system for grant, cashback, and i
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; Sprint 2 (scenario contract, cost components, result status, sensitivity) is implemented and unit-tested on fixtures only, without any Testnet execution of a scenario plan. Sprint 3 adds the analysis API (`/analyses`, SQLite history, evidence JSON with hash, comparison, follow-up questions), verified with fixtures and live Testnet runs. There is no dashboard or product contract yet. Per-task status lives in [docs/BACKLOG.md](docs/BACKLOG.md); discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet, performance at scale, or the reward-gate contract.
+**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; Sprint 2 (scenario contract, cost components, result status, sensitivity) is implemented and unit-tested on fixtures only, without any Testnet execution of a scenario plan. Sprint 3 adds the analysis API (`/analyses`, SQLite history, evidence JSON with hash, comparison, follow-up questions), verified with fixtures and live Testnet runs. There is no dashboard yet (Sprint 4 is handled separately). Sprint 5 (branch `sprint-5-soroban`) adds the optional reward-gate contract (campaign, attestation, claim, refund) and a Python client, verified with contract unit tests and a Testnet run; DEMO-01 waits for the dashboard. Per-task status lives in [docs/BACKLOG.md](docs/BACKLOG.md); discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet, performance at scale, or the reward-gate contract.
 
 ## Why?
 
@@ -76,7 +76,7 @@ backend/     FastAPI app (GET /health only) plus tested library code:
              app/core/evidence.py, comparison.py, questions.py  evidence JSON + hash, comparison, follow-up questions
              app/api/, services/, storage/  endpoints, analysis pipeline, in-memory and SQLite repositories
 frontend/    React + Vite skeleton: static placeholder page
-contracts/   reward_gate skeleton (soroban-sdk 30.1.0, spike `ping` fn only; no reward logic)
+contracts/   reward_gate contract (soroban-sdk 30.1.0): campaign + deposit, attest, claim, refund; trusts one attestor
 demo/        discovery scripts (demo/scripts/disc0*.py); fixtures/ is empty
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```

@@ -1,6 +1,6 @@
 # Cost-to-Fake — Technical Architecture
 
-Status: Design document. Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. Sprint 2 added the scenario engine as library code with fixture tests only (no Testnet plan execution). Sprint 3 added the API (create/status/list, SQLite history, evidence with canonical hash, comparison, questions), tested with fixtures and live Testnet runs. Not implemented: `/analyses/{id}/flow`, the sensitivity endpoint, the attest endpoint, the dashboard and the reward-gate contract.
+Status: Design document. Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. Sprint 2 added the scenario engine as library code with fixture tests only (no Testnet plan execution). Sprint 3 added the API (create/status/list, SQLite history, evidence with canonical hash, comparison, questions), tested with fixtures and live Testnet runs. Not implemented: `/analyses/{id}/flow`, the sensitivity endpoint, the attest endpoint, the dashboard and the `POST /campaigns/{id}/attest` endpoint. The reward-gate contract (campaign, attest, claim, refund) and a Python client exist on branch `sprint-5-soroban` (Testnet only).
 
 ## 1. Purpose and scope
 
@@ -180,6 +180,14 @@ Checks include successful/failed and different-asset operations; pagination and 
 - Horizon `/accounts/{id}/payments`: cursor pagination, `limit` max 200; `start_time`/`end_time` are **not** honored, so the `[start, end)` period is filtered client-side while walking newest-first. Failed transactions are excluded by default (the `transaction_successful` flag is still checked). The feed also contains other types (`create_account`, path payments, `invoke_host_function`); only `payment` is counted, others are reported as unsupported.
 - Fees are per transaction and come from `/transactions/{hash}` (`fee_account`, `fee_charged`, fee-bump fields); the first-known funder comes from the account's first operation and is established only for `create_account` (sponsored creation is ambiguous).
 - Contract activity: only SAC transfers via `asset_balance_changes` were observed; general contract support and x402 detection remain unverified.
-- Python + `stellar-sdk` can simulate, sign, send and poll Soroban transactions on Testnet (spike contract and a SAC transfer). No product contract logic exists.
+- Python + `stellar-sdk` can simulate, sign, send and poll Soroban transactions on Testnet (spike contract and a SAC transfer). (Superseded in Sprint 5: the product contract now exists, see section 14.)
 - Implemented module layout so far: `schemas/analysis.py`, `stellar/horizon_client.py`, `core/collector.py`, `core/activity.py`, `core/relationships.py`; `contract_client.py` and others in section 10 are not yet created.
 - Open decisions partly answered: source access/performance limits for large addresses, muxed accounts, fee refunds and Mainnet behaviour are still unknown; fee lookups need an explicit bound in the API flow.
+
+## 14. Reward-gate contract as built (Sprint 5, Testnet)
+
+- `create_campaign` fixes target, beneficiary, token, reward, period `[start,end)`, claim deadline, attestor, policy hash, model version and cost unit, and deposits the reward from the creator atomically. The id is caller-chosen.
+- `attest` (campaign attestor only, once per campaign, after the period ended, before expiry and deadline) must match target, period, policy hash, model version and unit. It stores the cost and evidence hash; the contract cannot check either.
+- `claim` (beneficiary) pays once if the attestation is unexpired, the deadline has not passed and reward <= attested cost (example policy). `refund` (creator) is possible only after the deadline; refunded and claimed are final states.
+- Cost is compared with the reward directly, so the attestor must express cost in the reward token's smallest unit; the unit is a label, not a conversion.
+- Python: `backend/app/stellar/contract_client.py`; failures raise `ContractError`. Attestation is refused for evidence that is tampered, partial, failed or without an estimate. The server endpoint is not built. This is a trust-one-attestor design, not a safety proof.
