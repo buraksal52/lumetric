@@ -252,15 +252,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### CONTRACT-01 — Campaign and reward contract
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S5.1
 - Dependencies: DISC-03
 - Description: Define campaign information, authorization, and reward-deposit flow.
 - Acceptance criteria: Target, beneficiary, asset, and period are fixed; rules are tested.
 - Verification: Contract unit tests.
-- Result: —
-- Notes / blocker: —
+- Result: `create_campaign` fixes target, beneficiary, token, reward, period `[start,end)`, claim deadline, attestor, policy hash, model version and cost unit, and deposits the reward from the creator in the same atomic call (creator authorization required). `get_campaign` reads the terms; none can be changed afterwards. Rejected: duplicate id (no second deposit), reward <= 0, empty/inverted period, deadline <= period end or already past, missing creator authorization. Verification: `cargo test` 6 passed (incl. the spike test); `stellar contract build` succeeded. Testnet not exercised for this subsprint.
+- Notes / blocker: Modeling choices (reversible, not in the docs): the creator deposits at creation (no separate fund step); campaign id is caller-chosen u64; `cost_unit` is a label the attestation must repeat, and the example policy compares reward with cost directly, so the attestor must express cost in the reward token's smallest unit. Soroban contract trusts the attestor; it verifies no history.
 
 ### CONTRACT-02 — Attestation and claim
 
