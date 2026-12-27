@@ -12,15 +12,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DISC-01 — Repository skeleton
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S0.1
 - Dependencies: —
 - Description: Read the README and architecture; preserve the existing repository state while creating a minimal backend/frontend/contract skeleton and secret-free example configuration.
 - Acceptance criteria: The structure and currently available startup commands are documented honestly; no private key is added.
 - Verification: Inspect directories and configuration; run relevant quick checks if available.
-- Result: —
-- Notes / blocker: —
+- Result: Created backend/ (FastAPI /health), frontend/ (React+Vite placeholder), contracts/reward_gate (placeholder), demo/, .env.example, extended .gitignore; README setup section rewritten to match reality. Verification: directories/config inspected; `pytest` in backend passed (1 test, venv outside repo); `npm install` + `npm run build` succeeded. No secret added (.env.example has an empty ATTESTOR_SECRET_KEY).
+- Notes / blocker: Contract skeleton not built or tested: cargo/rustc/stellar CLI are not installed. `npm run dev` and `uvicorn` were not started. Dependencies are unpinned in pyproject (no lockfile); frontend has package-lock.json.
 
 ### DISC-02 — Payment data discovery
 

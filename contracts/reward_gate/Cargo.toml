@@ -1,0 +1,10 @@
+[package]
+name = "reward_gate"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+# Skeleton only: soroban-sdk dependency is added in CONTRACT-01 once the toolchain is available.

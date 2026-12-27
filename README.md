@@ -61,4 +61,33 @@ React + Vite; FastAPI + Python; Horizon and other verified Stellar data tools as
 
 ## Setup and demo status
 
-The application has not yet been created. Verified setup commands, environment variables, run instructions, and contract identifiers are therefore not available. Add tested commands and Testnet demo records after implementation.
+Only a repository skeleton exists (DISC-01). There is no analysis logic, Horizon integration, scenario engine, or contract yet. Commands below were run on macOS with Python 3.12 and Node 24.
+
+```text
+backend/     FastAPI skeleton: GET /health only
+frontend/    React + Vite skeleton: static placeholder page
+contracts/   reward_gate placeholder (Cargo.toml, empty lib.rs); not built, Rust is not installed in the dev environment
+demo/        empty fixtures/ and scripts/
+.env.example secret-free example configuration (Testnet URLs, empty attestor key)
+```
+
+Backend (verified: `pytest` 1 passed):
+
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install fastapi uvicorn httpx pytest
+python -m pytest -q
+uvicorn app.main:app --reload   # serves GET /health
+```
+
+Frontend (verified: `npm run build` succeeds; `npm run dev` not exercised):
+
+```bash
+cd frontend
+npm install
+npm run build
+npm run dev
+```
+
+Contract: not verified. `cargo` and the Stellar CLI are not installed here; the contract build is deferred to CONTRACT-01. Testnet demo records and contract identifiers are not available yet.
