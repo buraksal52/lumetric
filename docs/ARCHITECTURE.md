@@ -1,6 +1,6 @@
 # Cost-to-Fake — Technical Architecture
 
-Status: Design document. Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. Sprint 2 added the scenario engine as library code with fixture tests only (no Testnet plan execution). The API, dashboard, evidence output and reward-gate contract are not implemented.
+Status: Design document. Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. Sprint 2 added the scenario engine as library code with fixture tests only (no Testnet plan execution). Sprint 3 added the API (create/status/list, SQLite history, evidence with canonical hash, comparison, questions), tested with fixtures and live Testnet runs. Not implemented: `/analyses/{id}/flow`, the sensitivity endpoint, the attest endpoint, the dashboard and the reward-gate contract.
 
 ## 1. Purpose and scope
 

@@ -1,6 +1,6 @@
 # Cost-to-Fake — Calculation Methodology
 
-Status: Design. Section 2 (observations) is implemented and tested on Testnet data; the scenario, cost, status and sensitivity parts (sections 3–6, 11–13) are implemented and unit-tested on fixtures; evidence output (section 7) is not implemented, and no scenario plan has been executed or validated on Testnet.
+Status: Design. Section 2 (observations) is implemented and tested on Testnet data; the scenario, cost, status and sensitivity parts (sections 3–6, 11–13) are implemented and unit-tested on fixtures; evidence output (section 7, 14) and comparison/questions (section 15) are implemented, and no scenario plan has been executed or validated on Testnet.
 
 ## 1. Question
 
@@ -137,3 +137,9 @@ Endpoint `GET /analyses/{id}/evidence` (404 unknown analysis, 409 while queued/c
 Canonical serialization: UTF-8 JSON, keys sorted, separators `,` and `:`, `ensure_ascii=false`, NaN/Infinity forbidden, floats rejected (money is integer stroops; Decimal parameters are strings). Hash: SHA-256 over the canonical bytes of the document without its `integrity` block, hex-encoded in `integrity.hash`.
 
 The hash only detects changes to the file. It does not prove the data are true or complete, and replaying the analysis needs access to the source records (the operation URLs resolve on the named Horizon instance, and Testnet is reset periodically). The ledger range is not captured and is listed under `unknown_fields`. A failed or partial analysis still yields evidence that says so, with the sections it lacks set to null.
+
+## 15. Comparison and follow-up questions (REPORT-02)
+
+`POST /analyses/compare` (`left_id`, `right_id`; code `backend/app/core/comparison.py`) lists differences and issues with codes. Observations are comparable only when both analyses finished with complete data, and share network, target and asset; estimates are additionally comparable only when scenario name/version, parameters (including conversion rate and origin) and period length match, and both have a complete estimate. Overlapping periods, differing result status or coverage, and partial analyses are reported. Differences are descriptive; a change between periods is not evidence of manipulation.
+
+`GET /analyses/{id}/questions` (`backend/app/core/questions.py`) returns template questions, each with the observation and the result fields it rests on. A question is produced only when its observation is known: payer-count/concentration (needs payments), self-payments, a shared observed funder, a single fee payer across several payers, and data-completeness or unknown-funder requests when data are missing. Unknown relationships never yield a claim about them; wording avoids accusations and reminds that an address is not a person and that a shared funder or different fee payer does not show common control.

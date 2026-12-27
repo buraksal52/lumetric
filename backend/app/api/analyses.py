@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+from pydantic import BaseModel
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
+from app.core.comparison import compare_records
+from app.core.questions import generate_questions
 from app.core.evidence import EvidenceError, build_evidence
 from app.schemas.api import AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
 from app.services.analysis_service import run_analysis, to_request
 
 router = APIRouter(prefix="/analyses", tags=["analyses"])
+
+
+class CompareBody(BaseModel):
+    left_id: str
+    right_id: str
 
 
 @router.post("", status_code=202, response_model=AnalysisRecord)
@@ -49,3 +57,21 @@ def get_evidence(analysis_id: str, request: Request):
         return build_evidence(rec)
     except EvidenceError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
+
+
+@router.get("/{analysis_id}/questions")
+def get_questions(analysis_id: str, request: Request):
+    """Observation-based follow-up questions; neutral wording, generated only from known observations."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    return {"analysis_id": rec.id, "status": rec.status.value, "questions": generate_questions(rec.result)}
+
+
+@router.post("/compare")
+def compare(body: CompareBody, request: Request):
+    repo = request.app.state.repo
+    left, right = repo.get(body.left_id), repo.get(body.right_id)
+    if left is None or right is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    return compare_records(left, right)

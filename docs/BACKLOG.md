@@ -180,15 +180,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### REPORT-02 — Comparison and follow-up questions
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S3.4
 - Dependencies: API-02
 - Description: Expose version/asset/coverage/parameter differences between analyses and provide observation-based template questions.
 - Acceptance criteria: Warn about incompatibilities; do not generate accusations or unsupported observations.
 - Verification: Different-version and unknown-observation tests.
-- Result: —
-- Notes / blocker: —
+- Result: `POST /analyses/compare` (`backend/app/core/comparison.py`) returns metric deltas, parameter differences and coded issues (different network/target/asset/scenario version/parameters/conversion/period length, overlap, failed/partial/missing estimate) with separate `observations_comparable` and `estimates_comparable` flags; `GET /analyses/{id}/questions` (`backend/app/core/questions.py`) returns neutral template questions that each cite their observation and evidence fields and are generated only from known observations. Documented in METHODOLOGY section 15. Verification: `backend/tests/test_report.py`, 7 tests (compatible periods with deltas; different period length/parameters/asset warned; different scenario version blocks estimate comparison; failed/missing-input analyses flagged and unknown id 404; question content and banned-word check; unknown observations produce no relationship/funder claims; partial coverage adds a data question); suite 90 passed. Live (uvicorn + SQLite + Testnet, target `GA2SUSJJ…PEM4Y`, two adjacent days with lock_days 7 vs 14): observations comparable, estimates flagged not comparable (`different_parameters`); questions for the active day cited 8 payments / 2 payers / 80% top-payer share and the shared friendbot-creator funder.
+- Notes / blocker: Question set and wording are my templates, not a documented list; they should be reviewed before showing to evaluators. The word filter in tests only guards the wording I wrote. Comparison is two-way only and does not normalize periods of different length; it does not fetch fresh data. `estimates_comparable` is stricter than severity labels (any parameter or period-length difference sets it false).
 
 ### UI-01 — Input and overview
 
@@ -351,3 +351,4 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.
 - Sprint 0 (DISC-01..03) and Sprint 1 (DATA-01..04) completed with tests and Testnet checks; README, ARCHITECTURE, METHODOLOGY, ROADMAP and DISCOVERY updated to match. Sprint 2 not started at this entry.
 - Sprint 2 (MODEL-01..04) completed with unit tests on fixtures; no Testnet execution of a scenario plan was performed (not required by Sprint 2), so plan feasibility remains unverified. METHODOLOGY sections 11-13 document the contract, costs, status and sensitivity.
+- Sprint 3 (API-01, API-02, REPORT-01, REPORT-02) completed: analysis API with SQLite history, evidence JSON with canonical hash, comparison and follow-up questions; verified with fixture tests and live Testnet runs through uvicorn. Sprint 4 (dashboard) not started.
