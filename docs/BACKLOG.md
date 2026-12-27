@@ -336,15 +336,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DATA-05 — Additional contract activity adapter
 
-- Status: IN_PROGRESS
+- Status: DONE
 - Priority: P2
 - Sprint: S6.4
 - Dependencies: DISC-03, DATA-01
 - Description: Design an adapter only for contract/event types verified during discovery.
 - Acceptance criteria: Supported scope is concrete and unknowns visible; do not claim generic contract-address support.
 - Verification: Supported contract fixture and Testnet reference.
-- Result: —
-- Notes / blocker: —
+- Result: `sac_transfers_from_operation` (`backend/app/stellar/sac_transfers.py`) parses SAC `transfer` entries of `invoke_host_function.asset_balance_changes` into `SacTransfer`; everything else is returned as `unsupported` with a reason. Verification: `backend/tests/test_sac_transfers.py` 6 tests incl. the real Testnet op `27807263246921729` saved as fixture (3.0000000 USDC, contract -> account); live run on that op parsed 1 transfer; live sample of 200 latest Testnet operations: 156 invoke ops, 106 without balance changes (unsupported), 69 transfers parsed (a null `asset_balance_changes` seen live is handled); full backend suite 121 passed.
+- Notes / blocker: Scope is SAC transfers only; custom contracts, other events and x402 remain unsupported and unverified; no generic contract-address support is claimed. Adapter is not wired into the collector or metrics: whether SAC transfers count as payments is an open decision for the user.
 
 ## Update log
 

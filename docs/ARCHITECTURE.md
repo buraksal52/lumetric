@@ -184,6 +184,10 @@ Checks include successful/failed and different-asset operations; pagination and 
 - Implemented module layout so far: `schemas/analysis.py`, `stellar/horizon_client.py`, `core/collector.py`, `core/activity.py`, `core/relationships.py`; `contract_client.py` and others in section 10 are not yet created.
 - Open decisions partly answered: source access/performance limits for large addresses, muxed accounts, fee refunds and Mainnet behaviour are still unknown; fee lookups need an explicit bound in the API flow.
 
+## 15. Sprint 6 additions (library only)
+
+Scenarios `sponsored_fee`, `new_account`, `third_party_target` (`core/scenarios/`) share `evaluate_plan` and the `ExtraCosts` hook in `core/costs.py`; `stellar/sac_transfers.py` parses SAC transfers. None is connected to the API, evidence or metrics; see METHODOLOGY sections 16-19.
+
 ## 14. Reward-gate contract as built (Sprint 5, Testnet)
 
 - `create_campaign` fixes target, beneficiary, token, reward, period `[start,end)`, claim deadline, attestor, policy hash, model version and cost unit, and deposits the reward from the creator atomically. The id is caller-chosen.
