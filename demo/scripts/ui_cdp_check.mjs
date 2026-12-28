@@ -44,6 +44,26 @@ try {
   await sleep(200);
   check("panels close again", (await js("document.querySelectorAll('.gloss-panel').length")) === 0);
   t = await text();
+  // REPORT-04: decision card through the real form (analysis estimate is 0.0010132 XLM)
+  const setIn = (label, v) => js(`(()=>{const l=[...document.querySelectorAll('label')].find(l=>l.textContent.includes(${JSON.stringify(label)}));if(!l)return false;const i=l.querySelector('input,select');Object.getOwnPropertyDescriptor(i.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(v)});i.dispatchEvent(new Event(i.tagName==='SELECT'?'change':'input',{bubbles:true}));return true})()`);
+  const decide = async (reward, unit = "XLM", rate = null) => {
+    await setIn("Reward or incentive amount", reward); await setIn("Its unit", unit);
+    if (rate !== null) { await sleep(150); await setIn("XLM per 1", rate); }
+    await sleep(150);
+    await js("[...document.querySelectorAll('.decision-form button, form.grid button')].find((b) => b.textContent.startsWith('Compare') && !b.textContent.includes('plans')).click()");
+    await sleep(1200);
+    return js("document.querySelector('.decision')?.innerText ?? ''");
+  };
+  let dtext = await decide("0.001");
+  check("decision card: within policy at ratio 101.32%", /within policy/i.test(dtext) && dtext.includes("101.32%") && dtext.includes("not a fraud verdict"), dtext.slice(0, 160));
+  check("decision card: net margin wording and ceiling", dtext.includes("not a certain profit") && dtext.includes("Supported reward ceiling"));
+  dtext = await decide("0.1");
+  check("decision card: outside policy for a large reward", /outside policy/i.test(dtext) && dtext.includes("1.01%"), dtext.slice(0, 160));
+  dtext = await decide("5", "USDC", "0.1");
+  check("decision card: cannot decide for a hand-entered rate, no band metrics", /cannot decide/i.test(dtext) && !dtext.includes("Estimate ÷ reward") && dtext.includes("not a verified market price"), dtext.slice(0, 200));
+  check("cannot-decide band has no filled colour class", await js("document.querySelector('.decision .band')?.className === 'band cannot_decide'"));
+  await setIn("Its unit", "XLM");
+  await js("1");
   check("player first step", t.includes("Step 1 of 4") && t.includes("hypothetical"));
   // click Next three times, then check the last step and the disabled Next
   const click = (label) => js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.includes(${JSON.stringify(label)}));if(!b||b.disabled)return false;b.click();return true})()`);

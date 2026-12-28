@@ -4,6 +4,7 @@ import { assetLabel, stamp, words } from "../format";
 import { ActivityOverview } from "./ActivityOverview";
 import { ActivityTimeline } from "./ActivityTimeline";
 import { CoveragePanel } from "./CoveragePanel";
+import { DecisionCard } from "./DecisionCard";
 import { DataQualityPanel } from "./DataQualityPanel";
 import { FlowGraph } from "./FlowGraph";
 import { FollowUpQuestions } from "./FollowUpQuestions";
@@ -79,6 +80,7 @@ export function Report({ id }: { id: string }) {
 
       {done && result && (
         <main className="page">
+          <Reveal id="decision" className="panel"><h2>Reward against the estimate</h2><DecisionCard id={rec.id} initial={result.decision} /></Reveal>
           {activity && <nav className="jump">{SECTIONS.map((s) => <button key={s} className="chip" onClick={() => document.getElementById(anchor(s))?.scrollIntoView({ behavior: "smooth" })}>{s}</button>)}</nav>}
           {activity && (
             <Reveal id="flow" className="panel">

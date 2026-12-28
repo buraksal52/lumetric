@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-GLOSSARY_VERSION = "1.0"
+GLOSSARY_VERSION = "1.1"
 
 FIELDS = ("label", "measures", "calculated", "read", "not_mean")
 
@@ -132,6 +132,29 @@ ENTRIES: dict[str, dict[str, str]] = {
         "A ratio below 100% means the estimate is smaller than the reward under these assumptions; above 100% it is larger.",
         "It is not a probability of fraud, not a certain profit, and not a safety score. A manually entered rate is "
         "not a verified market price.",
+    ),
+    "decision_band": _e(
+        "Policy band",
+        "Where the estimate-to-reward ratio falls against the example thresholds you can edit.",
+        "Within policy when the ratio is at or above the acceptable ratio, caution when it is between the caution and "
+        "acceptable ratios, outside policy when it is below the caution ratio. No band is shown when the inputs do not allow a decision.",
+        "It is a quick reading of the ratio under a policy you can see and change.",
+        "The thresholds are an example policy, not a scientific limit. The band is decision support, not a fraud verdict, "
+        "and \"cannot decide\" means the inputs were missing, partial or unverified, not that the result is fine.",
+    ),
+    "net_margin": _e(
+        "Net margin under assumptions",
+        "The reward minus the estimated total, in the same unit.",
+        "Reward in XLM minus the estimated total in XLM; positive when the reward is larger than the estimate.",
+        "It shows, for this one plan and these assumptions, how the reward compares with the modeled cost.",
+        "It is not a certain profit or loss: it uses one plan, your assumptions, and no costs the model does not know about.",
+    ),
+    "reward_ceiling": _e(
+        "Supported reward ceiling",
+        "The highest reward for which the ratio stays at or above the policy's acceptable ratio.",
+        "The estimated total divided by the acceptable ratio of the example policy.",
+        "A reward at or below this number keeps the ratio within the example policy for this estimate.",
+        "It is not a recommended or safe reward, and it moves with the estimate and with the policy you choose.",
     ),
     "result_status": _e(
         "Result status",

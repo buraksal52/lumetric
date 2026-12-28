@@ -236,3 +236,10 @@ tbody tr:hover, tr.picked { background: var(--tint); }
 .gloss-panel { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; padding: 12px 14px; background: var(--tint); border: 1px solid var(--border); border-radius: 6px; font-size: 14px; line-height: 1.5; color: var(--text); text-align: left; }
 .gloss-panel i { font-style: normal; font-weight: 600; }
 .gloss-panel small { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+/* REPORT-04: decision card bands (no colour is used for "cannot decide") */
+.band { display: inline-block; font: 600 13px var(--mono); text-transform: uppercase; padding: 4px 12px; border-radius: 3px; border: 1px dashed var(--muted); background: var(--surface); color: var(--text); }
+.band.within_policy { background: var(--accent); border: 1px solid var(--accent); color: var(--surface); }
+.band.caution { background: var(--tint); border: 1px solid var(--accent); color: var(--text); }
+.band.outside_policy { background: var(--text); border: 1px solid var(--text); color: var(--surface); }
+.decision .metrics { margin: 12px 0; }

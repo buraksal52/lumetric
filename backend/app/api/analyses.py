@@ -1,18 +1,21 @@
 from __future__ import annotations
 
-from pydantic import BaseModel
+from decimal import Decimal
+
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
 from app.core.comparison import compare_records
+from app.core.decision import DecisionError, build_decision
 from app.core.flow import build_flow
 from app.core.player import build_player
 from app.core.questions import generate_questions
 from app.core.scenarios.result import ScenarioResult
 from app.core.sensitivity import SensitivityResult, run_sensitivity
 from app.core.evidence import EvidenceError, build_evidence
-from app.schemas.api import AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
+from app.schemas.api import TERMINAL, AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
 from app.services.analysis_service import run_analysis, to_request
 from app.services.plan_comparison_service import ComparisonError, PlanComparisonBody, run_plan_comparison
 
@@ -128,6 +131,38 @@ def plan_comparison(analysis_id: str, body: PlanComparisonBody, request: Request
         raise HTTPException(status_code=409, detail=str(e)) from e
     repo.set_result(analysis_id, {**(rec.result or {}), "plan_comparison": out})
     return out
+
+
+class PolicyBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    acceptable_ratio: Decimal | None = Field(default=None, gt=0, le=1000)
+    caution_ratio: Decimal | None = Field(default=None, gt=0, le=1000)
+
+
+class DecisionBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reward_amount: Decimal = Field(ge=0, max_digits=30, decimal_places=7)
+    reward_unit: str = Field(default="XLM", max_length=12)
+    xlm_per_unit: Decimal | None = Field(default=None, gt=0)
+    policy: PolicyBody | None = None
+
+
+@router.post("/{analysis_id}/decision")
+def decision_card(analysis_id: str, body: DecisionBody, request: Request):
+    """REPORT-04: decision summary card for a reward the caller states, under an editable example policy. Stored so the evidence records it."""
+    repo = request.app.state.repo
+    rec = repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    if rec.status not in TERMINAL:
+        raise HTTPException(status_code=409, detail=f"analysis is {rec.status.value}; a decision card needs a finished analysis")
+    try:
+        card = build_decision(rec.result, body.reward_amount, body.reward_unit, body.xlm_per_unit,
+                              body.policy.model_dump(exclude_none=True) if body.policy else None)
+    except DecisionError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    repo.set_result(analysis_id, {**(rec.result or {}), "decision": card})
+    return card
 
 
 @router.get("/{analysis_id}/flow")
