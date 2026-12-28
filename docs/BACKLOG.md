@@ -740,15 +740,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### REPORT-07 — Shareable report view
 
-- Status: TODO
+- Status: DONE
 - Priority: P2
 - Sprint: S14.3
 - Dependencies: REPORT-01, UI-06
 - Description: Read-only report view or print layout that shows the analysis and its evidence hash.
 - Acceptance criteria: The view shows limitations and the hash disclaimer. Access rules are documented.
 - Verification: Open the view for complete and partial analyses.
-- Result: —
-- Notes / blocker: Only an optional shared token exists; decide access before exposing it.
+- Result: New route `#/share/{id}` (`frontend/src/components/ShareView.tsx`), linked from the report as "Shareable view". It is built from the evidence JSON only (one fetch), so everything shown is what the evidence hash covers: target, network, period, status, label, observed measurements and coverage, the scenario estimate with its components and assumptions, the decision card if one was stored, key findings, confidence with reasons, limitations and warnings, the evidence hash with the hash disclaimer (it detects changes to the file only, it does not prove correctness or completeness), and the statement that an estimate is not a proven minimum and not a fraud verdict. Incomplete analyses show their status and reason. No form controls, no edit actions; print stylesheet hides the buttons; "Print or save as PDF" uses the browser print function. Access rules (documented on the page): no extra permission is applied; whoever can reach the dashboard and its API (the optional shared token, when configured) and knows the analysis id can open it; no public link or token is created. Verified in headless Chrome with `demo/scripts/ui_share_check.mjs` (12 checks: a complete Testnet analysis and a partial Mainnet one, desktop and 390 px, no horizontal overflow) and by looking at a full-page screenshot. `tsc` clean.
+- Notes / blocker: Only an optional shared token exists; decide access before exposing it. The view does not add the stored decision card for analyses where none was created (it is simply omitted). Printing was not exercised in a real print dialog; only the on-screen layout was checked. Hosting the dashboard publicly would need its own access decision (see HARD-05 notes) because the API has only the optional shared token.
 
 ### MODEL-10 — Monte Carlo ranges
 

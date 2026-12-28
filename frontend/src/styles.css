@@ -268,3 +268,11 @@ tbody tr:hover, tr.picked { background: var(--tint); }
 .help-row { margin: 0 0 8px; }
 
 .decision p, .decision li, .findings p, .conf, .note { overflow-wrap: anywhere; }
+
+/* REPORT-07 shareable view */
+.share { max-width: 860px; }
+.share section { margin: 1.4rem 0; }
+.share .table { width: 100%; border-collapse: collapse; }
+.share .table th, .share .table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; }
+.share-actions { display: flex; gap: .6rem; margin-bottom: 1rem; }
+@media print { .share-actions, .topbar { display: none !important; } .share { max-width: none; } body { background: #fff; } }

@@ -4,6 +4,7 @@ import { AnalysisHistory } from "./components/AnalysisHistory";
 import { DotMotif } from "./components/DotMotif";
 import { ExampleCard } from "./components/ExampleCard";
 import { HeroInput } from "./components/HeroInput";
+import { ShareView } from "./components/ShareView";
 import { Report } from "./components/Report";
 import { StepCards } from "./components/StepCards";
 import { useAnalysisForm } from "./components/useAnalysisForm";
@@ -59,6 +60,8 @@ export function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
+  const share = /^#\/share\/([\w-]+)/.exec(hash);
+  if (share) return <ShareView key={share[1]} id={share[1]} />;
   const report = /^#\/analysis\/([\w-]+)/.exec(hash);
   if (report) return <><div className="topbar"><Nav /></div><Report key={report[1]} id={report[1]} /></>;
   if (hash === "#/history") return <><div className="topbar"><Nav /></div><main className="page"><div className="section-head"><h2>Analysis history</h2><p>Each entry is its own snapshot. Nothing is merged or recalculated.</p></div><AnalysisHistory /></main></>;

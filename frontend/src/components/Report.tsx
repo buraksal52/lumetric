@@ -107,6 +107,7 @@ export function Report({ id }: { id: string }) {
           {done && rec.status !== "failed" && <ActivityOverview rec={rec} asset={asset} />}
           {done && <div className="chips">
             <button className="btn primary" onClick={download}>Download evidence JSON <span aria-hidden>↓</span></button>
+            <a className="btn secondary" href={`#/share/${rec.id}`}>Shareable view</a>
             <a className="btn secondary" href="#/">New analysis</a>
           </div>}
         </div>
