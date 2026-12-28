@@ -1,4 +1,4 @@
-# Cost-to-Fake — Calculation Methodology
+# Lumetric — Calculation Methodology
 
 Status: Design. Section 2 (observations) is implemented and tested on Testnet data; the scenario, cost, status and sensitivity parts (sections 3–6, 11–13) are implemented and unit-tested on fixtures; evidence output (section 7, 14) and comparison/questions (section 15) are implemented, and no scenario plan has been executed or validated on Testnet.
 

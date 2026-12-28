@@ -1,4 +1,4 @@
-# Cost-to-Fake — Sprints and Subsprints
+# Lumetric — Sprints and Subsprints
 
 Product: Analyze existing Stellar activity and report scenario costs for selected metrics. The user decides; Soroban is optional.
 

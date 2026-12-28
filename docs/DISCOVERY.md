@@ -1,4 +1,4 @@
-# Cost-to-Fake — Discovery Notes (Sprint 0)
+# Lumetric — Discovery Notes (Sprint 0)
 
 Evidence recorded during discovery. Observed on Stellar **Testnet**, 2026-12-27; Testnet is reset periodically, so the example references may stop resolving. Nothing here is Mainnet evidence.
 

@@ -1,4 +1,4 @@
-# Cost-to-Fake — Technical Architecture
+# Lumetric — Technical Architecture
 
 Status: Design document. Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. Sprint 2 added the scenario engine as library code. Sprint 3 added the API (create/status/list, SQLite history, evidence with canonical hash, comparison, questions), tested with fixtures and live Testnet runs. Sprint 4 added the sensitivity endpoint and the dashboard. The reward-gate contract (campaign, attest, claim, refund) and a Python client exist (Testnet only). Per-task status, including endpoints added later, is in `BACKLOG.md`.
 
@@ -84,7 +84,7 @@ An optional example policy rejects a claim when reward exceeds the selected scen
 ## 10. Suggested repository structure
 
 ```text
-cost-to-fake/
+lumetric/
 ├── README.md
 ├── .gitignore
 ├── .env.example

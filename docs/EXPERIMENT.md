@@ -1,4 +1,4 @@
-# Cost-to-Fake — Testnet scenario experiment
+# Lumetric — Testnet scenario experiment
 
 Status: EXP-01 (plan) written before any execution. Execution and comparison are recorded in `BACKLOG.md` (EXP-02, EXP-03) and in the sections marked below once they exist. This document does not claim the plan works until those records say so.
 

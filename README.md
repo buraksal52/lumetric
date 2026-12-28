@@ -1,8 +1,8 @@
-# Cost-to-Fake
+# Lumetric
 
 > What would it cost, under an explicit imitation scenario, to reproduce selected metrics from activity on a Stellar address?
 
-Cost-to-Fake is designed as a decision-support system for grant, cashback, and incentive administrators. A user chooses an existing merchant or target address and an analysis period. The system collects supported historical activity, derives observations such as volume, payment count, and distinct payers, then reports the estimated cost of a defined reproduction scenario with its assumptions and limitations.
+Lumetric is designed as a decision-support system for grant, cashback, and incentive administrators. A user chooses an existing merchant or target address and an analysis period. The system collects supported historical activity, derives observations such as volume, payment count, and distinct payers, then reports the estimated cost of a defined reproduction scenario with its assumptions and limitations.
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
@@ -88,7 +88,7 @@ cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install fastapi uvicorn httpx pydantic stellar-sdk pytest
 python -m pytest -q
-uvicorn app.main:app --reload   # serves /health, /analyses (verified); history DB path from DATABASE_URL, default ./cost_to_fake.db
+uvicorn app.main:app --reload   # serves /health, /analyses (verified); history DB path from DATABASE_URL, default ./lumetric.db
 ```
 
 Frontend (verified: `npm run build` and `npm test` succeed; needs Node 22.6+ for the tests and the backend running for data):

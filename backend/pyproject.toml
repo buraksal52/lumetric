@@ -1,7 +1,7 @@
 [project]
-name = "cost-to-fake-backend"
+name = "lumetric-backend"
 version = "0.0.0"
-description = "Cost-to-Fake backend skeleton (no analysis logic yet)"
+description = "Lumetric backend skeleton (no analysis logic yet)"
 requires-python = ">=3.11"
 dependencies = ["fastapi", "uvicorn", "httpx", "pydantic>=2", "stellar-sdk"]
 

@@ -23,8 +23,8 @@ INTERRUPTED = "interrupted: the server stopped before this analysis finished; st
 
 
 def create_app(repo=None, fetch_factory=None, soroban_factory=None) -> FastAPI:
-    app = FastAPI(title="Cost-to-Fake", version="0.0.0")
-    app.state.repo = repo or SqliteRepository(path_from_url(os.environ.get("DATABASE_URL", "sqlite:///./cost_to_fake.db")))
+    app = FastAPI(title="Lumetric", version="0.0.0")
+    app.state.repo = repo or SqliteRepository(path_from_url(os.environ.get("DATABASE_URL", "sqlite:///./lumetric.db")))
     interrupted = app.state.repo.fail_interrupted(INTERRUPTED)
     if interrupted:
         logging.getLogger(__name__).warning("marked %d interrupted analyses failed at startup", len(interrupted))

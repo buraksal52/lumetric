@@ -1,4 +1,4 @@
-# Cost-to-Fake — Backend demo (DEMO-BE)
+# Lumetric — Backend demo (DEMO-BE)
 
 Follows the backend only; no dashboard is needed. Everything here is Stellar **Testnet**; nothing is claimed about Mainnet. Recorded on 2026-12-27 UTC evening (local date 2026-12-28). A first recording used a period that had not ended yet (until 2026-12-28T00:00Z) and reported coverage `complete`; that was a flaw in the coverage rule, fixed afterwards (a period ending in the future is now `partial`), and the records were re-made with a finished period.
 

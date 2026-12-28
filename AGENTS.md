@@ -1,8 +1,8 @@
-# Cost-to-Fake — Agent Working Rules
+# Lumetric — Agent Working Rules
 
 ## 1. Product direction
 
-Cost-to-Fake analyzes selected metrics of existing Stellar activity and reports the estimated cost of an imitation scenario with explicit assumptions. The main workflow is decision support: the user reviews the report and decides. Soroban payment automation is an optional integration.
+Lumetric analyzes selected metrics of existing Stellar activity and reports the estimated cost of an imitation scenario with explicit assumptions. The main workflow is decision support: the user reviews the report and decides. Soroban payment automation is an optional integration.
 
 Keep observed data, unknowns, and scenario assumptions separate. Do not present an estimate as a proven global minimum, proof of fraud, or a safety guarantee. Do not change the selected dashboard scope or established product and architecture decisions.
 

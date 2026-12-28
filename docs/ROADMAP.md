@@ -1,10 +1,10 @@
-# Cost-to-Fake — Roadmap
+# Lumetric — Roadmap
 
 Status: Plan. Phases 0–4 (discovery, activity analysis, scenario engine, API and reporting, dashboard) are complete per `BACKLOG.md`; later phases are tracked task by task there. This status line can lag; `BACKLOG.md` is authoritative.
 
 ## Product direction
 
-Cost-to-Fake examines existing Stellar activity and reports scenario-based estimates for reproducing selected metrics. The user decides; Soroban automation is optional. An output is not proof of fraud or a guaranteed global minimum.
+Lumetric examines existing Stellar activity and reports scenario-based estimates for reproducing selected metrics. The user decides; Soroban automation is optional. An output is not proof of fraud or a guaranteed global minimum.
 
 ## Document responsibilities
 

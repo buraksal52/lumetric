@@ -13,7 +13,7 @@ function Nav({ landing = false }: { landing?: boolean }) {
     <nav className="nav">
       <a className="brand" href="#/">
         <svg viewBox="0 0 24 24" aria-hidden="true">{[4, 12, 20].map((y) => <g key={y}><circle cx="6" cy={y} r="2.6" /><circle cx="18" cy={y} r="2.6" /></g>)}<circle cx="12" cy="12" r="2.6" /></svg>
-        Cost-to-Fake
+        Lumetric
       </a>
       <a href="#/history">History</a>
       {!landing && <a className="btn primary" href="#/">New analysis <span aria-hidden>»</span></a>}
