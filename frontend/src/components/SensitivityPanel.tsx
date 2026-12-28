@@ -60,7 +60,7 @@ export function SensitivityPanel({ id, scenario }: { id: string; scenario: Scena
               onChange={(e) => setDraft({ ...draft, [p.name]: e.target.value })} />
           </label>
         ))}
-        <button className="btn dark">Recalculate <span aria-hidden>»</span></button>
+        <button className="btn primary">Recalculate <span aria-hidden>»</span></button>
       </form>
       {error && <p className="note error" role="alert">{error}</p>}
       {out && (

@@ -66,8 +66,8 @@ export function Report({ id }: { id: string }) {
           {error && <p className="note error" role="alert">{error}</p>}
           {done && rec.status !== "failed" && <ActivityOverview rec={rec} asset={asset} />}
           {done && <div className="chips">
-            <button className="btn mint" onClick={download}>Download evidence JSON <span aria-hidden>↓</span></button>
-            <a className="btn ghost" href="#/">New analysis</a>
+            <button className="btn primary" onClick={download}>Download evidence JSON <span aria-hidden>↓</span></button>
+            <a className="btn secondary" href="#/">New analysis</a>
           </div>}
         </div>
       </header>
@@ -86,7 +86,7 @@ export function Report({ id }: { id: string }) {
           <Reveal id="data-quality" className="panel"><h2>What we know, assume and miss</h2><DataQualityPanel result={result} /></Reveal>
           {sc && <Reveal id="cost" className="panel"><h2>What imitating it would cost</h2><SensitivityPanel id={rec.id} scenario={sc} /></Reveal>}
           {sc && <Reveal id="grant" className="panel"><h2>Against the grant</h2><GrantComparison estimate={sc.estimated_total_stroops} partial={sc.status !== "complete"} /></Reveal>}
-          <Reveal id="questions" className="panel dark-panel"><h2>Questions worth asking</h2><FollowUpQuestions id={rec.id} /></Reveal>
+          <Reveal id="questions" className="panel"><h2>Questions worth asking</h2><FollowUpQuestions id={rec.id} /></Reveal>
           <p className="hint">Analysis {rec.id} · {words(rec.status)} · created {stamp(rec.created_at)}. This report supports a decision; it is not a fraud verdict.</p>
         </main>
       )}

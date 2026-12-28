@@ -5,7 +5,7 @@ export function ExampleCard() {
   return (
     <aside className="example" aria-labelledby="example-title">
       <div className="label-row">
-        <h2 id="example-title">Example</h2>
+        <h2 id="example-title" className="pill">Example</h2>
         <span className="mono">{short(EXAMPLE.target)} · our own test account</span>
       </div>
       <p className="estimate-label">Estimated cost to fake it</p>
