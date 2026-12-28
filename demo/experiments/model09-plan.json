@@ -1,0 +1,198 @@
+{
+ "expected": {
+  "components": {
+   "capital_opportunity_cost": 146771,
+   "external_service": 0,
+   "other_nonrecoverable": 0,
+   "transaction_fees": 2000
+  },
+  "estimated_total_stroops": 148771,
+  "fee_stroops": 2000,
+  "locked_capital_stroops": 1071428572,
+  "total_operations": 20,
+  "transactions": 20
+ },
+ "expected_probes": {
+  "batching": "one transaction with 3 payment operations is charged 3 x 100 = 300 stroops",
+  "operation_limit": "a transaction with 101 operations is rejected before inclusion (limit is 100)",
+  "reserve": "create_account funding a new account with 0.5 XLM (below the 1 XLM minimum balance of two base reserves) fails with op_low_reserve"
+ },
+ "experiment": "MODEL-09",
+ "network": "testnet",
+ "observation_used": {
+  "note": "illustrative, not observed on a real target",
+  "payment_count": 7,
+  "unique_payers": 3,
+  "volume_stroops": 2500000000
+ },
+ "parameters": {
+  "annual_opportunity_rate": "0.05",
+  "base_fee_stroops_per_operation": 100,
+  "lock_days": "1"
+ },
+ "recorded_before_execution": true,
+ "scenario": "controlled_target",
+ "scenario_version": "0.2.0",
+ "transactions": [
+  {
+   "amount_stroops": 357142858,
+   "destination": "payer0",
+   "expected_fee_stroops": 100,
+   "seq": 1,
+   "source": "funder",
+   "step_kind": "funding"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "payer1",
+   "expected_fee_stroops": 100,
+   "seq": 2,
+   "source": "funder",
+   "step_kind": "funding"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "payer2",
+   "expected_fee_stroops": 100,
+   "seq": 3,
+   "source": "funder",
+   "step_kind": "funding"
+  },
+  {
+   "amount_stroops": 357142858,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "seq": 4,
+   "source": "payer0",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 357142858,
+   "destination": "payer0",
+   "expected_fee_stroops": 100,
+   "seq": 5,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "seq": 6,
+   "source": "payer1",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "payer1",
+   "expected_fee_stroops": 100,
+   "seq": 7,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "seq": 8,
+   "source": "payer2",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "payer2",
+   "expected_fee_stroops": 100,
+   "seq": 9,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "seq": 10,
+   "source": "payer0",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "payer0",
+   "expected_fee_stroops": 100,
+   "seq": 11,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "seq": 12,
+   "source": "payer1",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "payer1",
+   "expected_fee_stroops": 100,
+   "seq": 13,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "seq": 14,
+   "source": "payer2",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "payer2",
+   "expected_fee_stroops": 100,
+   "seq": 15,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "seq": 16,
+   "source": "payer0",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "payer0",
+   "expected_fee_stroops": 100,
+   "seq": 17,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 357142858,
+   "destination": "funder",
+   "expected_fee_stroops": 100,
+   "seq": 18,
+   "source": "payer0",
+   "step_kind": "consolidation"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "funder",
+   "expected_fee_stroops": 100,
+   "seq": 19,
+   "source": "payer1",
+   "step_kind": "consolidation"
+  },
+  {
+   "amount_stroops": 357142857,
+   "destination": "funder",
+   "expected_fee_stroops": 100,
+   "seq": 20,
+   "source": "payer2",
+   "step_kind": "consolidation"
+  }
+ ]
+}

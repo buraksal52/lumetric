@@ -154,6 +154,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const post = <T,>(path: string, body: unknown, headers: Record<string, string> = {}) =>
   request<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
 
+export type TestnetValidation = {
+  analysis_id: string; feasibility_validated: boolean; not_validated_because: string[]; tested_conditions: string[]; not_covered: string[]; statement: string;
+  run: { network: string; horizon: string; executed_at: string; plan_transactions: { seq: number; kind: string; hash: string; ledger: number; fee_charged: number }[];
+         expected: { total_operations: number; fee_stroops: number }; observed: { fee_stroops: number; operations: number };
+         probes: { batching: { hash: string; fee_charged: number; operation_count: number } } };
+};
+
 export const api = {
   create: (body: RequestBody, key: string) => post<Analysis>("/analyses", body, { "Idempotency-Key": key }),
   get: (id: string) => request<Analysis>(`/analyses/${encodeURIComponent(id)}`),
@@ -166,6 +173,7 @@ export const api = {
   planComparison: (id: string, body: unknown) => post<PlanComparison>(`/analyses/${encodeURIComponent(id)}/plan-comparison`, body),
   decision: (id: string, body: DecisionBody) => post<Decision>(`/analyses/${encodeURIComponent(id)}/decision`, body),
   findings: (id: string) => request<Findings>(`/analyses/${encodeURIComponent(id)}/findings`),
+  validation: (id: string) => request<TestnetValidation>(`/analyses/${encodeURIComponent(id)}/validation`),
   confidence: (id: string) => request<Confidence>(`/analyses/${encodeURIComponent(id)}/confidence`),
   profiles: (id: string) => request<Profiles>(`/analyses/${encodeURIComponent(id)}/profiles`),
   glossary: () => request<Glossary>("/glossary"),

@@ -1,0 +1,179 @@
+{
+ "comparison_file": "demo/experiments/model09-comparison.json",
+ "executed_at": "2026-12-28T15:41:05.549357+00:00",
+ "expected": {
+  "fee_stroops": 2000,
+  "total_operations": 20
+ },
+ "horizon": "https://horizon-testnet.stellar.org",
+ "network": "testnet",
+ "observation": {
+  "note": "illustrative, not observed on a real target",
+  "payment_count": 7,
+  "unique_payers": 3,
+  "volume_stroops": 2500000000
+ },
+ "observed": {
+  "fee_stroops": 2000,
+  "operations": 20,
+  "transactions_successful": 20
+ },
+ "plan_file": "demo/experiments/model09-plan.json",
+ "plan_transactions": [
+  {
+   "fee_charged": 100,
+   "hash": "1b1e5987d17b10c51b50777aae682bf6d7b9e8c2faebe5d90011981a6313b73d",
+   "kind": "funding",
+   "ledger": 6489767,
+   "seq": 1
+  },
+  {
+   "fee_charged": 100,
+   "hash": "624c71953a5d2758549700cfc067d9f1867d0e42075d9e2c81c8289671a43c15",
+   "kind": "funding",
+   "ledger": 6489768,
+   "seq": 2
+  },
+  {
+   "fee_charged": 100,
+   "hash": "40ab7f12b9a0db62f6c3db9e170eb9eca970a7f898abc66061c4148d5cf7bb08",
+   "kind": "funding",
+   "ledger": 6489769,
+   "seq": 3
+  },
+  {
+   "fee_charged": 100,
+   "hash": "03c1a88bcecb4cb320fa5207116852d43ec89eb08bed6a46956a8513e31f2752",
+   "kind": "payment",
+   "ledger": 6489770,
+   "seq": 4
+  },
+  {
+   "fee_charged": 100,
+   "hash": "a5daa607beade0ed0fef29c2fad65bf6c8a63683f92267ec3c1f59113e36fef2",
+   "kind": "return",
+   "ledger": 6489771,
+   "seq": 5
+  },
+  {
+   "fee_charged": 100,
+   "hash": "fcc56b42f7b5f601dc029210b1f66789a997df3054082f29fc9b87b50f53f753",
+   "kind": "payment",
+   "ledger": 6489772,
+   "seq": 6
+  },
+  {
+   "fee_charged": 100,
+   "hash": "6a5fcb1c3a303f5af99f6156a9138acdf58b926e0bd91ecca354f4b4c5d1b376",
+   "kind": "return",
+   "ledger": 6489773,
+   "seq": 7
+  },
+  {
+   "fee_charged": 100,
+   "hash": "ae4812129579ebfc3f6e3f16d25bdbeee0fc55c64927948ed360558cc760f3b0",
+   "kind": "payment",
+   "ledger": 6489774,
+   "seq": 8
+  },
+  {
+   "fee_charged": 100,
+   "hash": "dd360b60b27498441aa312bc5eb43ab1330beff889937e031898538434d54143",
+   "kind": "return",
+   "ledger": 6489775,
+   "seq": 9
+  },
+  {
+   "fee_charged": 100,
+   "hash": "abbddd11b3f38924bfcc6fd423e08efe0e5cf4d12052bdb9e185945f56451202",
+   "kind": "payment",
+   "ledger": 6489776,
+   "seq": 10
+  },
+  {
+   "fee_charged": 100,
+   "hash": "63b697d56037c5689f66a8dcc7f9a6e810a789416754b22b4a2ab23ece5c8e2f",
+   "kind": "return",
+   "ledger": 6489777,
+   "seq": 11
+  },
+  {
+   "fee_charged": 100,
+   "hash": "c40dc616f92fe67edf10557ecb4c286fbe650a69b4404dad86169d73dd15acbd",
+   "kind": "payment",
+   "ledger": 6489778,
+   "seq": 12
+  },
+  {
+   "fee_charged": 100,
+   "hash": "48ae618d1a5366a95139306c55771260eaea80c88899954bd7142e2c6fbbbec6",
+   "kind": "return",
+   "ledger": 6489779,
+   "seq": 13
+  },
+  {
+   "fee_charged": 100,
+   "hash": "e8220e1e52d33cf416074ae2a512f5d6a5d28a49c4c74ad1b3366acc1214112c",
+   "kind": "payment",
+   "ledger": 6489780,
+   "seq": 14
+  },
+  {
+   "fee_charged": 100,
+   "hash": "35854b9f730a354288ae26916c10e3a0fa43befb38e6d4ffa441e573a80a2dee",
+   "kind": "return",
+   "ledger": 6489781,
+   "seq": 15
+  },
+  {
+   "fee_charged": 100,
+   "hash": "d8f23058ce80502c479a1a9d43765ea3c706f6a303c6390fbc97479416629391",
+   "kind": "payment",
+   "ledger": 6489782,
+   "seq": 16
+  },
+  {
+   "fee_charged": 100,
+   "hash": "4088497b5a21fa37151781c1c82ae2dc67e01e6c4b45aa53607eb2bb65da3e71",
+   "kind": "return",
+   "ledger": 6489783,
+   "seq": 17
+  },
+  {
+   "fee_charged": 100,
+   "hash": "277b22d9c3c2bc54536c95ee4b9f59da1ab2b4c0b1b208d0cfffd277c398ee57",
+   "kind": "consolidation",
+   "ledger": 6489784,
+   "seq": 18
+  },
+  {
+   "fee_charged": 100,
+   "hash": "fa03d44c99594fc699e7d84a005a258d77e7b1e9cb3be3bcd8f0f19401689abd",
+   "kind": "consolidation",
+   "ledger": 6489785,
+   "seq": 19
+  },
+  {
+   "fee_charged": 100,
+   "hash": "ac74afeb75a17ea25b6cc9f82aa770d284707edc6fc901b7360ed21e2e82b2e4",
+   "kind": "consolidation",
+   "ledger": 6489786,
+   "seq": 20
+  }
+ ],
+ "probes": {
+  "batching": {
+   "fee_charged": 300,
+   "hash": "72940322e2dce61d93dd3d4c71edf89059f30fa6d42840960f7776dffda7c811",
+   "ledger": 6489787,
+   "operation_count": 3
+  },
+  "operation_limit": {
+   "result": "101 operations rejected by the SDK before any network call; the network's own rejection was not tested"
+  },
+  "reserve": {
+   "result": "create_account with 0.5 XLM failed on the network with op_low_reserve (tx_failed)"
+  }
+ },
+ "run": "MODEL-09"
+}

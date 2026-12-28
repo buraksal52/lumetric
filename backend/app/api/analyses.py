@@ -9,6 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Re
 
 from app.core.comparison import compare_records
 from app.core.confidence import derive_confidence
+from app.core.validation import build_validation
 from app.core.decision import DecisionError, build_decision
 from app.core.findings import generate_findings
 from app.core.flow import build_flow
@@ -215,3 +216,14 @@ def get_flow(analysis_id: str, request: Request):
     if flow is None:
         raise HTTPException(status_code=409, detail="analysis has no relationship data")
     return {"analysis_id": rec.id, "analysis_status": rec.status.value, **flow}
+
+
+@router.get("/{analysis_id}/validation")
+def get_validation(analysis_id: str, request: Request):
+    """MODEL-09: whether this plan sits inside the conditions executed on Testnet, with the transaction references."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    if rec.status not in TERMINAL or rec.result is None:
+        raise HTTPException(status_code=409, detail=f"analysis is {rec.status.value}; validation needs a finished analysis")
+    return {"analysis_id": rec.id, **build_validation(rec.result)}

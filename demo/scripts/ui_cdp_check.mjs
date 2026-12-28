@@ -111,6 +111,8 @@ try {
   check("comparison table", t.includes("controlled_target") && t.includes("new_account") && t.includes("third_party_target") && t.includes("Lowest estimate among the compared plans only"));
   check("sponsored row not ranked", t.includes("sponsored_fee not compared") && t.includes("not a total cost"));
   check("no accusation wording", !/fraud confirmed|is fake/i.test(t));
+  t = await text();
+  check("testnet validation panel lists references and limits", /inside the tested conditions/i.test(t) && t.includes("Not covered:") && t.includes("20 transaction references") && t.includes("Expected 20 operations and 2000 stroops"), t.slice(t.indexOf("TESTNET VALIDATION"), t.indexOf("TESTNET VALIDATION") + 300));
   console.log(fails.length ? `\n${fails.length} check(s) failed` : "\nall checks passed");
   process.exitCode = fails.length ? 1 : 0;
 } finally { try { ws?.close(); } catch {} proc.kill(); }

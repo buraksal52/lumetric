@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-GLOSSARY_VERSION = "1.4"
+GLOSSARY_VERSION = "1.5"
 
 FIELDS = ("label", "measures", "calculated", "read", "not_mean")
 
@@ -175,6 +175,13 @@ ENTRIES: dict[str, dict[str, str]] = {
         "A fetched value is the network setting at that moment; the label says whether each number was fetched or entered.",
         "The base fee is not the price you would pay during a fee surge, and a fetched value is not a forecast. If the fetch failed, "
         "nothing was substituted and the parameter counts as not provided.",
+    ),
+    "testnet_validation": _e(
+        "Testnet validation",
+        "Whether this plan's transaction structure lies inside the conditions that were actually executed on Stellar Testnet, with the transaction references.",
+        "Checked against one recorded Testnet run: controlled_target, native asset, 100 stroops per operation, complete result.",
+        "Validated means the fees and operation counts the model expected were what the network recorded for those conditions.",
+        "It is one run on Testnet. It is not a minimum cost, does not cover other plans or issued assets, and says nothing about Mainnet fee surges.",
     ),
     "result_status": _e(
         "Result status",

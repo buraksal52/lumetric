@@ -12,6 +12,7 @@ import hashlib
 import json
 from typing import Any
 
+from app.core.validation import build_validation
 from app.core.confidence import CONFIDENCE_VERSION, derive_confidence
 from app.core.findings import FINDINGS_VERSION, generate_findings
 from app.core.glossary import GLOSSARY_VERSION, build_glossary
@@ -20,7 +21,7 @@ from app.core.trace import build_trace
 from app.core.scenarios.controlled_target import SCENARIO_NAME, SCENARIO_VERSION
 from app.schemas.api import AnalysisRecord, AnalysisStatus, TERMINAL
 
-EVIDENCE_VERSION = "1.1"
+EVIDENCE_VERSION = "1.2"
 HASH_ALGORITHM = "sha256"
 CANONICALIZATION = ("UTF-8 JSON; keys sorted; separators ',' and ':'; ensure_ascii=false; no NaN/Infinity; no floats; "
                     "hash computed over the document without the 'integrity' block")
@@ -102,6 +103,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
         "decision_card": res.get("decision"),
         "key_findings": generate_findings(res),
         "confidence": derive_confidence(res),
+        "testnet_validation": build_validation(res),
         "relationships": rel,
         "scenario": None if scenario is None else {
             "name": scenario["scenario"], "version": scenario["scenario_version"], "status": scenario["status"],

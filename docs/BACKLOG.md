@@ -704,15 +704,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### MODEL-09 — Testnet plan execution and estimate vs actual
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S13.3
 - Dependencies: MODEL-03, DISC-03, EXP-03
 - Description: Execute a controlled-target plan on Testnet with throwaway keys (never stored) and compare actual fees and operation counts with the estimate.
 - Acceptance criteria: `feasibility_validated` becomes true only for the tested conditions and lists transaction references. Deviation between estimate and actual is reported. Batching, the 100-operation limit and reserve findings are recorded. Failures are recorded, not hidden. No minimum or generalization is claimed from one run.
 - Verification: Transaction references resolve on Horizon; the actual fee sum matches an independent sum.
-- Result: —
-- Notes / blocker: Testnet resets can invalidate references; keep the evidence file. EXP-01..EXP-03 already executed and compared one native-asset example (see `demo/experiments/`); decide what this task adds beyond them (for example the sponsored-fee plan, batching beyond one transaction, or `feasibility_validated` in the evidence) before starting.
+- Result: Scope decision (recorded here): EXP-01..03 had run one 10-transaction example; this task adds a second, larger plan (P=7 payments, N=3 payers, 250 XLM illustrative, 20 operations; expected values written to `demo/experiments/model09-plan.json` before execution), three probes, and the evidence field. `demo/scripts/model09_run.py plan|run|compare`, four-plus-one throwaway Testnet accounts funded by friendbot, keys only in memory. Run 2026-12-28T15:41:05Z: all 20 transactions succeeded in ledgers 6489767–6489786; Horizon recorded 20 operations and 2,000 stroops in fees against 20 and 2,000 expected (difference 0, 0 mismatched transactions); the fee sum is re-read from Horizon per transaction (`model09-comparison.json`). Probes: batching, one transaction with 3 payment operations was charged 300 stroops (3 x 100) as expected, ledger 6489787; 100-operation limit, a 101-operation transaction was rejected by the Stellar SDK on the client side before any network call, so the network's own rejection is NOT tested; reserve, create_account with 0.5 XLM failed on the network with `op_low_reserve` (tx_failed). New evidence field `testnet_validation` (evidence 1.2, glossary 1.5) and `GET /analyses/{id}/validation`: `feasibility_validated` is true only for controlled_target, native asset, 100 stroops per operation and a complete result, and then lists the 20 transaction references plus the batching probe; every other case is false with the reasons. The engine's own checklist and `scenario.feasibility_validated` are unchanged (still false), so the confidence label is not changed by this. Dashboard: a "Testnet validation" block in the cost detail with conditions, not-covered list and links. Tests `backend/tests/test_validation.py` (5); backend 264 passed; headless Chrome check added to `ui_cdp_check.mjs` passed.
+- Notes / blocker: Testnet resets can invalidate references; keep the evidence file. EXP-01..EXP-03 already executed and compared one native-asset example (see `demo/experiments/`); decide what this task adds beyond them (for example the sponsored-fee plan, batching beyond one transaction, or `feasibility_validated` in the evidence) before starting. Limits: one run on Testnet with illustrative numbers; no minimum, no other plan, no issued asset, no fee surge, no Mainnet. Testnet resets can invalidate the hashes; the three JSON files and `backend/app/core/testnet_validation.json` keep the record. The 100-operation limit is documented by the SDK check only.
 
 ### DEMO-02 — Two-target Testnet demo
 

@@ -1,0 +1,201 @@
+{
+ "accounts": {
+  "funder": "GAWFEBTA2GXPYNM6AU4QIX77GX6P6W5S7HW75QL5KZPILBJMICTUBOMB",
+  "payer0": "GDVU5LK52QYFZKFUDYXOECAQWFAJJRN3BZTE7JOWOYRGU7VXY3YMUWRF",
+  "payer1": "GAXEMSFOYRKTAAQKAJ7BGQJGGGKJ3K66DBZJ4E4EMBL26KFEENSXBLH5",
+  "payer2": "GBADTS5CEYAQFUHVUVETHQFUHJHBL7DZA4MERZ7G2KNMK6UYVMU3TEJN",
+  "probe": "GCG2TLCYQA7BH4RQMKWSP7WQ74KWHJ2UNDPZ4SQC6DR7C3OZLPBV4UKO",
+  "target": "GDXVZIKR5SNDLJDFS4E3KH65BFRYVAGDQFOVR4GXLOD6H3TAFAT4G23V"
+ },
+ "experiment": "MODEL-09",
+ "finished_at": "2026-12-28T15:43:22.716454+00:00",
+ "network": "testnet",
+ "outcome": "COMPLETE",
+ "probes": {
+  "batching": {
+   "hash": "72940322e2dce61d93dd3d4c71edf89059f30fa6d42840960f7776dffda7c811",
+   "operations": 3,
+   "successful": true
+  },
+  "operation_limit": {
+   "error": "ValueError: The maximum length of `operations` should be 100, but got 101.",
+   "network_rejection_tested": false,
+   "operations": 101,
+   "rejected": true,
+   "rejected_by": "stellar_sdk (client side, before any network call)"
+  },
+  "reserve": {
+   "error": "BadRequestError",
+   "rejected": true,
+   "result_codes": {
+    "operations": [
+     "op_low_reserve"
+    ],
+    "transaction": "tx_failed"
+   }
+  }
+ },
+ "started_at": "2026-12-28T15:41:05.549357+00:00",
+ "transactions": [
+  {
+   "destination": "payer0",
+   "hash": "1b1e5987d17b10c51b50777aae682bf6d7b9e8c2faebe5d90011981a6313b73d",
+   "kind": "funding",
+   "seq": 1,
+   "source": "funder",
+   "successful": true
+  },
+  {
+   "destination": "payer1",
+   "hash": "624c71953a5d2758549700cfc067d9f1867d0e42075d9e2c81c8289671a43c15",
+   "kind": "funding",
+   "seq": 2,
+   "source": "funder",
+   "successful": true
+  },
+  {
+   "destination": "payer2",
+   "hash": "40ab7f12b9a0db62f6c3db9e170eb9eca970a7f898abc66061c4148d5cf7bb08",
+   "kind": "funding",
+   "seq": 3,
+   "source": "funder",
+   "successful": true
+  },
+  {
+   "destination": "target",
+   "hash": "03c1a88bcecb4cb320fa5207116852d43ec89eb08bed6a46956a8513e31f2752",
+   "kind": "payment",
+   "seq": 4,
+   "source": "payer0",
+   "successful": true
+  },
+  {
+   "destination": "payer0",
+   "hash": "a5daa607beade0ed0fef29c2fad65bf6c8a63683f92267ec3c1f59113e36fef2",
+   "kind": "return",
+   "seq": 5,
+   "source": "target",
+   "successful": true
+  },
+  {
+   "destination": "target",
+   "hash": "fcc56b42f7b5f601dc029210b1f66789a997df3054082f29fc9b87b50f53f753",
+   "kind": "payment",
+   "seq": 6,
+   "source": "payer1",
+   "successful": true
+  },
+  {
+   "destination": "payer1",
+   "hash": "6a5fcb1c3a303f5af99f6156a9138acdf58b926e0bd91ecca354f4b4c5d1b376",
+   "kind": "return",
+   "seq": 7,
+   "source": "target",
+   "successful": true
+  },
+  {
+   "destination": "target",
+   "hash": "ae4812129579ebfc3f6e3f16d25bdbeee0fc55c64927948ed360558cc760f3b0",
+   "kind": "payment",
+   "seq": 8,
+   "source": "payer2",
+   "successful": true
+  },
+  {
+   "destination": "payer2",
+   "hash": "dd360b60b27498441aa312bc5eb43ab1330beff889937e031898538434d54143",
+   "kind": "return",
+   "seq": 9,
+   "source": "target",
+   "successful": true
+  },
+  {
+   "destination": "target",
+   "hash": "abbddd11b3f38924bfcc6fd423e08efe0e5cf4d12052bdb9e185945f56451202",
+   "kind": "payment",
+   "seq": 10,
+   "source": "payer0",
+   "successful": true
+  },
+  {
+   "destination": "payer0",
+   "hash": "63b697d56037c5689f66a8dcc7f9a6e810a789416754b22b4a2ab23ece5c8e2f",
+   "kind": "return",
+   "seq": 11,
+   "source": "target",
+   "successful": true
+  },
+  {
+   "destination": "target",
+   "hash": "c40dc616f92fe67edf10557ecb4c286fbe650a69b4404dad86169d73dd15acbd",
+   "kind": "payment",
+   "seq": 12,
+   "source": "payer1",
+   "successful": true
+  },
+  {
+   "destination": "payer1",
+   "hash": "48ae618d1a5366a95139306c55771260eaea80c88899954bd7142e2c6fbbbec6",
+   "kind": "return",
+   "seq": 13,
+   "source": "target",
+   "successful": true
+  },
+  {
+   "destination": "target",
+   "hash": "e8220e1e52d33cf416074ae2a512f5d6a5d28a49c4c74ad1b3366acc1214112c",
+   "kind": "payment",
+   "seq": 14,
+   "source": "payer2",
+   "successful": true
+  },
+  {
+   "destination": "payer2",
+   "hash": "35854b9f730a354288ae26916c10e3a0fa43befb38e6d4ffa441e573a80a2dee",
+   "kind": "return",
+   "seq": 15,
+   "source": "target",
+   "successful": true
+  },
+  {
+   "destination": "target",
+   "hash": "d8f23058ce80502c479a1a9d43765ea3c706f6a303c6390fbc97479416629391",
+   "kind": "payment",
+   "seq": 16,
+   "source": "payer0",
+   "successful": true
+  },
+  {
+   "destination": "payer0",
+   "hash": "4088497b5a21fa37151781c1c82ae2dc67e01e6c4b45aa53607eb2bb65da3e71",
+   "kind": "return",
+   "seq": 17,
+   "source": "target",
+   "successful": true
+  },
+  {
+   "destination": "funder",
+   "hash": "277b22d9c3c2bc54536c95ee4b9f59da1ab2b4c0b1b208d0cfffd277c398ee57",
+   "kind": "consolidation",
+   "seq": 18,
+   "source": "payer0",
+   "successful": true
+  },
+  {
+   "destination": "funder",
+   "hash": "fa03d44c99594fc699e7d84a005a258d77e7b1e9cb3be3bcd8f0f19401689abd",
+   "kind": "consolidation",
+   "seq": 19,
+   "source": "payer1",
+   "successful": true
+  },
+  {
+   "destination": "funder",
+   "hash": "ac74afeb75a17ea25b6cc9f82aa770d284707edc6fc901b7360ed21e2e82b2e4",
+   "kind": "consolidation",
+   "seq": 20,
+   "source": "payer2",
+   "successful": true
+  }
+ ]
+}
