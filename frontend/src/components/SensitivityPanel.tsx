@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api, type Scenario, type Sensitivity } from "../api/client";
 import { units, words } from "../format";
+import { Help } from "./Help";
 
 const PARAMS = [
   { name: "base_fee_stroops_per_operation", label: "Fee per operation (stroops)", integer: true },
@@ -36,23 +37,23 @@ export function SensitivityPanel({ id, scenario }: { id: string; scenario: Scena
       <p className="note">{scenario.statement}</p>
       <p>
         Scenario <span className="mono">{scenario.scenario} v{scenario.scenario_version}</span> · status{" "}
-        <span className={`badge ${scenario.status === "complete" ? "complete" : "partial"}`}>{words(scenario.status)}</span> ·{" "}
+        <span className={`badge ${scenario.status === "complete" ? "complete" : "partial"}`}>{words(scenario.status)}</span><Help k="result_status" /> ·{" "}
         {scenario.plan.total_operations} operations · {units(scenario.plan.locked_capital_stroops)} locked in the scenario asset (recoverable, not a cost)
       </p>
       {scenario.missing_inputs.length > 0 && <p className="note warn">No total: missing {scenario.missing_inputs.map(words).join(", ")}. Enter values below to see what they would imply.</p>}
       <div className="breakdown">
         {scenario.costs.components.map((c) => (
           <div key={c.name} className="cost">
-            <span>{words(c.name)} <span className="tag">{words(c.basis)}</span></span>
+            <span>{words(c.name)} <span className="tag">{words(c.basis)}</span><Help k={c.name} optional /></span>
             <span className="track"><i style={{ width: `${((c.amount_stroops ?? 0) / max) * 100}%` }} /></span>
             <b className="mono">{c.amount_stroops === null ? "unknown" : `${units(c.amount_stroops)} XLM`}</b>
             <small>{c.formula}{c.note && ` — ${c.note}`}</small>
           </div>
         ))}
-        <div className="cost total"><span>Estimated total</span><span /><b className="mono">{scenario.estimated_total_stroops === null ? "not reported" : `${units(scenario.estimated_total_stroops)} XLM`}</b></div>
+        <div className="cost total"><span>Estimated total<Help k="estimated_total" /></span><span /><b className="mono">{scenario.estimated_total_stroops === null ? "not reported" : `${units(scenario.estimated_total_stroops)} XLM`}</b></div>
       </div>
 
-      <h4>What if a parameter were different?</h4>
+      <h4>What if a parameter were different?<Help k="sensitivity_delta" /></h4>
       <form className="grid" onSubmit={recalc} noValidate>
         {PARAMS.map((p) => (
           <label key={p.name}>{p.label}

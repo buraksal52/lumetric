@@ -31,6 +31,19 @@ try {
   check("report page loaded with data", t.includes("Where the money moved") && t.includes("3") );
   check("coverage panel", t.includes("What the collection reached") && t.includes("Ledger range: 6477592") && t.includes("Period ended when collected: yes"));
   check("trace panel", t.includes("How the total is built") && t.includes("All steps are hypothetical") && t.includes("300 stroops over 3 of 3 transactions"), "");
+  // REPORT-03: every "?" button opens a glossary panel with all four parts and no missing entry
+  const nHelp = await js("document.querySelectorAll('.gloss-btn').length");
+  check("glossary buttons present", nHelp >= 10, String(nHelp));
+  await js("document.querySelectorAll('.gloss-btn').forEach((b) => b.click())");
+  await sleep(1500);
+  const panels = await js("[...document.querySelectorAll('.gloss-panel')].map((p) => p.innerText)");
+  check("every ? opened a panel", panels.length === nHelp, `${panels.length}/${nHelp}`);
+  check("panels have measures, calculated, read, does-not-mean and a version", panels.every((p) => ["Measures.", "Calculated.", "How to read it.", "It does not mean.", "Glossary v"].every((x) => p.includes(x))));
+  check("no panel reports a missing entry", !panels.some((p) => p.includes("No glossary entry")));
+  await js("document.querySelectorAll('.gloss-btn[aria-expanded=true]').forEach((b) => b.click())");
+  await sleep(200);
+  check("panels close again", (await js("document.querySelectorAll('.gloss-panel').length")) === 0);
+  t = await text();
   check("player first step", t.includes("Step 1 of 4") && t.includes("hypothetical"));
   // click Next three times, then check the last step and the disabled Next
   const click = (label) => js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.includes(${JSON.stringify(label)}));if(!b||b.disabled)return false;b.click();return true})()`);

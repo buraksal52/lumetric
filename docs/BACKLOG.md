@@ -620,15 +620,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### REPORT-03 — Metric glossary
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S12.1
 - Dependencies: REPORT-01, UI-05
 - Description: One versioned JSON glossary. For every metric shown in the report: what it measures, how it is calculated, how to read it, and what it does NOT mean. Shown in the dashboard as a "?" panel and embedded in the evidence JSON with a glossary version.
 - Acceptance criteria: Every metric key displayed in the dashboard has a glossary entry; a missing entry fails a test. Wording never claims fraud, a real user count, a proven minimum, or a safety guarantee.
 - Verification: Coverage test over displayed metric keys; evidence hash changes when the glossary version changes; browser check of the "?" panels on a live report.
-- Result: —
-- Notes / blocker: Initial metric list: volume, payment count, unique payers, self-payments, daily series, top-payer share, funder, fee payer / fee-bump, transaction fees, capital opportunity cost, other non-recoverable, external service, estimated total, grant ratio, result status, sensitivity delta, data quality / coverage, evidence hash.
+- Result: `backend/app/core/glossary.py` holds one versioned glossary (version 1.0, 18 entries: what it measures, how it is calculated, how to read it, what it does not mean). It is embedded in the evidence JSON as `glossary` (evidence version bumped to 1.1; `versions.glossary` added) and served at `GET /glossary` (behind the optional API token). The dashboard has a `Help` "?" button (`frontend/src/components/Help.tsx`) beside the four overview metrics, the Day-by-day, Data quality, Coverage, Cost and Grant sections, the funder and fee-payer headings, the cost components, the estimated total, the result status and the what-if panel. Tests (`backend/tests/test_glossary.py`, 6): every expected metric has all four fields; the descriptive fields contain none of the banned claim words; every `k="…"` key used in the dashboard components exists in the glossary (a missing entry fails); the evidence embeds the glossary and its hash changes with the glossary version and with a wording change; the endpoint follows the token. Backend suite 192 passed; `npm test` 6 passed; `tsc` and `npm run build` ok. Headless Chrome against the real local API (`demo/scripts/ui_cdp_check.mjs`, extended; 19 checks passed): every "?" opens a panel with all four parts and a version, none reports a missing entry, panels close again; one screenshot was inspected.
+- Notes / blocker: Initial metric list: volume, payment count, unique payers, self-payments, daily series, top-payer share, funder, fee payer / fee-bump, transaction fees, capital opportunity cost, other non-recoverable, external service, estimated total, grant ratio, result status, sensitivity delta, data quality / coverage, evidence hash. Limits: the dynamic cost-component help (`<Help k={c.name} optional />`) is not covered by the static key test, so a component without an entry shows no "?" instead of failing; the frontend key test scans the component sources by pattern, not the rendered DOM. Not checked in a visible browser (headless Chrome only). `self_payments`, `top_payer_share` and `evidence_hash` have entries but no dashboard panel shows them yet (REPORT-05 and the evidence download use them). The METHODOLOGY section for the glossary belongs to DOC-01.
 
 ### REPORT-04 — Decision summary card
 

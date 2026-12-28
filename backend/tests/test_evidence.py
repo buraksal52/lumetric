@@ -34,7 +34,7 @@ def test_evidence_is_deterministic_complete_and_hash_verifies():
     sc = e1["scenario"]
     assert sc["name"] == "controlled_target" and sc["version"] == "0.1.0" and sc["result"]["estimated_total_stroops"] == sum(c["amount_stroops"] for c in sc["intermediate_calculations"]) > 0
     assert sc["intermediate_calculations"][2]["name"] == "capital_opportunity_cost" and sc["rounding"]
-    assert sc["assumptions"] and e1["relationships"]["edges"] and e1["versions"]["evidence"] == "1.0"
+    assert sc["assumptions"] and e1["relationships"]["edges"] and e1["versions"]["evidence"] == "1.1"
     assert any("ledger_range" in u for u in e1["unknown_fields"]) and any("hash detects" in l for l in e1["limitations"])
 
 

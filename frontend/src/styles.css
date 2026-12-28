@@ -228,3 +228,11 @@ tbody tr:hover, tr.picked { background: var(--tint); }
   .card .draw circle { opacity: 1; }
   .motif .replay { display: none; }
 }
+
+/* REPORT-03: glossary "?" panels */
+.gloss { display: inline; font-weight: 400; font-family: var(--sans); letter-spacing: 0; text-transform: none; }
+.gloss-btn { margin-left: 8px; width: 24px; height: 24px; padding: 0; border: 1px solid var(--accent); border-radius: 50%; background: var(--surface); color: var(--accent); font: 600 13px/1 var(--mono); cursor: pointer; vertical-align: middle; }
+.gloss-btn:hover, .gloss-btn[aria-expanded="true"] { background: var(--tint); }
+.gloss-panel { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; padding: 12px 14px; background: var(--tint); border: 1px solid var(--border); border-radius: 6px; font-size: 14px; line-height: 1.5; color: var(--text); text-align: left; }
+.gloss-panel i { font-style: normal; font-weight: 600; }
+.gloss-panel small { color: var(--muted); font-family: var(--mono); font-size: 12px; }

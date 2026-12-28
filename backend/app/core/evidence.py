@@ -12,12 +12,13 @@ import hashlib
 import json
 from typing import Any
 
+from app.core.glossary import GLOSSARY_VERSION, build_glossary
 from app.core.player import build_player
 from app.core.trace import build_trace
 from app.core.scenarios.controlled_target import SCENARIO_NAME, SCENARIO_VERSION
 from app.schemas.api import AnalysisRecord, AnalysisStatus, TERMINAL
 
-EVIDENCE_VERSION = "1.0"
+EVIDENCE_VERSION = "1.1"
 HASH_ALGORITHM = "sha256"
 CANONICALIZATION = ("UTF-8 JSON; keys sorted; separators ',' and ':'; ensure_ascii=false; no NaN/Infinity; no floats; "
                     "hash computed over the document without the 'integrity' block")
@@ -109,6 +110,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
                        "missing_inputs": scenario["missing_inputs"], "feasibility_validated": scenario["feasibility_validated"],
                        "statement": scenario["statement"]},
             "conversion": scenario["cost_parameters"].get("conversion")},
+        "glossary": build_glossary(),
         "unknown_fields": unknown,
         "incomplete_reasons": res.get("incomplete_reasons", []),
         "warnings": (scenario or {}).get("warnings", []),
@@ -117,7 +119,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
             "Estimates are model results for one defined plan under stated assumptions, not a proven minimum, proof of fraud, or a safety guarantee.",
             "A hash detects file changes only; it does not prove correctness or completeness. Replay requires access to the source records.",
         ],
-        "versions": {"evidence": EVIDENCE_VERSION, "scenario": (scenario or {}).get("scenario_version", SCENARIO_VERSION),
+        "versions": {"evidence": EVIDENCE_VERSION, "glossary": GLOSSARY_VERSION, "scenario": (scenario or {}).get("scenario_version", SCENARIO_VERSION),
                      "scenario_name": (scenario or {}).get("scenario", SCENARIO_NAME)},
     }
     doc["integrity"] = {"algorithm": HASH_ALGORITHM, "canonicalization": CANONICALIZATION, "hash": compute_hash(doc)}

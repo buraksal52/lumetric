@@ -6,6 +6,7 @@ from stellar_sdk import SorobanServer
 
 from app.api.analyses import router as analyses_router
 from app.api.campaigns import router as campaigns_router
+from app.core.glossary import build_glossary
 from app.services.analysis_service import HORIZON_BASE
 from app.stellar.horizon_client import HorizonClient
 import logging
@@ -47,6 +48,11 @@ def create_app(repo=None, fetch_factory=None, soroban_factory=None) -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/glossary")
+    def glossary() -> dict:
+        """REPORT-03: what each displayed metric measures, how it is calculated, how to read it and what it does not mean."""
+        return build_glossary()
 
     return app
 

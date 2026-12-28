@@ -84,6 +84,8 @@ export type Summary = {
   id: string; created_at: string; status: Status; network: string; target: string; start: string; end: string;
   asset: string; scenario_status: string | null; estimated_total_stroops: number | null; error: string | null;
 };
+export type GlossaryEntry = { label: string; measures: string; calculated: string; read: string; not_mean: string };
+export type Glossary = { version: string; entries: Record<string, GlossaryEntry> };
 export type Question = { id: string; kind: string; observation: string; question: string; evidence: string[] };
 export type Sensitivity = {
   original_total_stroops: number | null; delta_stroops: number | null; notes: string[];
@@ -132,5 +134,6 @@ export const api = {
   plan: (id: string) => request<Player>(`/analyses/${encodeURIComponent(id)}/plan`),
   trace: async (id: string) => ((await request<{ calculation_trace: Trace | null }>(`/analyses/${encodeURIComponent(id)}/evidence`)).calculation_trace),
   planComparison: (id: string, body: unknown) => post<PlanComparison>(`/analyses/${encodeURIComponent(id)}/plan-comparison`, body),
+  glossary: () => request<Glossary>("/glossary"),
   compare: (left_id: string, right_id: string) => post<Comparison>("/analyses/compare", { left_id, right_id }),
 };
