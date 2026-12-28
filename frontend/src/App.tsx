@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnalysisForm } from "./components/AnalysisForm";
 import { AnalysisHistory } from "./components/AnalysisHistory";
-import { HeroStreams } from "./components/HeroStreams";
 import { Reveal } from "./components/motion";
 import { Report } from "./components/Report";
 import { StepCards } from "./components/StepCards";
@@ -36,12 +35,6 @@ function Home() {
             </div>
           </div>
           <p className="hint">Built on Stellar Horizon data · verified on Testnet only</p>
-        </div>
-        <div className="hero-art">
-          <HeroStreams />
-          <span className="art-tag t1">observed payments</span>
-          <span className="art-tag t2">assumed return</span>
-          <span className="art-tag t3">illustration, not data</span>
         </div>
       </header>
       <main>
