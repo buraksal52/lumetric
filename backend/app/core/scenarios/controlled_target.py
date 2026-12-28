@@ -17,7 +17,7 @@ from app.core.activity import ActivityMetrics
 from app.schemas.analysis import Asset, AssetType
 
 SCENARIO_NAME = "controlled_target"
-SCENARIO_VERSION = "0.1.0"
+SCENARIO_VERSION = "0.2.0"
 
 
 class StepKind(str, Enum):

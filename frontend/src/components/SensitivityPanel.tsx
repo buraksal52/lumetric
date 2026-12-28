@@ -8,7 +8,8 @@ const PARAMS = [
   { name: "annual_opportunity_rate", label: "Annual rate (fraction, 0.05 = 5%)" },
   { name: "lock_days", label: "Funds locked (days)" },
   { name: "other_nonrecoverable_stroops", label: "Other expenditure (stroops)", integer: true },
-  { name: "external_service_stroops", label: "External services (stroops)", integer: true },
+  { name: "external_service_stroops", label: "Other external services (stroops)", integer: true },
+  { name: "account_acquisition_stroops_per_account", label: "Cost per payer account (stroops)", integer: true },
 ];
 
 export function SensitivityPanel({ id, scenario }: { id: string; scenario: Scenario }) {

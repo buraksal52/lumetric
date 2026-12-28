@@ -5,7 +5,8 @@ fraud and not a statement about the observed activity. Pure function of the stor
 thresholds are recorded in the output with ``CONFIDENCE_VERSION``.
 
 Each factor can only LOWER the label (it sets a cap); the label is the lowest cap that applies:
-  Low     no scenario or no estimate (missing inputs); data collection failed; too many assumed parameters
+  Low     no scenario or no estimate (missing inputs); data collection failed; 4 or more assumed parameters (all three
+          optional cost amounts and a hand-entered conversion rate)
   Medium  data coverage partial; scenario result not complete; feasibility not validated on a network;
           at least one assumed parameter; a hand-entered conversion rate
   High    none of the above
@@ -15,10 +16,10 @@ from __future__ import annotations
 
 from typing import Any
 
-CONFIDENCE_VERSION = "1.0"
+CONFIDENCE_VERSION = "1.1"
 LEVELS = ("Low", "Medium", "High")
-RULES = {"assumed_parameters_for_medium": 1, "assumed_parameters_for_low": 3}
-OPTIONAL_PARAMETERS = ("other_nonrecoverable_stroops", "external_service_stroops")
+RULES = {"assumed_parameters_for_medium": 1, "assumed_parameters_for_low": 4}
+OPTIONAL_PARAMETERS = ("other_nonrecoverable_stroops", "external_service_stroops", "account_acquisition_stroops_per_account")
 STATEMENT = ("The label describes how well the estimate is supported by the data and the stated parameters. "
              "It is not the probability of fraud and not a verdict about the observed activity.")
 
@@ -54,7 +55,7 @@ def derive_confidence(result: dict[str, Any] | None) -> dict[str, Any]:
         elif sc.get("status") != "complete":
             cap("Medium", "scenario_not_complete", f"The scenario result is {sc.get('status')}, not complete.")
         cp = sc.get("cost_parameters") or {}
-        assumed = [k.removesuffix("_stroops") for k in OPTIONAL_PARAMETERS if cp.get(k) is None]
+        assumed = [k.replace("_stroops_per_account", "").removesuffix("_stroops") for k in OPTIONAL_PARAMETERS if cp.get(k) is None]
         conv = cp.get("conversion")
         if conv:
             factors["conversion_origin"] = conv.get("origin")

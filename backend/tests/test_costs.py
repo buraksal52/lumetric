@@ -31,7 +31,7 @@ def test_fixture_native_calculation_with_intermediates():
     assert comp(b, "capital_opportunity_cost").amount_stroops == int(exact.quantize(Decimal(1), rounding="ROUND_HALF_UP")) == 63927
     assert comp(b, "capital_opportunity_cost").intermediate["in_asset_stroops_exact"] == str(exact)
     assert b.total_stroops == 1000 + 0 + 63927 + 0 and b.unit == "XLM"
-    assert b.assumed_zero == ("other_nonrecoverable", "external_service") and b.missing_critical == ()
+    assert b.assumed_zero == ("other_nonrecoverable", "account_acquisition", "external_service") and b.missing_critical == ()
 
 
 def test_recoverable_principal_is_not_an_expense():
@@ -42,7 +42,7 @@ def test_recoverable_principal_is_not_an_expense():
 
 def test_no_double_counting_and_user_amounts_added_once():
     b = compute_costs(plan(), cp(other_nonrecoverable_stroops=500, external_service_stroops=700))
-    assert b.total_stroops == 1000 + 500 + 63927 + 700 and b.assumed_zero == ()
+    assert b.total_stroops == 1000 + 500 + 63927 + 700 and b.assumed_zero == ("account_acquisition",)
     assert sum(c.amount_stroops for c in b.components) == b.total_stroops
 
 

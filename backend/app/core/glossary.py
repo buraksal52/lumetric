@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-GLOSSARY_VERSION = "1.2"
+GLOSSARY_VERSION = "1.3"
 
 FIELDS = ("label", "measures", "calculated", "read", "not_mean")
 
@@ -111,11 +111,12 @@ ENTRIES: dict[str, dict[str, str]] = {
         "Zero here means not provided, not that the real cost is zero.",
     ),
     "external_service": _e(
-        "External services (estimate component)",
-        "Money that would be paid to outside services, as stated by you (for example account acquisition).",
-        "The amount you entered; if you left it empty, zero is used and disclosed as an assumption.",
-        "It lets you include the price of services the model cannot observe.",
-        "Zero here means not provided, not that such services are free. The value is not market data.",
+        "External services and account acquisition (estimate component)",
+        "Money that would be paid to outside services, as stated by you: a lump sum plus the price of obtaining the payer accounts.",
+        "The lump sum you entered, plus the number of payer accounts the plan must control multiplied by the price per account "
+        "you entered. A part you left empty counts as zero and is disclosed as an assumption.",
+        "It lets you include what the model cannot observe, for example what an account costs.",
+        "Zero here means not provided, not that such services or accounts are free. The values are your own figures, not market data.",
     ),
     "estimated_total": _e(
         "Estimated total",

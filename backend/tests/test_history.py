@@ -44,7 +44,7 @@ def test_separate_analyses_listed_newest_first_and_filtered(tmp_path):
     assert sa["result"]["observations"]["activity"]["payment_count"] == 3
     assert sb["result"]["observations"]["activity"]["payment_count"] == 2          # different period, own result
     s = only[1]
-    assert s["scenario"] == "controlled_target" and s["scenario_version"] == "0.1.0" and s["status"] == "complete"
+    assert s["scenario"] == "controlled_target" and s["scenario_version"] == "0.2.0" and s["status"] == "complete"
     assert s["estimated_total_stroops"] == sa["result"]["scenario"]["estimated_total_stroops"]
     assert len(c.get("/analyses", params={"limit": 1, "offset": 1}).json()) == 1
 

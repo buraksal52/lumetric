@@ -12,13 +12,13 @@ function rangeOf(days: number) {
 
 const blank = () => ({
   network: "testnet", target: "", assetKind: "native", code: "", issuer: "", ...rangeOf(7),
-  lockDays: "", baseFee: "", ratePct: "", other: "", external: "", trustlines: "", consolidate: true,
+  lockDays: "", baseFee: "", ratePct: "", other: "", external: "", acquisition: "", trustlines: "", consolidate: true,
   conversion: "", conversionSource: "",
 });
 export type Values = ReturnType<typeof blank>;
 export type FieldName = keyof Values;
 export type Errors = Partial<Record<FieldName, string>>;
-export const ASSUMPTION_FIELDS: FieldName[] = ["lockDays", "baseFee", "ratePct", "other", "external", "trustlines", "conversion"];
+export const ASSUMPTION_FIELDS: FieldName[] = ["lockDays", "baseFee", "ratePct", "other", "external", "acquisition", "trustlines", "conversion"];
 
 /** "5" (percent) -> "0.05" (fraction) without floating point. */
 function fraction(pct: string): string {
@@ -57,12 +57,13 @@ function validate(f: Values): { errors: Errors; body: RequestBody } {
   };
 
   const lockDays = decimal("lockDays"), baseFee = whole("baseFee"), rate = decimal("ratePct");
-  const other = xlm("other"), external = xlm("external");
+  const other = xlm("other"), external = xlm("external"), acquisition = xlm("acquisition");
   if (lockDays) scenario.lock_days = lockDays;
   if (baseFee) costs.base_fee_stroops_per_operation = Number(baseFee);
   if (rate) costs.annual_opportunity_rate = fraction(rate);
   if (other !== null) costs.other_nonrecoverable_stroops = Number(other);
   if (external !== null) costs.external_service_stroops = Number(external);
+  if (acquisition !== null) costs.account_acquisition_stroops_per_account = Number(acquisition);
 
   const code = f.code.trim();
   if (issued) {

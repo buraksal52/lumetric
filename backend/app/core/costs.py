@@ -48,6 +48,8 @@ class CostParameters(BaseModel):
     annual_opportunity_rate: Decimal | None = Field(default=None, ge=0, description="e.g. 0.05 = 5% per year")
     other_nonrecoverable_stroops: int | None = Field(default=None, ge=0)
     external_service_stroops: int | None = Field(default=None, ge=0)
+    account_acquisition_stroops_per_account: int | None = Field(
+        default=None, ge=0, description="MODEL-08: price of obtaining one payer account; multiplied by the payer accounts the plan must control")
     conversion: ConversionRate | None = None
 
 
@@ -122,7 +124,27 @@ def compute_costs(plan: ScenarioPlan, cp: CostParameters, extra: ExtraCosts | No
         return CostComponent(name=name, amount_stroops=value, basis=Basis.PARAMETER, formula=label,
                              inputs={name: str(value)}, intermediate={})
     other = optional("other_nonrecoverable", cp.other_nonrecoverable_stroops, "user-supplied amount")
-    external = optional("external_service", cp.external_service_stroops, "user-supplied amount")
+    # MODEL-08: external services = the lump sum you state + (payer accounts the plan must control) x (price per account).
+    accounts = plan.observations.unique_payers
+    per_account = cp.account_acquisition_stroops_per_account
+    if per_account is None:
+        assumed_zero.append("account_acquisition")
+        external = optional("external_service", cp.external_service_stroops, "user-supplied amount")
+    else:
+        lump = cp.external_service_stroops
+        acquisition = per_account * accounts
+        if lump is None:
+            assumed_zero.append("external_service")
+        if per_account == 0:
+            warnings.append("Account acquisition cost is zero as stated: obtaining payer accounts is not free in every setting, so real costs may be higher.")
+        external = CostComponent(
+            name="external_service", amount_stroops=(lump or 0) + acquisition, basis=Basis.PARAMETER,
+            formula="user-supplied amount + payer_accounts x account_acquisition_stroops_per_account",
+            inputs={"external_service_stroops": str(lump), "payer_accounts": str(accounts),
+                    "account_acquisition_stroops_per_account": str(per_account)},
+            intermediate={"account_acquisition_stroops": str(acquisition), "lump_sum_stroops": str(lump or 0)},
+            note=("The lump sum was not provided: zero is a disclosed assumption for that part. " if lump is None else "")
+                 + "The price per account is an input you stated, not market data.")
 
     # 3. Opportunity cost of locked capital = locked x annual rate x days / 365 (then converted to XLM).
     locked = plan.locked_capital_stroops

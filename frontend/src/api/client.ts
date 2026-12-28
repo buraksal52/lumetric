@@ -22,7 +22,7 @@ export type Scenario = {
     total_operations: number; locked_capital_stroops: number; limitations: string[];
     feasibility: { item: string; status: string; note: string }[];
   };
-  cost_parameters: Record<string, unknown> & { base_fee_stroops_per_operation: number | null; annual_opportunity_rate: string | null; other_nonrecoverable_stroops: number | null; external_service_stroops: number | null };
+  cost_parameters: Record<string, unknown> & { base_fee_stroops_per_operation: number | null; annual_opportunity_rate: string | null; other_nonrecoverable_stroops: number | null; external_service_stroops: number | null; account_acquisition_stroops_per_account?: number | null };
   costs: { components: Component[] };
   assumptions: { name: string; statement: string; basis: string }[];
   warnings: string[]; statement: string;
@@ -103,6 +103,11 @@ export type Confidence = {
   version: string; label: "High" | "Medium" | "Low"; statement: string;
   reasons: { code: string; caps_at: string; text: string }[];
 };
+export type Profiles = {
+  version: string; scenario: string; scenario_version: string; original_total_stroops: number | null; note: string; statement: string;
+  profiles: { name: string; label: string; description: string; changes: Record<string, string | number>; status: string;
+    estimated_total_stroops: number | null; delta_stroops: number | null; missing_inputs: string[] }[];
+};
 export type DecisionBody = { reward_amount: string; reward_unit: string; xlm_per_unit?: string; policy?: { acceptable_ratio: string; caution_ratio: string } };
 export type Question = { id: string; kind: string; observation: string; question: string; evidence: string[] };
 export type Sensitivity = {
@@ -155,6 +160,7 @@ export const api = {
   decision: (id: string, body: DecisionBody) => post<Decision>(`/analyses/${encodeURIComponent(id)}/decision`, body),
   findings: (id: string) => request<Findings>(`/analyses/${encodeURIComponent(id)}/findings`),
   confidence: (id: string) => request<Confidence>(`/analyses/${encodeURIComponent(id)}/confidence`),
+  profiles: (id: string) => request<Profiles>(`/analyses/${encodeURIComponent(id)}/profiles`),
   glossary: () => request<Glossary>("/glossary"),
   compare: (left_id: string, right_id: string) => post<Comparison>("/analyses/compare", { left_id, right_id }),
 };

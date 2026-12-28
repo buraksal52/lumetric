@@ -15,6 +15,7 @@ from app.core.flow import build_flow
 from app.core.player import build_player
 from app.core.questions import generate_questions
 from app.core.scenarios.result import ScenarioResult
+from app.core.profiles import run_profiles
 from app.core.sensitivity import SensitivityResult, run_sensitivity
 from app.core.evidence import EvidenceError, build_evidence
 from app.schemas.api import TERMINAL, AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
@@ -147,6 +148,21 @@ class DecisionBody(BaseModel):
     reward_unit: str = Field(default="XLM", max_length=12)
     xlm_per_unit: Decimal | None = Field(default=None, gt=0)
     policy: PolicyBody | None = None
+
+
+@router.get("/{analysis_id}/profiles")
+def get_profiles(analysis_id: str, request: Request):
+    """MODEL-08: low / base / high example parameter sets evaluated through the sensitivity mechanism. Nothing is stored."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    scenario = (rec.result or {}).get("scenario")
+    if scenario is None:
+        raise HTTPException(status_code=409, detail="analysis has no scenario result")
+    try:
+        return {"analysis_id": rec.id, **run_profiles(ScenarioResult.model_validate(scenario))}
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
 
 
 @router.post("/{analysis_id}/decision")

@@ -82,7 +82,8 @@ export function AnalysisForm({ form }: { form: AnalysisFormState }) {
             {field("conversionSource", "Where the rate came from", input("conversionSource"))}
           </>}
           {field("other", "Other expenditure (XLM)", input("other", { inputMode: "decimal", placeholder: "assumed 0" }))}
-          {field("external", "External services / accounts (XLM)", input("external", { inputMode: "decimal", placeholder: "assumed 0" }))}
+          {field("acquisition", "Cost of obtaining one payer account (XLM)", input("acquisition", { inputMode: "decimal", placeholder: "assumed 0" }, "help"), "Multiplied by the number of payer accounts the plan must control. Your own figure, not market data.")}
+          {field("external", "Other external services (XLM)", input("external", { inputMode: "decimal", placeholder: "assumed 0" }))}
           <label className="check"><input type="checkbox" checked={f.consolidate} onChange={(e) => set({ consolidate: e.target.checked })} /> Sweep funds back at the end</label>
         </div>
       </div>

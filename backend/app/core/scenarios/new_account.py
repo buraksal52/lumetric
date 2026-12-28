@@ -21,7 +21,7 @@ from app.core.scenarios.result import ScenarioResult, evaluate_plan
 from app.schemas.analysis import AssetType, Coverage
 
 SCENARIO_NAME = "new_account"
-SCENARIO_VERSION = "0.1.0"
+SCENARIO_VERSION = "0.2.0"
 
 
 class NewAccountParameters(BaseModel):

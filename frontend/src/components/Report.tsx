@@ -15,6 +15,7 @@ import { PlanComparisonPanel } from "./PlanComparisonPanel";
 import { PlayerPanel } from "./PlayerPanel";
 import { Reveal } from "./motion";
 import type { ReactNode } from "react";
+import { ProfilesPanel } from "./ProfilesPanel";
 import { RelationshipSummary } from "./RelationshipSummary";
 import { SensitivityPanel } from "./SensitivityPanel";
 import { TracePanel } from "./TracePanel";
@@ -120,6 +121,7 @@ export function Report({ id }: { id: string }) {
           </Detail>
           {!failedRun && sc && <Detail id="cost" title="What imitating it would cost" asks="What does the estimate consist of, and how sensitive is it to the assumptions?" help="estimated_total" open>
             <SensitivityPanel id={rec.id} scenario={sc} />
+            <ProfilesPanel id={rec.id} />
           </Detail>}
           {!failedRun && activity && <Detail id="flow" title="Where the money moved" asks="Do the payments come from many separate addresses or from a few linked ones?">
             <FlowGraph result={result} target={req.target} unit={unit} />

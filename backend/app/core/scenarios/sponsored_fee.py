@@ -20,7 +20,7 @@ from app.core.scenarios.result import ResultStatus, ScenarioResult, evaluate_sce
 from app.schemas.analysis import Coverage
 
 SCENARIO_NAME = "sponsored_fee"
-SCENARIO_VERSION = "0.1.0"
+SCENARIO_VERSION = "0.2.0"
 STATEMENT = ("Estimated split of costs for one defined plan if a third party pays the transaction fees. The sponsor still "
              "bears those fees; this is not a proven minimum, not evidence about the target, and the sponsorship is unvalidated.")
 
