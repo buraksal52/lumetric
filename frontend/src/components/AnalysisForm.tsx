@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { api, type RequestBody } from "../api/client";
-import { toStroops } from "../format";
+import { EXAMPLE } from "../example";
+import { addressError, toStroops } from "../format";
 
 const EMPTY = {
-  network: "testnet", target: "", start: "", end: "", assetKind: "native", code: "", issuer: "",
+  network: "testnet", start: "", end: "", assetKind: "native", code: "", issuer: "",
   lockDays: "", baseFee: "", ratePct: "", other: "", external: "", trustlines: "", consolidate: true,
   conversion: "", conversionSource: "",
 };
@@ -18,13 +19,20 @@ function fraction(pct: string): string {
   return `${digits.slice(0, at)}.${digits.slice(at)}`.replace(/^0+(?=\d)/, "");
 }
 
-export function AnalysisForm() {
+/** What the hero asked for: a typed address, or the worked example. `n` changes on every request. */
+export type Prefill = { kind: "address" | "example"; n: number } | null;
+
+export function AnalysisForm({ target, onTarget, prefill }: { target: string; onTarget: (v: string) => void; prefill: Prefill }) {
   const [f, setF] = useState(EMPTY);
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [key, setKey] = useState(() => crypto.randomUUID()); // same form state -> same request, never a duplicate
+  // same form state -> same request, never a duplicate
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new key whenever the request inputs change
+  const key = useMemo(() => crypto.randomUUID(), [f, target]);
+  useEffect(() => setError(""), [f, target]);
 
-  const set = (patch: Partial<typeof EMPTY>) => { setF((p) => ({ ...p, ...patch })); setKey(crypto.randomUUID()); setError(""); };
+  const set = (patch: Partial<typeof EMPTY>) => setF((p) => ({ ...p, ...patch }));
   const field = (name: keyof typeof EMPTY) => ({
     value: f[name] as string,
     onChange: (e: { target: { value: string } }) => set({ [name]: e.target.value }),
@@ -36,8 +44,24 @@ export function AnalysisForm() {
   };
   const issued = f.assetKind === "issued";
 
+  // Anything filled in on the user's behalf is visible in the fields and announced in the notice.
+  useEffect(() => {
+    if (!prefill) return;
+    if (prefill.kind === "example") {
+      const { start, end, lockDays, baseFee, ratePct } = EXAMPLE;
+      setF({ ...EMPTY, start, end, lockDays, baseFee, ratePct });
+      setNotice("Example filled in: a Testnet account we paid ourselves, with example assumptions. Check them, then run the analysis.");
+    } else if (!f.start && !f.end) {
+      lastDays(30);
+      setNotice("Address carried over. We set the last 30 days; change it if you need to, then run the analysis.");
+    } else {
+      setNotice("Address carried over. Check the time range, then run the analysis.");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per hero request, not on later edits
+  }, [prefill]);
+
   function body(): RequestBody {
-    if (!/^G[A-Z2-7]{55}$/.test(f.target.trim())) throw new Error("The address must be a 56-character Stellar account starting with G.");
+    if (addressError(target)) throw new Error(addressError(target));
     if (!f.start || !f.end) throw new Error("Choose a start and an end, or use one of the shortcuts.");
     if (f.start >= f.end) throw new Error("The start must be before the end.");
     const scenario: Record<string, unknown> = { consolidate_at_end: f.consolidate };
@@ -69,7 +93,7 @@ export function AnalysisForm() {
     }
     const code = f.code.trim();
     return {
-      network: f.network as RequestBody["network"], target: f.target.trim(),
+      network: f.network as RequestBody["network"], target: target.trim(),
       start: `${f.start}:00Z`, end: `${f.end}:00Z`,
       asset: issued ? { type: code.length <= 4 ? "credit_alphanum4" : "credit_alphanum12", code, issuer: f.issuer.trim() } : { type: "native" },
       scenario, costs,
@@ -83,7 +107,10 @@ export function AnalysisForm() {
       const rec = await api.create(body(), key);
       location.hash = `#/analysis/${rec.id}`;
     } catch (err) {
-      setError((err as Error).message);
+      const message = (err as Error).message;
+      setError(message.includes("not a valid Stellar")
+        ? "That address is mistyped: its checksum does not match. Copy it again from your wallet or explorer."
+        : message);
     } finally {
       setBusy(false);
     }
@@ -94,10 +121,11 @@ export function AnalysisForm() {
 
   return (
     <form className="panel form" onSubmit={submit} noValidate>
+      {notice && <p className="note" role="status">{notice}</p>}
       <fieldset>
-        <legend><span className="num">1</span> What to look at</legend>
+        <legend><span className="num">1</span> Address, asset and time range</legend>
         <label className="wide">Target address
-          <input {...field("target")} placeholder="G…" spellCheck={false} autoComplete="off" className="mono" />
+          <input value={target} onChange={(e) => onTarget(e.target.value)} placeholder="G..." spellCheck={false} autoComplete="off" className="mono" />
         </label>
         <label>Network
           <select {...field("network")}><option value="testnet">Testnet</option><option value="public">Public (Mainnet, not verified)</option></select>
@@ -141,8 +169,10 @@ export function AnalysisForm() {
       </fieldset>
 
       {missing.length > 0 && <p className="note warn">Without {missing.join(", ")} you will still see the observations, but no cost total. Missing values are never guessed.</p>}
-      {error && <p className="note error" role="alert">{error}</p>}
-      <button className="btn mint" disabled={busy}>{busy ? "Starting…" : "Run analysis"} <span aria-hidden>»</span></button>
+      {error && <p className="note error" role="alert"><b>The analysis did not start.</b> {error}</p>}
+      <button id="run" className="btn mint" disabled={busy} aria-busy={busy}>
+        {busy ? <><i className="spinner" aria-hidden="true" /> Starting analysis…</> : <>Run analysis <span aria-hidden>»</span></>}
+      </button>
     </form>
   );
 }

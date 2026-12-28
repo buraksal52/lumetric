@@ -46,3 +46,10 @@ export const day = (iso: string) => iso.slice(0, 10);
 export const stamp = (iso: string) => iso.slice(0, 16).replace("T", " ") + " UTC";
 export const assetLabel = (key: string) => (key === "native" ? "XLM" : key.split(":")[0]);
 export const words = (s: string) => s.replace(/_/g, " ");
+
+/** Shape check only; the API also verifies the checksum. Returns "" when the address looks valid. */
+export function addressError(address: string): string {
+  const a = address.trim();
+  if (!a) return "Enter a Stellar address. It starts with G.";
+  return /^G[A-Z2-7]{55}$/.test(a) ? "" : "That is not a Stellar address: it needs 56 characters (A–Z, 2–7) starting with G.";
+}

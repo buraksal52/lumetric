@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import { AnalysisForm } from "./components/AnalysisForm";
+import { AnalysisForm, type Prefill } from "./components/AnalysisForm";
 import { AnalysisHistory } from "./components/AnalysisHistory";
-import { Reveal } from "./components/motion";
+import { DotMotif } from "./components/DotMotif";
+import { ExampleCard } from "./components/ExampleCard";
+import { HeroInput } from "./components/HeroInput";
+import { reducedMotion, Reveal } from "./components/motion";
 import { Report } from "./components/Report";
 import { StepCards } from "./components/StepCards";
+import { EXAMPLE } from "./example";
 
-const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-
-function Nav() {
+function Nav({ landing = false }: { landing?: boolean }) {
   return (
     <nav className="nav">
       <a className="brand" href="#/">
@@ -15,39 +17,50 @@ function Nav() {
         Cost-to-Fake
       </a>
       <a href="#/history">History</a>
-      <a className="btn dark" href="#/">New analysis <span aria-hidden>»</span></a>
+      {!landing && <a className="btn mint" href="#/">New analysis <span aria-hidden>»</span></a>}
     </nav>
   );
 }
 
 function Home() {
+  const [target, setTarget] = useState("");
+  const [prefill, setPrefill] = useState<Prefill>(null);
+
+  function toForm(kind: "address" | "example") {
+    if (kind === "example") setTarget(EXAMPLE.target);
+    setPrefill((p) => ({ kind, n: (p?.n ?? 0) + 1 }));
+    document.getElementById("start")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+    document.getElementById("run")?.focus({ preventScroll: true });
+  }
+
   return (
-    <>
+    <div className="landing">
       <header className="hero">
-        <div className="hero-copy">
-          <Nav />
-          <div>
-            <h1>How much would it cost to fake that volume?</h1>
-            <p>Payment counts and volume do not prove real demand. Cost-to-Fake reads a Stellar address and prices one clearly stated way of imitating its numbers, so you know what to ask before you pay out.</p>
-            <div className="chips">
-              <button className="btn mint" onClick={() => scrollTo("start")}>Analyze an address <span aria-hidden>»</span></button>
-              <a className="btn ghost" href="#/history">See past analyses</a>
+        <div className="hero-wrap">
+          <Nav landing />
+          <div className="hero-grid">
+            <div>
+              <h1>How much would it cost to fake that volume?</h1>
+              <p className="lead">Paste a Stellar address. See its payment volume and what it would cost to fake it.</p>
+              <HeroInput value={target} onChange={setTarget} onSubmit={() => toForm("address")} onExample={() => toForm("example")} />
             </div>
+            <ExampleCard />
           </div>
-          <p className="hint">Built on Stellar Horizon data · verified on Testnet only</p>
+          <DotMotif />
+          <p className="credit">Built on Stellar Horizon data</p>
         </div>
       </header>
       <main>
-        <Reveal id="start" className="page">
-          <div className="section-head"><h2>Start with<br />one address</h2><p>Two short steps. You can leave assumptions empty and still see what happened.</p></div>
-          <AnalysisForm />
+        <Reveal id="start" className="page start">
+          <div className="section-head stacked"><h2>Start with one address</h2><p>Two short steps. You can leave assumptions empty and still see what happened.</p></div>
+          <AnalysisForm target={target} onTarget={setTarget} prefill={prefill} />
         </Reveal>
         <Reveal className="page">
           <div className="section-head"><h2>A number is not<br />a customer</h2><p>Observation, assumption and unknown stay separate from the first screen to the evidence file.</p></div>
           <StepCards />
         </Reveal>
       </main>
-    </>
+    </div>
   );
 }
 
