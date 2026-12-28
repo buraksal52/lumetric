@@ -14,7 +14,7 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 - Added after the merge on this branch: `GET /analyses/{id}/flow` (API-03), `GET /analyses/{id}/plan` (PLAY-01), `POST /analyses/{id}/plan-comparison` (PLANCMP-02), `POST /campaigns/{id}/attest` (CONTRACT-04) and the dashboard panels COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI.
 
-- Frontend switch (2026-12-28): the dashboard on this branch was replaced with the `origin/main` frontend; COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI were re-added to it and re-verified (see each task). `demo/screens/*.png` were taken from the old dashboard and are stale.
+- Frontend switch (2026-12-28): the dashboard on this branch was replaced with the `origin/main` frontend; COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI were re-added to it and re-verified (see each task). `demo/screens/*.png` were retaken from the new dashboard on 2026-12-28 (`demo/scripts/ui_screens.mjs`).
 
 ## Tasks
 
