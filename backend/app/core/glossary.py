@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-GLOSSARY_VERSION = "1.3"
+GLOSSARY_VERSION = "1.4"
 
 FIELDS = ("label", "measures", "calculated", "read", "not_mean")
 
@@ -166,6 +166,15 @@ ENTRIES: dict[str, dict[str, str]] = {
         "Medium or Low lists the reasons that lowered it; read those reasons rather than the label alone.",
         "It is not the probability of fraud and not a verdict about the observed activity. High does not mean the estimate "
         "is a minimum or that the plan would succeed.",
+    ),
+    "network_parameters": _e(
+        "Network parameters (base fee and reserve)",
+        "The network's base fee per operation and base reserve, and where each number used in the estimate came from.",
+        "Read from the latest closed ledger on Horizon with the exact URL, ledger and time recorded when you ask for it; "
+        "a value you enter yourself is marked as entered by you and takes priority.",
+        "A fetched value is the network setting at that moment; the label says whether each number was fetched or entered.",
+        "The base fee is not the price you would pay during a fee surge, and a fetched value is not a forecast. If the fetch failed, "
+        "nothing was substituted and the parameter counts as not provided.",
     ),
     "result_status": _e(
         "Result status",

@@ -95,6 +95,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
             "operation_ids": [o["operation_id"] for o in operations], "operations": operations,
             "transaction_hashes": tx_refs},
         "coverage_report": cov,
+        "network_parameters": res.get("network_parameters"),
         "calculation_trace": build_trace(scenario, rel),
         "scenario_player": build_player(scenario),
         "plan_comparison": res.get("plan_comparison"),

@@ -3,9 +3,9 @@ import { api, type PlanComparison } from "../api/client";
 import { units, words } from "../format";
 
 /** PLANCMP-UI: compare the available plans on this analysis' observation. Plans without inputs show no cost. */
-export function PlanComparisonPanel({ id }: { id: string }) {
+export function PlanComparisonPanel({ id, fetchedReserve = null }: { id: string; fetchedReserve?: number | null }) {
   const [sponsor, setSponsor] = useState("unknown");
-  const [reserve, setReserve] = useState("");
+  const [reserve, setReserve] = useState(fetchedReserve === null ? "" : String(fetchedReserve));
   const [days, setDays] = useState("");
   const [thirdParty, setThirdParty] = useState(true);
   const [recovered, setRecovered] = useState("");
@@ -35,7 +35,7 @@ export function PlanComparisonPanel({ id }: { id: string }) {
         <label>Sponsor available for fees?
           <select value={sponsor} onChange={(e) => setSponsor(e.target.value)}><option value="unknown">not stated</option><option value="yes">yes (stated by you)</option><option value="no">no</option></select>
         </label>
-        <label>Base reserve (stroops, new-account plan)<input inputMode="numeric" value={reserve} onChange={(e) => setReserve(e.target.value)} placeholder="e.g. 5000000" /></label>
+        <label>Base reserve (stroops, new-account plan){fetchedReserve !== null && <small> — pre-filled from the network (fetched from Horizon)</small>}<input inputMode="numeric" value={reserve} onChange={(e) => setReserve(e.target.value)} placeholder="e.g. 5000000" /></label>
         <label>Lock days (new-account plan)<input inputMode="decimal" value={days} onChange={(e) => setDays(e.target.value)} /></label>
         <label><input type="checkbox" checked={thirdParty} onChange={(e) => setThirdParty(e.target.checked)} /> Include third-party target plan</label>
         <label>Recovered fraction (optional, 0–1)<input inputMode="decimal" value={recovered} onChange={(e) => setRecovered(e.target.value)} placeholder="blank = assume 0" /></label>

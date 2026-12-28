@@ -12,7 +12,7 @@ function rangeOf(days: number) {
 
 const blank = () => ({
   network: "testnet", target: "", assetKind: "native", code: "", issuer: "", ...rangeOf(7),
-  lockDays: "", baseFee: "", ratePct: "", other: "", external: "", acquisition: "", trustlines: "", consolidate: true,
+  lockDays: "", baseFee: "", ratePct: "", other: "", external: "", acquisition: "", trustlines: "", consolidate: true, useNetwork: false,
   conversion: "", conversionSource: "",
 });
 export type Values = ReturnType<typeof blank>;
@@ -81,7 +81,7 @@ function validate(f: Values): { errors: Errors; body: RequestBody } {
     body: {
       network: f.network as RequestBody["network"], target: f.target.trim(), start: `${f.start}:00Z`, end: `${f.end}:00Z`,
       asset: issued ? { type: code.length <= 4 ? "credit_alphanum4" : "credit_alphanum12", code, issuer: f.issuer.trim() } : { type: "native" },
-      scenario, costs,
+      scenario, costs, ...(f.useNetwork ? { use_network_parameters: true } : {}),
     },
   };
 }

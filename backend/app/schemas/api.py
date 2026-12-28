@@ -35,6 +35,7 @@ class AnalysisCreate(BaseModel):
     asset: Asset
     scenario: ScenarioParameters = ScenarioParameters()
     costs: CostParameters = CostParameters()
+    use_network_parameters: bool = False   # DATA-06: take the base fee (if not given) and record the base reserve from Horizon
 
 
 class StatusEvent(BaseModel):

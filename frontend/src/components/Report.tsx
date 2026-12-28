@@ -15,6 +15,7 @@ import { PlanComparisonPanel } from "./PlanComparisonPanel";
 import { PlayerPanel } from "./PlayerPanel";
 import { Reveal } from "./motion";
 import type { ReactNode } from "react";
+import { NetworkParametersPanel } from "./NetworkParametersPanel";
 import { ProfilesPanel } from "./ProfilesPanel";
 import { RelationshipSummary } from "./RelationshipSummary";
 import { SensitivityPanel } from "./SensitivityPanel";
@@ -100,6 +101,7 @@ export function Report({ id }: { id: string }) {
           {rec.status === "failed" && <p className="note error" role="alert">The analysis failed: {rec.error}. No results are shown as if they were real. <a href="#/">Try again</a></p>}
           {rec.status === "partial" && <p className="note warn" role="alert">Partial result: {rec.error}</p>}
           {error && <p className="note error" role="alert">{error}</p>}
+          {req.network === "public" && <p className="note">Public network (Mainnet), read-only: this analysis only reads public data. The contract and attestation flow never run on Mainnet.</p>}
           {done && rec.status !== "failed" && <ActivityOverview rec={rec} asset={asset} />}
           {done && <div className="chips">
             <button className="btn primary" onClick={download}>Download evidence JSON <span aria-hidden>↓</span></button>
@@ -121,6 +123,7 @@ export function Report({ id }: { id: string }) {
           </Detail>
           {!failedRun && sc && <Detail id="cost" title="What imitating it would cost" asks="What does the estimate consist of, and how sensitive is it to the assumptions?" help="estimated_total" open>
             <SensitivityPanel id={rec.id} scenario={sc} />
+            <NetworkParametersPanel p={result.network_parameters} />
             <ProfilesPanel id={rec.id} />
           </Detail>}
           {!failedRun && activity && <Detail id="flow" title="Where the money moved" asks="Do the payments come from many separate addresses or from a few linked ones?">
@@ -135,7 +138,7 @@ export function Report({ id }: { id: string }) {
           </Detail>
           {!failedRun && sc && <Detail id="trace" title="How the total is built" asks="How was the estimated total calculated, step by step?"><TracePanel id={rec.id} /></Detail>}
           {!failedRun && sc && <Detail id="player" title="Step through the plan" asks="What would the hypothetical imitation plan do?"><PlayerPanel id={rec.id} /></Detail>}
-          {!failedRun && activity && <Detail id="plans" title="Compare plans" asks="Would a different plan change the estimate?"><PlanComparisonPanel id={rec.id} /></Detail>}
+          {!failedRun && activity && <Detail id="plans" title="Compare plans" asks="Would a different plan change the estimate?"><PlanComparisonPanel id={rec.id} fetchedReserve={result.network_parameters?.base_reserve_stroops.origin === "fetched" ? result.network_parameters.base_reserve_stroops.value : null} /></Detail>}
           {!failedRun && <Detail id="questions" title="Questions worth asking" asks="What should be asked of the address's operator next?"><FollowUpQuestions id={rec.id} /></Detail>}
           <p className="hint">Analysis {rec.id} · {words(rec.status)} · created {stamp(rec.created_at)}. This report supports a decision; it is not a fraud verdict.</p>
         </main>

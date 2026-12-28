@@ -50,6 +50,8 @@ def attest(campaign_id: int, body: AttestBody, request: Request, authorization: 
     rec = request.app.state.repo.get(body.analysis_id)
     if rec is None:
         raise HTTPException(status_code=404, detail="analysis not found")
+    if (rec.request or {}).get("network") != "testnet":
+        raise HTTPException(status_code=422, detail="attestation refused: the contract flow is Testnet-only; this analysis was run on the public network (read-only)")
     try:
         evidence = build_evidence(rec)
         attestation = attestation_from_evidence(evidence, campaign_id, body.policy_hash, body.expires_at, verify_evidence)

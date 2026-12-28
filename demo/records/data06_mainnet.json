@@ -1,0 +1,94 @@
+{
+ "busy": {
+  "coverage": "partial",
+  "error": "page cap of 50 reached before period start was covered; relationship data truncated or not fully looked up",
+  "estimated_total_stroops": 108014392467,
+  "network": "public",
+  "network_parameters": {
+   "base_fee_stroops_per_operation": {
+    "origin": "fetched",
+    "value": 100
+   },
+   "base_reserve_stroops": {
+    "origin": "fetched",
+    "value": 5000000
+   },
+   "error": null,
+   "fetched": {
+    "base_fee_stroops": 100,
+    "base_reserve_stroops": 5000000,
+    "fetched_at": "2026-12-28T15:21:34.619707+00:00",
+    "ledger_closed_at": "2026-12-28T15:21:27Z",
+    "ledger_sequence": 66235960,
+    "source_url": "https://horizon.stellar.org/ledgers?order=desc&limit=1"
+   },
+   "requested": true
+  },
+  "pages_fetched": 50,
+  "partial_reasons": [
+   "page cap of 50 reached before period start was covered"
+  ],
+  "payer_addresses": 1691,
+  "payments_counted": 4541,
+  "period": [
+   "2026-11-28T00:00:00Z",
+   "2026-12-28T15:00:00Z"
+  ],
+  "read_only": true,
+  "records_seen": 10000,
+  "scenario_status": "partial_data",
+  "source_references": [
+   "https://horizon.stellar.org/operations/283589990405926913",
+   "https://horizon.stellar.org/operations/283590029060841473",
+   "https://horizon.stellar.org/operations/283590063420465153"
+  ],
+  "status": "partial",
+  "target": "GAQZU7Y7GB3E4XOA3ZXEZDOTIEIWQRYOAIVJ6STY2YTUQAGZL3GYJCXG",
+  "volume_stroops": 2117421752163333
+ },
+ "small": {
+  "coverage": "complete",
+  "error": null,
+  "estimated_total_stroops": 1361731,
+  "network": "public",
+  "network_parameters": {
+   "base_fee_stroops_per_operation": {
+    "origin": "fetched",
+    "value": 100
+   },
+   "base_reserve_stroops": {
+    "origin": "fetched",
+    "value": 5000000
+   },
+   "error": null,
+   "fetched": {
+    "base_fee_stroops": 100,
+    "base_reserve_stroops": 5000000,
+    "fetched_at": "2026-12-28T14:04:07.276058+00:00",
+    "ledger_closed_at": "2026-12-28T14:04:01Z",
+    "ledger_sequence": 66235031,
+    "source_url": "https://horizon.stellar.org/ledgers?order=desc&limit=1"
+   },
+   "requested": true
+  },
+  "pages_fetched": 2,
+  "partial_reasons": [],
+  "payer_addresses": 2,
+  "payments_counted": 3,
+  "period": [
+   "2026-12-27T12:00:00Z",
+   "2026-12-27T12:30:00Z"
+  ],
+  "read_only": true,
+  "records_seen": 4,
+  "scenario_status": "complete",
+  "source_references": [
+   "https://horizon.stellar.org/operations/284397203739750401",
+   "https://horizon.stellar.org/operations/284397397013192705",
+   "https://horizon.stellar.org/operations/284397405603328001"
+  ],
+  "status": "complete",
+  "target": "GAXQOID5V4Y3O4UO7TO5ATEAYKY2TW7FW3XLJKLPA5HKXPDPX6EG4MB6",
+  "volume_stroops": 14900002000
+ }
+}

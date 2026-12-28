@@ -42,7 +42,7 @@ export function AnalysisForm({ form }: { form: AnalysisFormState }) {
         {field("target", "Stellar address", input("target", { className: "mono", placeholder: "G...", spellCheck: false, autoComplete: "off" }), undefined, true)}
         {field("network", "Network", (
           <select {...describe("network")} value={f.network} onChange={(e) => set({ network: e.target.value })}>
-            <option value="testnet">Testnet</option><option value="public">Public (Mainnet, not verified)</option>
+            <option value="testnet">Testnet</option><option value="public">Public (Mainnet, read-only)</option>
           </select>
         ))}
         {field("assetKind", "Asset", (
@@ -84,6 +84,7 @@ export function AnalysisForm({ form }: { form: AnalysisFormState }) {
           {field("other", "Other expenditure (XLM)", input("other", { inputMode: "decimal", placeholder: "assumed 0" }))}
           {field("acquisition", "Cost of obtaining one payer account (XLM)", input("acquisition", { inputMode: "decimal", placeholder: "assumed 0" }, "help"), "Multiplied by the number of payer accounts the plan must control. Your own figure, not market data.")}
           {field("external", "Other external services (XLM)", input("external", { inputMode: "decimal", placeholder: "assumed 0" }))}
+          <label className="check"><input type="checkbox" checked={f.useNetwork} onChange={(e) => set({ useNetwork: e.target.checked })} /> Use the network's current base fee (read from Horizon when the fee field is empty)</label>
           <label className="check"><input type="checkbox" checked={f.consolidate} onChange={(e) => set({ consolidate: e.target.checked })} /> Sweep funds back at the end</label>
         </div>
       </div>

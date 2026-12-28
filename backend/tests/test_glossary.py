@@ -13,7 +13,7 @@ from tests.test_evidence import run
 FRONTEND_SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
 EXPECTED = {"volume", "payment_count", "unique_payers", "self_payments", "daily_series", "top_payer_share", "funder", "fee_payer",
             "transaction_fees", "capital_opportunity_cost", "other_nonrecoverable", "external_service", "estimated_total",
-            "grant_ratio", "decision_band", "net_margin", "reward_ceiling", "confidence_level", "result_status", "sensitivity_delta", "data_quality", "evidence_hash"}
+            "grant_ratio", "decision_band", "net_margin", "reward_ceiling", "confidence_level", "network_parameters", "result_status", "sensitivity_delta", "data_quality", "evidence_hash"}
 # Claims that must never appear in the descriptive fields; limits and disclaimers belong in "not_mean".
 BANNED = ("fraud", "safe", "minimum", "real user", "customer", "guarantee", "proves", "proven")
 

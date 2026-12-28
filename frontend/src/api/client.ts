@@ -74,11 +74,18 @@ export type Result = {
   scenario?: Scenario;
   incomplete_reasons?: string[];
   decision?: Decision;
+  network_parameters?: NetworkParameters;
   coverage_report?: CoverageReport;
 };
 export type RequestBody = {
   network: "testnet" | "public"; target: string; start: string; end: string; asset: AssetRef;
-  scenario: Record<string, unknown>; costs: Record<string, unknown>;
+  scenario: Record<string, unknown>; costs: Record<string, unknown>; use_network_parameters?: boolean;
+};
+export type ParamSource = { value: number | null; origin: "fetched" | "manual" | "not_provided" | "not_fetched"; note?: string };
+export type NetworkParameters = {
+  requested: boolean; error: string | null;
+  fetched: { base_fee_stroops: number; base_reserve_stroops: number; source_url: string; fetched_at: string; ledger_sequence: number; ledger_closed_at: string | null } | null;
+  base_fee_stroops_per_operation: ParamSource; base_reserve_stroops: ParamSource;
 };
 export type Analysis = { id: string; created_at: string; status: Status; error: string | null; request: RequestBody; result: Result | null };
 export type Summary = {
