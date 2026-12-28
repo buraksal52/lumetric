@@ -656,15 +656,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### REPORT-06 — Confidence level
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S12.4
 - Dependencies: MODEL-03, DATA-02
 - Description: High / Medium / Low confidence label derived from data coverage, number of missing or assumed parameters, conversion origin, and `feasibility_validated`.
 - Acceptance criteria: Partial data is never High. `feasibility_validated = false` caps the label at Medium. The label lists the reasons that lowered it.
 - Verification: Table-driven tests over coverage, parameter, conversion and feasibility combinations.
-- Result: —
-- Notes / blocker: The label describes how well the estimate is supported, not the probability of fraud.
+- Result: `backend/app/core/confidence.py` (`derive_confidence`, version 1.0), served at `GET /analyses/{id}/confidence` and embedded in the evidence as `confidence` (`versions.confidence`). The label starts at High and each factor only lowers it: Low for no scenario, a missing estimate, a failed data collection, or 3 or more assumed/not-provided parameters; Medium for partial coverage, an incomplete scenario result, no data-quality record, 1–2 assumed parameters, a hand-entered conversion rate, or `feasibility_validated` not true. The output lists every reason with the cap it applied, the factor values, the rule thresholds and the statement that it is not the probability of fraud. Dashboard: `ConfidencePanel` ("How well the estimate is supported"). Glossary 1.2 gained `confidence_level`. Tests (`backend/tests/test_confidence.py`, 18): a 14-row table over coverage, scenario status, missing estimate, feasibility, assumed parameters and conversion origin including combined cases; partial data never High; unvalidated feasibility never High; no scenario/no result; recorded rules and no floats; API and evidence. Backend suite 239 passed. Headless Chrome against the real local API (`ui_cdp_check.mjs`, 27 checks passed): the live analysis shows Medium with its two reasons (two optional costs not provided; feasibility not validated).
+- Notes / blocker: The label describes how well the estimate is supported, not the probability of fraud. Decisions taken (reversible): the thresholds for assumed parameters (1 → Medium, 3 → Low) and which parameters count (the two optional cost amounts and a hand-entered conversion rate) are my choice and are recorded in the output; the label never rises above what the weakest factor allows. `feasibility_validated` is derived in the scenario result from the plan's feasibility items, so a High label is reachable only for complete data, a complete result, provided costs and no unverified feasibility item. Not checked in a visible browser.
 
 ### UI-06 — Report layout
 

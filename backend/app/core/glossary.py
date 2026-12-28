@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-GLOSSARY_VERSION = "1.1"
+GLOSSARY_VERSION = "1.2"
 
 FIELDS = ("label", "measures", "calculated", "read", "not_mean")
 
@@ -155,6 +155,16 @@ ENTRIES: dict[str, dict[str, str]] = {
         "The estimated total divided by the acceptable ratio of the example policy.",
         "A reward at or below this number keeps the ratio within the example policy for this estimate.",
         "It is not a recommended or safe reward, and it moves with the estimate and with the policy you choose.",
+    ),
+    "confidence_level": _e(
+        "Confidence level",
+        "A High, Medium or Low label for how well the estimate is supported by the collected data and the stated parameters.",
+        "Starts at High and is lowered by each factor that applies: partial or failed data collection, an incomplete scenario "
+        "result, a missing estimate, assumed or not-provided parameters, a hand-entered conversion rate, or a plan whose "
+        "feasibility was not validated.",
+        "Medium or Low lists the reasons that lowered it; read those reasons rather than the label alone.",
+        "It is not the probability of fraud and not a verdict about the observed activity. High does not mean the estimate "
+        "is a minimum or that the plan would succeed.",
     ),
     "result_status": _e(
         "Result status",

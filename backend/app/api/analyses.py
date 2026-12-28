@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
 from app.core.comparison import compare_records
+from app.core.confidence import derive_confidence
 from app.core.decision import DecisionError, build_decision
 from app.core.findings import generate_findings
 from app.core.flow import build_flow
@@ -164,6 +165,17 @@ def decision_card(analysis_id: str, body: DecisionBody, request: Request):
         raise HTTPException(status_code=422, detail=str(e)) from e
     repo.set_result(analysis_id, {**(rec.result or {}), "decision": card})
     return card
+
+
+@router.get("/{analysis_id}/confidence")
+def get_confidence(analysis_id: str, request: Request):
+    """REPORT-06: High / Medium / Low label for how well the estimate is supported, with the reasons that lowered it."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    if rec.status not in TERMINAL:
+        raise HTTPException(status_code=409, detail=f"analysis is {rec.status.value}; confidence needs a finished analysis")
+    return {"analysis_id": rec.id, **derive_confidence(rec.result)}
 
 
 @router.get("/{analysis_id}/findings")

@@ -250,3 +250,8 @@ tbody tr:hover, tr.picked { background: var(--tint); }
 .findings li.flagged { border-left: 4px solid var(--accent); background: var(--tint); }
 .findings p { margin: 4px 0; }
 .findings small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+
+/* REPORT-06: confidence label */
+.conf { display: inline-block; font: 600 13px var(--mono); text-transform: uppercase; padding: 4px 12px; border-radius: 3px; border: 1px dashed var(--muted); background: var(--surface); color: var(--text); }
+.conf.High { background: var(--accent); border: 1px solid var(--accent); color: var(--surface); }
+.conf.Medium { background: var(--tint); border: 1px solid var(--accent); }
