@@ -71,7 +71,7 @@ If observed volume is USD 10,000 equivalent, the result is: “The estimated cos
 
 Recalculate the same scenario and data version with changed parameters. Record changed and unchanged inputs, the prior result, and the new result. A parameter variation does not validate a separate attack scenario.
 
-The grant ratio is `scenario estimate / positive grant amount`. Both must use the same unit. For different assets, record the conversion rate, timestamp and source, or that it was entered manually. This ratio is not a fraud probability, certain profit, or safety score.
+The grant ratio is `scenario estimate / positive grant amount` (the report presents it in the decision card, section 31). Both must use the same unit. For different assets, record the conversion rate, timestamp and source, or that it was entered manually. This ratio is not a fraud probability, certain profit, or safety score.
 
 ## 7. Evidence, versions, and status
 
@@ -168,7 +168,7 @@ Code: `backend/app/stellar/sac_transfers.py` (`sac_transfers_from_operation`). S
 
 SAC transfers are kept separate from `PaymentOperation` and are not counted in payment count, payers or volume; counting them is a metric decision for the user (not taken). The collector does not call the adapter. Testnet reference: op `27807263246921729` (https://horizon-testnet.stellar.org/operations/27807263246921729), 3.0000000 USDC from contract `CBX657PJ…POMEH` to `GAWLAXVX…Y5DQ`, saved as a fixture. A live sample of the latest 200 Testnet operations (2026-12-28) had 156 `invoke_host_function` ops; 106 had no `asset_balance_changes` (reported unsupported), 69 transfers parsed from the rest, only change type seen: `transfer`.
 
-## 20. Planned comparison and validation rules (not yet implemented)
+## 20. Comparison and validation rules (implemented; see sections 24–26)
 
 - Plan comparison (PLANCMP-01): only results with status `complete` (or explicitly flagged `partial_data`) and the same observation, unit and cost meaning are ranked. A `missing_inputs` plan has no cost and is excluded from ranking. The sponsored-fee result splits actor cost and sponsor-borne fees, so it is compared on total cost without sponsor or flagged as not directly comparable. "Lowest among compared plans" is a statement about those plans only.
 - Testnet experiment (EXP-01..03): expected operation count and fees are recorded before execution; after execution observed `fee_charged` and operation counts are compared with them and every difference is explained or marked unexplained. The result is valid for that example on Testnet only; it does not give a minimum cost and does not transfer to Mainnet fees.
@@ -213,3 +213,35 @@ A single native-asset instance of the controlled-target plan (P=3, N=2, V=10 XLM
 ## 29. Period not yet ended
 
 A requested period whose end is later than the collection time cannot be fully observed. The analysis is reported `partial` with the reason "requested period ends in the future", and the coverage report states `period_ended_at_collection: false`. Complete coverage therefore requires a finished period, a walk that reached the period start or the end of the feed, and no source error or page cap.
+
+## 30. Glossary (REPORT-03)
+
+`backend/app/core/glossary.py`, served at `GET /glossary` and embedded in the evidence. Each metric has five fields: what it measures, how it is calculated, how to read it, and what it does not mean. Every "?" marker in the dashboard must resolve to an entry (tested). The glossary explains terms; it adds no result.
+
+## 31. Decision card (REPORT-04)
+
+`POST /analyses/{id}/decision` (`backend/app/core/decision.py`). Inputs: a reward amount, its unit and, for a non-XLM unit, a hand-entered rate. Outputs: ratio = estimate / reward, net margin = reward - estimate, and a supported reward ceiling = estimate / acceptable ratio. The band (`within_policy`, `caution`, `outside_policy`, `cannot_decide`) comes from an editable example policy (acceptable ratio 1, caution ratio 0.5 by default; validated 0 < caution <= acceptable <= 1000). The policy is an example, not a scientific limit. The card says `cannot_decide` when the estimate is missing or partial, coverage is not complete, the reward is zero or has more than 7 decimals, a non-XLM unit is used (a hand-entered rate is always unverified), or the scenario used a manual conversion. It is decision support, not a fraud verdict; the stored card is part of the evidence (`decision_card`).
+
+## 32. Key findings (REPORT-05)
+
+`GET /analyses/{id}/findings` (`backend/app/core/findings.py`). At most five rule-based statements, flagged ones first: activity overview, largest payer share, self-payment share, single fee payer, shared funder, busiest-day share. Thresholds (0.5, 0.2, 0.5 for the three share rules) are returned with the findings. Findings use only observed values and neutral wording ("worth a look"); an address is not a person and a shared funder does not show common control. Rules that need at least two payer addresses (fee payer, funder) stay silent for a single payer.
+
+## 33. Confidence level (REPORT-06)
+
+`GET /analyses/{id}/confidence` (`backend/app/core/confidence.py`, version 1.1). High, Medium or Low describes how well the estimate is supported, not the probability of anything about the target. Low: no scenario or estimate, failed data, or four or more assumed optional parameters. Medium: partial data, scenario not complete, feasibility not validated, one to three assumed parameters, or a hand-entered conversion. Optional parameters counted: other non-recoverable cost, external service, account acquisition. The reasons that lowered the label are listed.
+
+## 34. Account acquisition and example profiles (MODEL-08)
+
+`account_acquisition_stroops_per_account` is a per-payer-account price added to the external-service component (lump sum plus unique payers times the price). Not provided means zero is assumed and disclosed; an explicit zero is accepted with a warning. Scenario version 0.2.0 for controlled target, sponsored fee and new account; older stored analyses (0.1.0) are shown but cannot be varied. `GET /analyses/{id}/profiles` recalculates three labelled example profiles through the sensitivity path (low: rate 0.02 and no acquisition cost; base: rate 0.05 and 10,000,000 stroops per account; high: rate 0.15, 100,000,000 stroops and fee 200). They are illustrations, not measured attacker types.
+
+## 35. Network parameters and Mainnet (DATA-06)
+
+With `use_network_parameters`, the base fee (if not given) and the base reserve are read from the latest closed ledger on Horizon. Each parameter is recorded as fetched, entered by the user, not provided or not fetched, with the URL, ledger and time (`network_parameters` in the result and the evidence). A failed fetch is recorded and nothing is substituted. The base fee is not the price during a fee surge. Public-network analyses are read-only; `POST /campaigns/{id}/attest` refuses them (422).
+
+## 36. Testnet validation (MODEL-09)
+
+A second plan (7 payments, 3 payers, 20 operations) was executed on Testnet after its expected fee and operation count were written down: 20 of 20 transactions succeeded, 2,000 stroops in fees as expected. Probes: one transaction with three operations was charged three times the base fee; the 101-operation limit was only checked in the SDK, not on the network; a `create_account` below the minimum balance failed with `op_low_reserve`. `build_validation` (`backend/app/core/validation.py`, evidence key `testnet_validation`) reports `feasibility_validated` true only for controlled target, native asset, 100 stroops per operation and a complete result, lists the transaction references and states what is not covered. This does not change the engine's own checklist or the confidence label, and it is not a minimum or a Mainnet statement.
+
+## 37. Shareable view (REPORT-07)
+
+`#/share/{id}` renders the evidence JSON alone (so the display is what the hash covers) in a read-only, printable layout with limitations and the hash disclaimer. No extra access control is applied.

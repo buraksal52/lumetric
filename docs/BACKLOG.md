@@ -10,7 +10,7 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ## Branch status (updated 2026-12-28)
 
-`origin/main` (commit `6b5b5af`, dashboard UI-01..UI-05 and `POST /analyses/{id}/sensitivity`) was merged into `sprint-5-soroban` under INT-01; `main` itself was not modified. Task statuses below are those of the integrated branch. UI-01..UI-05 results were written by the dashboard track and re-checked only by building and testing the frontend on the integrated branch (see INT-01).
+Current state: all work is on `main` (the integrated `sprint-5-soroban` branch was merged through pull request #1 and later fast-forwarded to `main`). History: `origin/main` (commit `6b5b5af`, dashboard UI-01..UI-05 and `POST /analyses/{id}/sensitivity`) was first merged into `sprint-5-soroban` under INT-01. UI-01..UI-05 results were written by the dashboard track and re-checked only by building and testing the frontend on the integrated branch (see INT-01).
 
 - Added after the merge on this branch: `GET /analyses/{id}/flow` (API-03), `GET /analyses/{id}/plan` (PLAY-01), `POST /analyses/{id}/plan-comparison` (PLANCMP-02), `POST /campaigns/{id}/attest` (CONTRACT-04) and the dashboard panels COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI.
 
@@ -728,15 +728,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DOC-01 — Naming and documentation alignment
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S14.2
 - Dependencies: DEMO-02
 - Description: Use one product name in repository, README, docs and UI. Update README, ROADMAP, BACKLOG, ARCHITECTURE and METHODOLOGY to match reality. Add METHODOLOGY sections for the decision card, findings, confidence level and glossary. Add an "intentionally not done" list.
 - Acceptance criteria: No document claims more than the backlog verifies. Names are consistent. The not-done list matches the DEFERRED items.
 - Verification: Read-through against BACKLOG; search for the old names.
-- Result: —
-- Notes / blocker: The product name is Lumetric; the former name was removed from the repository files on 2026-12-28 (only the descriptive phrase "cost to fake" remains in dashboard copy). The repository and folder are already named lumetric.
+- Result: README (status, workflow, dashboard scope, scenario scope, implemented endpoint list, test counts, demo pointers, "Intentionally not done"), ROADMAP (status line, "Intentionally not done"), ARCHITECTURE (API sketch lists every endpoint that exists, stale "API state" note replaced, component tree updated) and METHODOLOGY (sections 30–37: glossary, decision card, key findings, confidence level, account acquisition and profiles, network parameters and Mainnet, Testnet validation, shareable view; section 20 retitled as implemented; section 6 points to the decision card) updated against the code and this backlog; BACKLOG branch status corrected. The not-done list names exactly the DEFERRED items (MODEL-10, REPORT-08, DATA-07; DEMO-01 is recorded as split and done) plus design non-goals. Read-through: each added statement was checked against the code or a recorded result (for example the findings thresholds, the confidence rules and the profile presets were re-read in their modules). Name search: no occurrence of the former product name or its spelling variants remains outside this file's history (searched `Cost-to-Fake`, `Cost to Fake`, `cost-to-fake`, `CostToFake`, `cost_to_fake`, `lumentic` case variants; no hits); the descriptive phrase "cost to fake" remains in dashboard copy on purpose.
+- Notes / blocker: The product name is Lumetric; the former name was removed from the repository files on 2026-12-28 (only the descriptive phrase "cost to fake" remains in dashboard copy). The repository and folder are already named lumetric. `docs/DEMO.md` keeps its dated record (152 tests in its fresh-venv check); it was not rewritten. The read-through was done by me, not by a second reader.
 
 ### REPORT-07 — Shareable report view
 
@@ -797,3 +797,4 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - 2026-12-27/28 (all remaining tasks): INT-01, PLANCMP-02, API-03, CONTRACT-04, COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI and DEMO-UI completed with tests and live Testnet/browser checks (backend suite 172 passed, frontend 5 passed). A flaw found on the way (a period ending in the future was reported complete) was fixed and the demo records re-made. DEMO-01 stays DEFERRED as superseded by DEMO-BE and DEMO-UI. Not done and not claimed: Mainnet, issued-asset end-to-end, large-address performance and rate limits, authentication beyond the single attestation token, crash recovery.
 - 2026-12-28 (Sprint 11): HARD-01..HARD-05 completed: restart recovery, optional API token, Horizon retry with bounded backoff, live checks of muxed/issued-asset/busy-address cases (Testnet, and read-only public network), form and phone-width browser checks. Backend suite 186 passed, frontend 5 passed. Still not done: Mainnet transactions, user accounts and rate limiting, resuming interrupted analyses, Firefox/Safari, real devices, a multi-process deployment.
 - 2026-12-28 (documentation only; no product code changed): Sprint 12–15 added: report and decision layer (REPORT-03..06, UI-06), model credibility and data (MODEL-08, DATA-06, MODEL-09), demo and delivery (DEMO-02, DOC-01, REPORT-07); Monte Carlo (MODEL-10), batch comparison (REPORT-08) and structural signals (DATA-07) deferred. Their task records say S7–S10 in an earlier draft; they were renumbered S12–S15 because Sprints 7–11 already exist. DEMO-02 depends on DEMO-BE and DEMO-UI (DEMO-01 was split). MODEL-05 priority raised to P0. No new task was marked DONE.
+- 2026-12-28 (Sprint 13–14): DATA-06, MODEL-09, DEMO-02, REPORT-07 and DOC-01 completed with live Mainnet (read-only) and Testnet checks, a second Testnet plan run, a two-target synthetic demo, a shareable report view and aligned documentation (backend suite 265 passed). Sprint 15 (MODEL-10, REPORT-08, DATA-07) stays DEFERRED. Every task is now DONE or DEFERRED.

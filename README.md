@@ -6,7 +6,7 @@ Lumetric is designed as a decision-support system for grant, cashback, and incen
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; Sprint 2 (scenario contract, cost components, result status, sensitivity) is implemented and unit-tested on fixtures. Sprint 3 adds the analysis API (`/analyses`, SQLite history, evidence JSON with hash, comparison, follow-up questions), verified with fixtures and live Testnet runs. Sprint 4 adds the React dashboard, checked in a browser against live Testnet data. Sprint 5 adds the optional reward-gate contract (campaign, attestation, claim, refund) and a Python client, verified with contract unit tests and a Testnet run. Sprint 6 adds sponsored-fee, new-account and third-party-target scenarios and a SAC-transfer adapter (library level). Later work (coverage report, calculation trace, scenario player, plan comparison, Testnet experiment, backend demo) is recorded per task in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet or performance at scale.
+**Status:** All planned work through Sprint 14 is recorded as done in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; Sprint 15 ideas are deferred (see [Intentionally not done](#intentionally-not-done)). Verified on Stellar Testnet with live runs, a Testnet scenario experiment (two executed plans), and a Testnet contract flow. Public-network (Mainnet) analysis is read-only and was run on a small set of addresses only (`demo/records/data06_mainnet.json`); the contract and attestation flow is Testnet-only, and nothing is claimed about Mainnet performance, fee surges or large-scale use. Discovery evidence is in [docs/DISCOVERY.md](docs/DISCOVERY.md).
 
 ## Why?
 
@@ -28,7 +28,7 @@ An evaluator might ask for further evidence rather than relying only on the volu
 2. Collect supported Stellar activity and record data gaps.
 3. Derive observed metrics, a timeline, and available relationships.
 4. Calculate a defined imitation scenario from the observed summary metrics and explicit parameters.
-5. Show observations, cost breakdown, assumptions, limitations, and follow-up questions.
+5. Show a decision card (reward against the estimate), neutral key findings, a confidence label, observations, cost breakdown, assumptions, limitations, and follow-up questions.
 6. The user decides. Optionally, a preselected policy can be applied through Soroban.
 
 ## Dashboard scope
@@ -37,7 +37,9 @@ An evaluator might ask for further evidence rather than relying only on the volu
 - A flow graph that distinguishes observed transfers from assumed scenario steps.
 - Available funder and fee-payer relationships, with unknowns marked.
 - Scenario estimate, cost breakdown, data quality, and assumptions.
-- Parameter sensitivity for the same scenario and optional grant comparison.
+- A decision card that compares an entered reward with the estimate under an editable example policy, key findings, and a confidence label; a "?" glossary explains every metric.
+- Parameter sensitivity, low/base/high example attacker profiles, where the base fee and reserve came from (fetched from Horizon or entered), and the Testnet validation record.
+- A read-only, printable report view (`#/share/{id}`).
 - Observation-based follow-up questions.
 - Analysis history, compatibility-aware period comparison, and downloadable evidence JSON.
 
@@ -45,7 +47,7 @@ An evaluator might ask for further evidence rather than relying only on the volu
 
 - The first data path covers classic Stellar payment operations to a target address, for a selected period and asset.
 - General contract-address activity and x402-specific detection are not yet verified. Unsupported activity must not produce invented results.
-- The first engine targets one controlled-target scenario. Sponsored-fee, new-account, and third-party-target scenarios may be added if time permits.
+- Four scenario engines exist (controlled target, sponsored fee, new account, third-party target). An analysis runs the controlled-target scenario; the others are compared through the plan-comparison endpoint, and none of them is a proven minimum.
 - A result is not evidence of fraud or a count of real people. Different funders do not prove different individuals.
 - Parameters, data coverage, and model version are visible in the report. Missing or unverified information is never silently filled in.
 
@@ -62,7 +64,7 @@ React + Vite; FastAPI + Python; Horizon and other verified Stellar data tools as
 
 ## Setup and demo status
 
-Implemented so far (Sprints 0–3): Horizon payment collection, activity metrics and timeline, observed relationships, the controlled-target scenario with cost components, result status and sensitivity, and an API with SQLite history, evidence JSON, comparison and follow-up questions (no product contract), plus the dashboard (landing page with address input and a labelled example result; its values live in `frontend/src/example.ts` and must be replaced after a Testnet reset), input form, flow graph, timeline, data quality, cost and sensitivity, grant comparison, questions, coverage, calculation trace, scenario player, plan comparison, history, evidence download). Endpoints: `POST /analyses`, `GET /analyses`, `GET /analyses/{id}`, `GET /analyses/{id}/evidence`, `GET /analyses/{id}/questions`, `POST /analyses/{id}/sensitivity`, `POST /analyses/compare`, `GET /health`. Optional shared bearer token: set `API_TOKEN` on the backend (and in the shell running Vite, which forwards it); without it there is no authentication, so do not expose the API publicly. Analyses interrupted by a restart are marked failed at startup. Commands below were run on macOS with Python 3.12 and Node 24.
+Implemented (see the backlog for each item's evidence): Horizon payment collection, activity metrics and timeline, observed relationships, scenario engines with cost components (including an account-acquisition parameter), result status, sensitivity and example profiles, and an API with SQLite history, evidence JSON with hash, comparison, follow-up questions, glossary, decision card, findings, confidence, plan comparison, flow and Testnet validation, plus the dashboard (landing page with a labelled example result whose values live in `frontend/src/example.ts` and must be replaced after a Testnet reset; input form, report with decision card, findings and confidence on top and collapsible detail sections, history, evidence download, shareable view). Endpoints: `POST /analyses`, `GET /analyses`, `GET /analyses/{id}`, `GET /analyses/{id}/evidence`, `/questions`, `/flow`, `/plan`, `/findings`, `/confidence`, `/profiles`, `/validation`, `POST /analyses/{id}/sensitivity`, `/plan-comparison`, `/decision`, `POST /analyses/compare`, `GET /glossary`, `GET /health`, and the optional `POST /campaigns/{id}/attest`. Optional shared bearer token: set `API_TOKEN` on the backend (and in the shell running Vite, which forwards it); without it there is no authentication and there is no rate limiting, so do not expose the API publicly. Analyses interrupted by a restart are marked failed at startup. Commands below were run on macOS with Python 3.12 and Node 24.
 
 ```text
 backend/     FastAPI app and tested library code:
@@ -77,11 +79,11 @@ backend/     FastAPI app and tested library code:
              app/api/, services/, storage/  endpoints, analysis pipeline, in-memory and SQLite repositories
 frontend/    React + Vite dashboard (calls the API through the Vite /api proxy; API_URL overrides http://127.0.0.1:8000)
 contracts/   reward_gate contract (soroban-sdk 30.1.0): campaign + deposit, attest, claim, refund; trusts one attestor
-demo/        discovery scripts (demo/scripts/disc0*.py); fixtures/ is empty
+demo/        discovery, experiment and demo scripts (demo/scripts/), recorded outputs (demo/records/, demo/experiments/), screens
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
 
-Backend (verified: `pytest` 92 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
+Backend (verified: `pytest` 265 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
 
 ```bash
 cd backend
@@ -109,4 +111,14 @@ cargo test
 stellar contract build
 ```
 
-A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`); it is not the product contract. A backend demo with real Testnet input, evidence and operation links is described in [docs/DEMO.md](docs/DEMO.md) (records in `demo/records/`); a Testnet scenario experiment is in [docs/EXPERIMENT.md](docs/EXPERIMENT.md).
+A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`); it is not the product contract. A backend demo with real Testnet input, evidence and operation links is described in [docs/DEMO.md](docs/DEMO.md) (records in `demo/records/`); a Testnet scenario experiment is in [docs/EXPERIMENT.md](docs/EXPERIMENT.md). A two-target demo with the same volume and different structure is in [demo/records/demo02/README.md](demo/records/demo02/README.md); its data is synthetic and labelled as such on screen.
+
+## Intentionally not done
+
+These are deferred in the backlog (Sprint 15) and are not built:
+
+- Monte Carlo ranges for the estimate (MODEL-10).
+- Batch comparison of several addresses (REPORT-08).
+- A structural-signals panel (DATA-07).
+
+Also by design: no fraud verdict, no proven minimum cost, no count of real people, no contract or attestation flow on Mainnet, no rate limiting or user accounts in the API, and no sharing links (the shareable view applies no extra access control).

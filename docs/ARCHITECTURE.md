@@ -67,7 +67,10 @@ Scenario interface: normalized observation summary + versioned assumption set �
 - `POST /analyses/{id}/sensitivity`: recalculate with a new parameter set without mutating the original.
 - `GET /analyses/{id}/evidence`: versioned evidence JSON.
 - `POST /analyses/compare`: compare two records and compatibility differences.
-- `POST /campaigns/{id}/attest`: authorized integration only; submit an eligible result matching policy.
+- `GET /analyses/{id}/questions`, `/plan`, `/findings`, `/confidence`, `/profiles`, `/validation`: follow-up questions, the scenario plan, key findings, confidence label, example profiles and the Testnet validation record.
+- `POST /analyses/{id}/plan-comparison` and `POST /analyses/{id}/decision`: compare plans; compare an entered reward with the estimate (stored in the result and the evidence).
+- `GET /glossary`: metric definitions. `GET /health`.
+- `POST /campaigns/{id}/attest`: authorized integration only; submit an eligible result matching policy; Testnet-only, public-network analyses are refused.
 
 Statuses: `queued`, `collecting`, `analyzing`, `complete`, `partial`, `failed`. Missing critical data or a failed query must not be presented as complete. Even if a synchronous demo is possible, large queries need bounded work and explicit status; SQLite is a single-worker demo assumption. Handle repeated requests without duplicate records/payments.
 
@@ -138,7 +141,9 @@ lumetric/
 │       │   ├── ActivityTimeline.tsx
 │       │   ├── DataQualityPanel.tsx
 │       │   ├── SensitivityPanel.tsx
-│       │   ├── GrantComparison.tsx
+│       │   ├── DecisionCard.tsx, FindingsPanel.tsx, ConfidencePanel.tsx, ProfilesPanel.tsx
+│       │   ├── CoveragePanel.tsx, TracePanel.tsx, PlayerPanel.tsx, PlanComparisonPanel.tsx
+│       │   ├── NetworkParametersPanel.tsx, TestnetValidationPanel.tsx, ShareView.tsx, Help.tsx
 │       │   ├── FollowUpQuestions.tsx
 │       │   └── AnalysisHistory.tsx
 │       └── styles.css
@@ -206,4 +211,4 @@ Boundaries for the backlog items COV-01, TRACE-01, PLAY-01, PLANCMP-01/02 and EX
 - Scenario player data (PLAY-01): ordered, hypothetical steps with cumulative operations, and a cumulative fee only when the fee parameter is known; otherwise unknown. Served independently of the frontend; the frontend only steps through it.
 - Plan comparison (PLANCMP-01/02): compares existing engine results on one observation. Plans lacking required parameters show no cost; non-comparable results are flagged; a lower estimate is named only among comparable, evaluated plans and is never a global minimum or a safety statement. It does not search for plans.
 - Testnet experiment (EXP-01..03): one small, controlled, native-asset example executed with throwaway Testnet accounts. Expected operations and fees are recorded before execution. Results show that this example ran, not that the plan is minimal or applies on Mainnet; Testnet fees are not presented as Mainnet fees.
-- API state: `GET /analyses/{id}/flow` and `POST /campaigns/{id}/attest` do not exist on any known branch; `POST /analyses/{id}/sensitivity` exists only on `origin/main` as of 2026-12-28. See the BACKLOG Branch status section.
+- API state: all endpoints listed in section 7 exist on `main`. The API has only an optional shared bearer token and no rate limiting; decide access before any public hosting.

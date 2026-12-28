@@ -1,6 +1,6 @@
 # Lumetric — Roadmap
 
-Status: Plan. Phases 0–4 (discovery, activity analysis, scenario engine, API and reporting, dashboard) are complete per `BACKLOG.md`; later phases are tracked task by task there. This status line can lag; `BACKLOG.md` is authoritative.
+Status: Phases 0–13 are complete per `BACKLOG.md`; Sprint 15 ideas (Phase 13 extras) are deferred. This status line can lag; `BACKLOG.md` is authoritative.
 
 ## Product direction
 
@@ -33,6 +33,10 @@ Phases 11–13 add decision support around the existing estimate: explained metr
 | 11. Report and decision layer | Make the report decision-ready: glossary, decision card, findings, confidence | Phase 3–4 | Every displayed metric explained; card never decides on missing or partial data |
 | 12. Model credibility and data | Explicit acquisition cost, live network parameters, estimate vs actual on Testnet | Phase 2–3 | Parameters have visible source; feasibility validated only for tested conditions |
 | 13. Demo and delivery | Two-target synthetic demo, aligned documentation, optional shareable report | Phase 5, 11–12 | Reproducible demo with transaction references; docs match the backlog |
+
+## Intentionally not done
+
+Deferred in `BACKLOG.md` and not built: Monte Carlo ranges (MODEL-10), batch comparison of addresses (REPORT-08), structural-signals panel (DATA-07). DEMO-01 was split into DEMO-BE and DEMO-UI, both done. Also out of scope by design: a fraud verdict, a proven minimum cost, a count of real people, and contract or attestation flow on Mainnet.
 
 ## Dependencies and parallel work
 
