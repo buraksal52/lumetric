@@ -79,7 +79,7 @@ export type Result = {
 };
 export type RequestBody = {
   network: "testnet" | "public"; target: string; start: string; end: string; asset: AssetRef;
-  scenario: Record<string, unknown>; costs: Record<string, unknown>; use_network_parameters?: boolean;
+  scenario: Record<string, unknown>; costs: Record<string, unknown>; use_network_parameters?: boolean; label?: string | null;
 };
 export type ParamSource = { value: number | null; origin: "fetched" | "manual" | "not_provided" | "not_fetched"; note?: string };
 export type NetworkParameters = {

@@ -106,3 +106,10 @@ def test_public_network_analysis_is_read_only_and_cannot_be_attested(env):  # no
     assert r.status_code == 422 and "Testnet-only" in r.json()["detail"] and soroban.sent == []
     t = c.post("/analyses", json=BODY).json()["id"]
     assert post(c, t).status_code == 200      # the Testnet analysis still goes through
+
+
+def test_label_is_kept_with_the_request_and_in_the_evidence_input():
+    c, aid = run(with_ledgers(), label="SYNTHETIC DEMO DATA")
+    assert c.get(f"/analyses/{aid}").json()["request"]["label"] == "SYNTHETIC DEMO DATA"
+    assert c.get(f"/analyses/{aid}/evidence").json()["input"]["label"] == "SYNTHETIC DEMO DATA"
+    assert c.post("/analyses", json={**BODY, "label": "x" * 161}).status_code == 422

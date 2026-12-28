@@ -102,6 +102,7 @@ export function Report({ id }: { id: string }) {
           {rec.status === "failed" && <p className="note error" role="alert">The analysis failed: {rec.error}. No results are shown as if they were real. <a href="#/">Try again</a></p>}
           {rec.status === "partial" && <p className="note warn" role="alert">Partial result: {rec.error}</p>}
           {error && <p className="note error" role="alert">{error}</p>}
+          {req.label && <p className="note"><strong>Label:</strong> {req.label}</p>}
           {req.network === "public" && <p className="note">Public network (Mainnet), read-only: this analysis only reads public data. The contract and attestation flow never run on Mainnet.</p>}
           {done && rec.status !== "failed" && <ActivityOverview rec={rec} asset={asset} />}
           {done && <div className="chips">

@@ -716,15 +716,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### DEMO-02 — Two-target Testnet demo
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S14.1
 - Dependencies: DEMO-BE, DEMO-UI, REPORT-04, UI-06
 - Description: Create two Testnet targets with the same volume: one with several independently funded payers, one with self-generated volume and sponsored fees. Show that the same volume gives different reports. If the contract flow exists, show it separately.
 - Acceptance criteria: The data is labeled synthetic on screen and in the README. Scripts are reproducible and transaction references are listed. A screen recording exists.
 - Verification: Clean-environment run of the scripts; compare both reports and their evidence hashes.
-- Result: —
-- Notes / blocker: Sponsored-fee evidence needs a verified fee payer different from the payers (see DISCOVERY, fee-bump fields). MODEL-05 and the contract flow (CONTRACT-01..03) are implemented.
+- Result: `demo/scripts/demo02_two_targets.py BASE_URL [OUT_DIR]` creates two SYNTHETIC Testnet targets with throwaway in-memory keys and analyses them through a running backend. Target A: 4 payers, each created by its own friendbot-funded funder, each paying 25 XLM and its own fee. Target B: one payer (created by the same funder as the target), 4 payments of 25 XLM, every transaction a fee-bump paid by a separate sponsor account. Same volume (100 XLM, 4 payments). Both analyses complete. Reports differ: payer addresses 4 vs 1; the concentration finding (largest payer 100% of volume) is flagged for B only; scenario estimate 138586 vs 35247 stroops (more payer accounts to fund in A); evidence hashes `1639d86d3cb46d9a…` vs `7fee642f3b789d1e…`. Horizon confirms the references: all transactions successful, A has 4 distinct fee accounts and no fee-bump (fee sum 400), B has one fee account, 4 fee-bumps (fee charged 800, i.e. 200 each). New optional request field `label` (max 160 characters), shown as a banner on the report and stored in the evidence input; the demo uses it for the synthetic label. Outputs, transaction references and a README are in `demo/records/demo02/`; the screen recording is `demo/screens/demo02-two-targets.gif` (8 frames, headless Chrome via `demo02_record.mjs` + `demo02_gif.py`). Tests: backend 265 passed; evidence hashes recomputed independently from the delivered JSON and matched.
+- Notes / blocker: Sponsored-fee evidence needs a verified fee payer different from the payers (see DISCOVERY, fee-bump fields). MODEL-05 and the contract flow (CONTRACT-01..03) are implemented. Verification limits: the scripts were run twice with new accounts against the same local backend and virtualenv (not a fresh machine); the counts, findings and estimates repeated, the hashes differ because the addresses differ, as documented. The sponsored fee is visible in `relationships.fee_payers` but, by the findings rules, raises no separate finding when there is only one payer address. The contract flow was not re-run here (see CONTRACT-04). The recording is a GIF of screenshots, not a video, and was made in headless Chrome only.
 
 ### DOC-01 — Naming and documentation alignment
 
