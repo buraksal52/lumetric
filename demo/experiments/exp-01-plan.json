@@ -1,0 +1,138 @@
+{
+ "asset": "native",
+ "expected": {
+  "components": {
+   "capital_opportunity_cost": 9132,
+   "external_service": 0,
+   "other_nonrecoverable": 0,
+   "transaction_fees": 1000
+  },
+  "estimated_total_stroops": 10132,
+  "fee_stroops": 1000,
+  "locked_capital_stroops": 66666667,
+  "total_operations": 10,
+  "transactions": 10,
+  "unit": "XLM"
+ },
+ "experiment": "EXP-01",
+ "limits": [
+  "Testnet fees are not Mainnet fees.",
+  "One working example does not show a minimum cost or cover other plans.",
+  "The estimate's opportunity-cost and 'other' components have no on-chain counterpart and cannot be compared with fees."
+ ],
+ "network": "testnet",
+ "observation_used": {
+  "note": "illustrative values, not observed on a real target",
+  "payment_count": 3,
+  "unique_payers": 2,
+  "volume_stroops": 100000000
+ },
+ "parameters": {
+  "annual_opportunity_rate": "0.05",
+  "base_fee_stroops_per_operation": 100,
+  "lock_days": "1"
+ },
+ "preconditions": [
+  "Testnet only; no real funds, no Mainnet.",
+  "Four throwaway accounts (funder, payer0, payer1, target) created and funded by Testnet friendbot; keys exist only in memory during the run and are never stored.",
+  "All accounts already hold far more XLM than the floats, so reserves are not a constraint (assumption payers_hold_fee_xlm).",
+  "One operation per transaction; each transaction is signed and its fee paid by its source account.",
+  "Native asset: no trustlines, no issuer flags; issued assets are out of scope.",
+  "Each payment is returned before the same payer's next payment (assumption immediate_return); the executed order is therefore funding, then payment/return pairs, then consolidation."
+ ],
+ "recorded_before_execution": true,
+ "scenario": "controlled_target",
+ "scenario_version": "0.1.0",
+ "transactions": [
+  {
+   "amount_stroops": 33333334,
+   "destination": "payer0",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 1,
+   "source": "funder",
+   "step_kind": "funding"
+  },
+  {
+   "amount_stroops": 33333333,
+   "destination": "payer1",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 2,
+   "source": "funder",
+   "step_kind": "funding"
+  },
+  {
+   "amount_stroops": 33333334,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 3,
+   "source": "payer0",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 33333334,
+   "destination": "payer0",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 4,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 33333333,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 5,
+   "source": "payer1",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 33333333,
+   "destination": "payer1",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 6,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 33333333,
+   "destination": "target",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 7,
+   "source": "payer0",
+   "step_kind": "payment"
+  },
+  {
+   "amount_stroops": 33333333,
+   "destination": "payer0",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 8,
+   "source": "target",
+   "step_kind": "return"
+  },
+  {
+   "amount_stroops": 33333334,
+   "destination": "funder",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 9,
+   "source": "payer0",
+   "step_kind": "consolidation"
+  },
+  {
+   "amount_stroops": 33333333,
+   "destination": "funder",
+   "expected_fee_stroops": 100,
+   "operations": 1,
+   "seq": 10,
+   "source": "payer1",
+   "step_kind": "consolidation"
+  }
+ ]
+}

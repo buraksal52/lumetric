@@ -1,6 +1,6 @@
 # Cost-to-Fake — Technical Architecture
 
-Status: Design document. Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. Sprint 2 added the scenario engine as library code with fixture tests only (no Testnet plan execution). Sprint 3 added the API (create/status/list, SQLite history, evidence with canonical hash, comparison, questions), tested with fixtures and live Testnet runs. Sprint 4 added the sensitivity endpoint and the dashboard (flow data is read from the analysis record). Not implemented: `/analyses/{id}/flow`, the attest endpoint and the reward-gate contract.
+Status: Design document. Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. Sprint 2 added the scenario engine as library code. Sprint 3 added the API (create/status/list, SQLite history, evidence with canonical hash, comparison, questions), tested with fixtures and live Testnet runs. Sprint 4 added the sensitivity endpoint and the dashboard. The reward-gate contract (campaign, attest, claim, refund) and a Python client exist (Testnet only). Per-task status, including endpoints added later, is in `BACKLOG.md`.
 
 ## 1. Purpose and scope
 
@@ -180,6 +180,30 @@ Checks include successful/failed and different-asset operations; pagination and 
 - Horizon `/accounts/{id}/payments`: cursor pagination, `limit` max 200; `start_time`/`end_time` are **not** honored, so the `[start, end)` period is filtered client-side while walking newest-first. Failed transactions are excluded by default (the `transaction_successful` flag is still checked). The feed also contains other types (`create_account`, path payments, `invoke_host_function`); only `payment` is counted, others are reported as unsupported.
 - Fees are per transaction and come from `/transactions/{hash}` (`fee_account`, `fee_charged`, fee-bump fields); the first-known funder comes from the account's first operation and is established only for `create_account` (sponsored creation is ambiguous).
 - Contract activity: only SAC transfers via `asset_balance_changes` were observed; general contract support and x402 detection remain unverified.
-- Python + `stellar-sdk` can simulate, sign, send and poll Soroban transactions on Testnet (spike contract and a SAC transfer). No product contract logic exists.
+- Python + `stellar-sdk` can simulate, sign, send and poll Soroban transactions on Testnet (spike contract and a SAC transfer). (Superseded in Sprint 5: the product contract now exists, see section 14.)
 - Implemented module layout so far: `schemas/analysis.py`, `stellar/horizon_client.py`, `core/collector.py`, `core/activity.py`, `core/relationships.py`; `contract_client.py` and others in section 10 are not yet created.
 - Open decisions partly answered: source access/performance limits for large addresses, muxed accounts, fee refunds and Mainnet behaviour are still unknown; fee lookups need an explicit bound in the API flow.
+
+## 15. Sprint 6 additions (library only)
+
+Scenarios `sponsored_fee`, `new_account`, `third_party_target` (`core/scenarios/`) share `evaluate_plan` and the `ExtraCosts` hook in `core/costs.py`; `stellar/sac_transfers.py` parses SAC transfers. None is connected to the API, evidence or metrics; see METHODOLOGY sections 16-19.
+
+## 14. Reward-gate contract as built (Sprint 5, Testnet)
+
+- `create_campaign` fixes target, beneficiary, token, reward, period `[start,end)`, claim deadline, attestor, policy hash, model version and cost unit, and deposits the reward from the creator atomically. The id is caller-chosen.
+- `attest` (campaign attestor only, once per campaign, after the period ended, before expiry and deadline) must match target, period, policy hash, model version and unit. It stores the cost and evidence hash; the contract cannot check either.
+- `claim` (beneficiary) pays once if the attestation is unexpired, the deadline has not passed and reward <= attested cost (example policy). `refund` (creator) is possible only after the deadline; refunded and claimed are final states.
+- Cost is compared with the reward directly, so the attestor must express cost in the reward token's smallest unit; the unit is a label, not a conversion.
+- Python: `backend/app/stellar/contract_client.py`; failures raise `ContractError`. Attestation is refused for evidence that is tampered, partial, failed or without an estimate. The server endpoint is not built. This is a trust-one-attestor design, not a safety proof.
+
+## 16. Explainability and comparison data (boundaries)
+
+Boundaries for the backlog items COV-01, TRACE-01, PLAY-01, PLANCMP-01/02 and EXP-01..03. BACKLOG.md holds status; METHODOLOGY sections 21–25 describe what was built. All of these items are built; the endpoints are `GET /analyses/{id}/flow`, `GET /analyses/{id}/plan`, `POST /analyses/{id}/plan-comparison` and `POST /campaigns/{id}/attest`, and the evidence carries `coverage_report`, `calculation_trace`, `scenario_player` and `plan_comparison`.
+
+- Observed versus assumed: every new output labels each value as observed (from the source), parameter, or assumed (scenario). Observed transactions never appear inside scenario steps.
+- Coverage report (COV-01): extends the existing data-quality record and evidence source block with the requested period versus examined window, ledger range if obtainable (otherwise stated unavailable), applied limits and errors as structured fields. "Complete" requires verifiable period and pagination coverage under the collection rules; inaccessible fields are listed, not estimated.
+- Calculation trace (TRACE-01): builds on existing plan steps, cost components (formula, inputs, intermediates, unit, basis, missing) and assumptions. Adds per-step operation and fee attribution, a labeled separation of observed fees (fee lookups on the target's incoming transactions) from scenario-estimated fees (which also cover funding, returns and consolidation, so they are not like-for-like), and explicit unknown inputs. Opportunity cost stays a whole-plan component.
+- Scenario player data (PLAY-01): ordered, hypothetical steps with cumulative operations, and a cumulative fee only when the fee parameter is known; otherwise unknown. Served independently of the frontend; the frontend only steps through it.
+- Plan comparison (PLANCMP-01/02): compares existing engine results on one observation. Plans lacking required parameters show no cost; non-comparable results are flagged; a lower estimate is named only among comparable, evaluated plans and is never a global minimum or a safety statement. It does not search for plans.
+- Testnet experiment (EXP-01..03): one small, controlled, native-asset example executed with throwaway Testnet accounts. Expected operations and fees are recorded before execution. Results show that this example ran, not that the plan is minimal or applies on Mainnet; Testnet fees are not presented as Mainnet fees.
+- API state: `GET /analyses/{id}/flow` and `POST /campaigns/{id}/attest` do not exist on any known branch; `POST /analyses/{id}/sensitivity` exists only on `origin/main` as of 2026-12-28. See the BACKLOG Branch status section.

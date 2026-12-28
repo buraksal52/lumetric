@@ -6,7 +6,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ## Documentation completed
 
-- Architecture, methodology, and project description drafts were prepared. Sprints 0–1 have since been implemented and verified (see task Results); see each task for the current state. The product contract is not implemented.
+- Architecture, methodology, and project description drafts were prepared. Every task has since been implemented or closed as recorded in its Result; see each task for the current state and its limits.
+
+## Branch status (updated 2026-12-28)
+
+`origin/main` (commit `6b5b5af`, dashboard UI-01..UI-05 and `POST /analyses/{id}/sensitivity`) was merged into `sprint-5-soroban` under INT-01; `main` itself was not modified. Task statuses below are those of the integrated branch. UI-01..UI-05 results were written by the dashboard track and re-checked only by building and testing the frontend on the integrated branch (see INT-01).
+
+- Added after the merge on this branch: `GET /analyses/{id}/flow` (API-03), `GET /analyses/{id}/plan` (PLAY-01), `POST /analyses/{id}/plan-comparison` (PLANCMP-02), `POST /campaigns/{id}/attest` (CONTRACT-04) and the dashboard panels COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI.
+
+- Frontend switch (2026-12-28): the dashboard on this branch was replaced with the `origin/main` frontend; COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI were re-added to it and re-verified (see each task). `demo/screens/*.png` were retaken from the new dashboard on 2026-12-28 (`demo/scripts/ui_screens.mjs`).
 
 ## Tasks
 
@@ -252,43 +260,43 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### CONTRACT-01 — Campaign and reward contract
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S5.1
 - Dependencies: DISC-03
 - Description: Define campaign information, authorization, and reward-deposit flow.
 - Acceptance criteria: Target, beneficiary, asset, and period are fixed; rules are tested.
 - Verification: Contract unit tests.
-- Result: —
-- Notes / blocker: —
+- Result: `create_campaign` fixes target, beneficiary, token, reward, period `[start,end)`, claim deadline, attestor, policy hash, model version and cost unit, and deposits the reward from the creator in the same atomic call (creator authorization required). `get_campaign` reads the terms; none can be changed afterwards. Rejected: duplicate id (no second deposit), reward <= 0, empty/inverted period, deadline <= period end or already past, missing creator authorization. Verification: `cargo test` 6 passed (incl. the spike test); `stellar contract build` succeeded. Testnet not exercised for this subsprint.
+- Notes / blocker: Modeling choices (reversible, not in the docs): the creator deposits at creation (no separate fund step); campaign id is caller-chosen u64; `cost_unit` is a label the attestation must repeat, and the example policy compares reward with cost directly, so the attestor must express cost in the reward token's smallest unit. Soroban contract trusts the attestor; it verifies no history.
 
 ### CONTRACT-02 — Attestation and claim
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S5.2
 - Dependencies: CONTRACT-01, REPORT-01
 - Description: Bind authorized score to campaign/policy/period/unit and implement claim.
 - Acceptance criteria: Reject unauthorized, expired, mismatched, and duplicate payments.
 - Verification: Positive and negative contract tests.
-- Result: —
-- Notes / blocker: —
+- Result: `attest(Attestation)` (campaign attestor must authorize; one per campaign) binds campaign id, target, period, model version, policy hash, cost, unit, evidence hash and expiry to the fixed campaign terms. `claim(id)` (beneficiary must authorize) pays the reward once if the attestation exists, is unexpired, the deadline has not passed and the example policy (reward <= attested cost) holds. Rejected, each tested: wrong/missing authorization, mismatch of target/period start/period end/policy hash/model version/unit, unknown campaign, attestation before period end, negative cost, expired (at attest and at claim), after claim deadline, duplicate attestation, duplicate claim (no second payment), claim without attestation, reward above cost. Verification: `cargo test` 19 passed (positive and negative); `stellar contract build` succeeded. Testnet not exercised for this subsprint.
+- Notes / blocker: Modeling choices (reversible): an attestation can only be submitted after the period has ended; a cost below the reward is stored but blocks the claim (the reward is then recoverable only via refund, CONTRACT-03); evidence hash is stored, not verified. The contract does not check the evidence or the calculation; one trusted attestor.
 
 ### CONTRACT-03 — Refund and integration
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S5.3
 - Dependencies: CONTRACT-02
 - Description: Implement post-deadline refund and optional Python-service-to-Testnet flow.
 - Acceptance criteria: Claim after refund is rejected; service errors are not returned as success.
 - Verification: Refund and end-to-end Testnet outcome.
-- Result: —
-- Notes / blocker: —
+- Result: `refund(id)` (creator authorizes) returns the unclaimed reward only after the claim deadline; the campaign becomes Refunded (final), so later claim/attest/refund fail. Python: `backend/app/stellar/contract_client.py` (`RewardGateClient.attest/claim/refund`, `attestation_from_evidence`); every simulation, send, on-chain failure or timeout raises `ContractError` and never returns a hash. `attestation_from_evidence` refuses unless the evidence hash verifies and analysis and scenario are `complete` with an estimate. Verification: `cargo test` 25 passed; backend `pytest` 98 passed (8 new, fake server); Testnet end-to-end (`demo/scripts/contract03_e2e.py`, contract `CBJ7DIPD43F6EBEDR7BGD5VSFZUBUQB5FZKXHFDPTRJIPDAR2WZAIB3G`, native SAC `CDLZFC3S…HHGCYSC`): campaign A create `76facf67…8d69` -> attest `a52524b5…2341` -> claim `55332d32…2501` (beneficiary balance +100000 reward − fee, matches); rejected on chain/simulation: wrong unit, attest by non-attestor (tx `84a9fdee…8117` FAILED), duplicate attest, duplicate claim; B policy rejection (reward > cost) claim rejected; C refund before deadline rejected, refund after deadline `fd760cbc…71e1` SUCCESS, claim after refund rejected, second refund rejected.
+- Notes / blocker: Testnet only, not Mainnet. The cost in the end-to-end run was supplied directly, not derived from a live analysis (that path is unit-tested only; DEMO-01 covers a real input). No API endpoint `POST /campaigns/{id}/attest` exists yet; the Python client is a library plus a script. Attestor/creator keys are passed by the caller; throwaway attestor and beneficiary keys were generated in memory and not stored. Simulation errors from the RPC do not expose the contract error number through the SDK message in the live run (the code was changed afterwards to include the RPC error text; that change is covered by unit tests only, not re-run live). The contract does not verify history or the calculation and trusts one attestor.
 
 ### DEMO-01 — Core demo and delivery
 
-- Status: TODO
+- Status: DEFERRED
 - Priority: P0
 - Sprint: S5.4
 - Dependencies: UI-05, REPORT-01
@@ -296,55 +304,319 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Acceptance criteria: Clean setup instructions and verifiable transaction references exist; unsupported capabilities are explicit.
 - Verification: Clean-environment check or record the blocker.
 - Result: —
-- Notes / blocker: —
+- Notes / blocker: SPLIT on 2026-12-28 (documentation task): replaced by DEMO-BE (backend demo, no UI dependency) and DEMO-UI (dashboard demo). This record is kept for history and is not DONE; no demo work was performed under it. Previous note, kept: Depends on UI-05 (Sprint 4), which another team member is doing on a different track; not started here.
+
+### DEMO-BE — Backend demo and delivery
+
+- Status: DONE
+- Priority: P0
+- Sprint: S5.4
+- Dependencies: API-01, REPORT-01
+- Description: Prepare a backend-only demo: run one supported analysis on real Testnet input; produce the analysis result, evidence JSON and operation/transaction links; write clean setup steps and check them; state limitations and unsupported capabilities; document the Soroban flow (if present) in a separate section.
+- Acceptance criteria: The backend demo can be followed without the dashboard. Setup instructions are clean and were tried, or the reason they were not is written. Verifiable transaction references exist. Unsupported capabilities are explicit. Anything not verified (clean-environment run, Testnet access) is stated as not verified.
+- Verification: Clean-environment check of the written steps, or record the blocker. Re-run the evidence hash check on the produced evidence file.
+- Result: Backend demo documented in `docs/DEMO.md` with saved records in `demo/records/` (analysis, evidence, plan, questions) produced by `demo/scripts/demo_backend.py` against a running uvicorn (clean venv, SQLite) on real Testnet input: target `GB6AX3RU…RCQKL`, period 2026-12-27 UTC. Result: status complete, coverage complete, 3 payments / 2 payers / 100,000,000 stroops, observed fees 300 for 3 transactions, ledger range 6477592–6477596, estimate 10,132 stroops, evidence hash independently recomputed (MATCH), the 3 operation links opened on Horizon and matched. Setup steps tried in a fresh Python 3.12.10 venv outside the repo: the README `pip install` line, `pytest` 152 passed, uvicorn `/health` ok. The Soroban flow is a separate section pointing to the CONTRACT-03 Testnet records. Includes COV-01, TRACE-01 and PLAY-01 outputs (all DONE). Verification: clean-environment check ran as described; not run on another machine/OS.
+- Notes / blocker: Follow-able without the dashboard. Limits written in the document: controlled example target (not organic activity), same machine, Python 3.11 untried, Mainnet and large-address behaviour unverified, contract steps not re-run for the demo document, Testnet may reset and break links. Agreement between observation and the experiment's planned values is by construction, not validation. PLANCMP-02 is not included (not done). Correction: the first recording used a period that had not ended and reported coverage complete; after the COV-01 fix the records in `demo/records/` were re-made with a finished period (2026-12-27T22:00Z–22:50Z): same observation (3 payments, 2 payers, 100,000,000 stroops, fees 300, ledgers 6477592–6477596, estimate 10,132), new evidence hash `5d46934a…`, recomputed MATCH.
+
+### DEMO-UI — Dashboard demo and delivery
+
+- Status: DONE
+- Priority: P0
+- Sprint: S5.5
+- Dependencies: UI-01, UI-02, UI-03, UI-04, UI-05, API-01, API-02
+- Description: Demonstrate the analysis flow through the dashboard built on the dashboard track; verify the dashboard works against the real API; prepare demo screens or a video flow.
+- Acceptance criteria: The dashboard runs against the real API with real Testnet data (not fixtures presented as real). Demo screens or a video script exist. Limits and unverified parts are stated.
+- Verification: Run the dashboard against the local API and a real Testnet target; record what was checked and what was not.
+- Result: Dashboard demo documented in `docs/DEMO.md` (section 'Dashboard demo (DEMO-UI)'): run steps, an 8-step demo flow that doubles as the video outline, and screenshots `demo/screens/01-new-analysis.png`, `02-report.png`, `03-history.png`. The dashboard ran against the real local API with real Testnet data (controlled target `GB6AX3RU…RCQKL`, 2026-12-27T22:00Z–22:50Z): headless-Chrome check `demo/scripts/ui_cdp_check.mjs` 14 checks passed; `npm test` 5 passed; `npm run build` succeeded. COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI are shown (all DONE).
+- Notes / blocker: Not verified: typing the analysis into the first form (it was created via the API with the same body), Firefox/Safari, phone widths of the new panels, Claude-in-Chrome extension (not connected). No video produced, only the flow script. Controlled Testnet example, not organic activity; no Mainnet. Screenshots are a snapshot; Testnet resets can break the links.
 
 ### MODEL-05 — Sponsored-fee scenario
 
-- Status: DEFERRED
+- Status: DONE
 - Priority: P2
 - Sprint: S6.1
 - Dependencies: MODEL-03
 - Description: Add a separate plan defining accessible sponsorship prerequisites and costs.
 - Acceptance criteria: Sponsorship conditions and validation status are explicit.
 - Verification: Sponsor access and alternative cost tests.
-- Result: —
-- Notes / blocker: —
+- Result: `evaluate_sponsored` (`backend/app/core/scenarios/sponsored_fee.py`) reports actor cost, sponsor-borne fees and the no-sponsor alternative separately; `sponsor_access` None/True/False; prerequisites and `validation_status=unvalidated` explicit. Verification: `backend/tests/test_sponsored.py` 6 tests (sponsor access, no sponsor = alternative, unknown access gives no actor cost, missing base inputs, partial data, no 'verified' claim) passed. No Testnet run (nothing executed).
+- Notes / blocker: Modeling choices (reversible, mine): scope is fee sponsorship only (not reserve sponsorship); the sponsor's fees are the whole `transaction_fees` component; a sponsor's price goes through `external_service_stroops`. Library only, not wired to the API or evidence. Sponsorship feasibility was not tested on Testnet (a fee-bump was observed in DISC-03, but not a sponsor arrangement for this plan).
 
 ### MODEL-06 — New-account scenario
 
-- Status: DEFERRED
+- Status: DONE
 - Priority: P2
 - Sprint: S6.2
 - Dependencies: MODEL-03
 - Description: Calculate account setup and reserve conditions as a separate plan.
 - Acceptance criteria: Distinguish recoverable reserves from non-recoverable costs.
 - Verification: Setup-plan and cost tests.
-- Result: —
-- Notes / blocker: —
+- Result: `evaluate_new_account` (`backend/app/core/scenarios/new_account.py`) adds account creation (and trustlines for issued assets), reserves of (2 + subentries) x base reserve per account, and separates `reserve_opportunity_cost` (recoverable via merge) from `reserve_nonrecoverable` (no merge). Shared cost code gained an `ExtraCosts` hook (`compute_costs`, `evaluate_plan`); StepKind gained create_account / trustline_removal / account_merge. Verification: `backend/tests/test_new_account.py` 9 tests (reserve math native/issued, recoverable vs non-recoverable, operation counts, missing reserve/rate gives no total, merge needs consolidation, status carried, assumptions disclosed); full backend suite 113 passed. Live: only the base reserve was read from Horizon (5,000,000 stroops, ledger 6477208); no account was created.
+- Notes / blocker: Modeling choices (reversible, mine): merge-back is the default recovery path; unmerged reserve counts in full as non-recoverable; no extra fee buffer; target assumed existing. Minimum balance rule and merge preconditions unverified on Testnet. Library only; not wired to API or evidence.
 
 ### MODEL-07 — Third-party target scenario
 
-- Status: DEFERRED
+- Status: DONE
 - Priority: P2
 - Sprint: S6.3
 - Dependencies: MODEL-03
 - Description: Evaluate a separate plan where the actor does not control target funds.
 - Acceptance criteria: Assumptions and limits for non-recoverable amounts are explicit.
 - Verification: Calculation test without fund return.
-- Result: —
-- Notes / blocker: —
+- Result: `evaluate_third_party` (`backend/app/core/scenarios/third_party_target.py`): no return/consolidation steps, locked capital 0, `unrecovered_transfers` = volume x (1 - recovered_fraction) (converted for issued assets), fees per operation. Zero recovery is a disclosed assumption. Verification: `backend/tests/test_third_party.py` 7 tests (calculation without fund return, assumed-zero disclosure and partial recovery, cost above controlled-target for same observation, issued asset needs trustline count and conversion, missing fee gives no total, assumptions/limits/partial status, empty observation); full backend suite 120 passed. No Testnet run.
+- Notes / blocker: Modeling choices (reversible, mine): all transferred volume counts as spent apart from one `recovered_fraction` input; payers funded with exactly their payment sum; no reserve or account-creation costs (see new_account). Target acceptance unverified. Library only; not wired to API or evidence.
 
 ### DATA-05 — Additional contract activity adapter
 
-- Status: DEFERRED
+- Status: DONE
 - Priority: P2
 - Sprint: S6.4
 - Dependencies: DISC-03, DATA-01
 - Description: Design an adapter only for contract/event types verified during discovery.
 - Acceptance criteria: Supported scope is concrete and unknowns visible; do not claim generic contract-address support.
 - Verification: Supported contract fixture and Testnet reference.
-- Result: —
-- Notes / blocker: —
+- Result: `sac_transfers_from_operation` (`backend/app/stellar/sac_transfers.py`) parses SAC `transfer` entries of `invoke_host_function.asset_balance_changes` into `SacTransfer`; everything else is returned as `unsupported` with a reason. Verification: `backend/tests/test_sac_transfers.py` 6 tests incl. the real Testnet op `27807263246921729` saved as fixture (3.0000000 USDC, contract -> account); live run on that op parsed 1 transfer; live sample of 200 latest Testnet operations: 156 invoke ops, 106 without balance changes (unsupported), 69 transfers parsed (a null `asset_balance_changes` seen live is handled); full backend suite 126 passed.
+- Notes / blocker: Scope is SAC transfers only; custom contracts, other events and x402 remain unsupported and unverified; no generic contract-address support is claimed. Adapter is not wired into the collector or metrics: whether SAC transfers count as payments is an open decision for the user.
+
+### INT-01 — Branch integration check
+
+- Status: DONE
+- Priority: P1
+- Sprint: S7.1
+- Dependencies: —
+- Description: Record the state of `sprint-5-soroban` against `origin/main`, then (only after the user decides to integrate) reconcile them and run both test suites.
+- Acceptance criteria: A written difference list exists (features, endpoints, docs). If integration is performed, conflicts in docs/BACKLOG.md and docs/ARCHITECTURE.md are resolved without dropping any task result, and backend tests and the frontend build pass on the integrated branch.
+- Verification: `git diff` between the branches; backend `pytest`; frontend `npm test` and `npm run build` after integration.
+- Result: `origin/main` (6b5b5af: dashboard UI-01..05, `POST /analyses/{id}/sensitivity`) merged into `sprint-5-soroban` with a merge commit; conflicts only in README.md, docs/ARCHITECTURE.md and docs/ROADMAP.md (status lines), resolved by combining both sides; docs/BACKLOG.md and `backend/app/api/analyses.py` merged automatically with no task result dropped. Difference list: main had UI-01..05 (React dashboard in `frontend/`) and the sensitivity endpoint; this branch had CONTRACT-01..03, Sprint 6 library code, coverage/trace/player/comparison work, the Testnet experiment and the backend demo. Verification on the integrated branch: backend `pytest` 154 passed (152 + the 2 sensitivity tests from main); frontend `npm test` 4 passed; `npm run build` (tsc + vite) succeeded. `main` was not modified; nothing was pushed to it.
+- Notes / blocker: UI-01..05 statuses and their browser verification come from the dashboard track; here they were re-checked only by building and testing the frontend, not by re-running the browser checks. The merge into `main` itself remains the user's decision.
+
+### COV-01 — Coverage and missing-data report
+
+- Status: DONE
+- Priority: P1
+- Sprint: S7.2
+- Dependencies: DATA-02, API-01, REPORT-01
+- Description: Close the gaps in what the report says about data reach. Already present (do not rebuild): coverage status, pages fetched, records seen, partial reasons, unknown and unsupported fields, funder and fee-payer known/unknown records, source URL and collection time. Gaps to examine and fill if feasible: requested period versus the window actually examined (oldest and newest record reached), ledger range (evidence currently lists it as unknown), applied limits (page cap, per-page limit, lookup limits) and errors as structured fields, not only text.
+- Acceptance criteria: A report states the requested period, the examined window, the source, the ledger range or the fact that it is unavailable, pagination status, applied limits and encountered errors. The word complete is used only when period and pagination coverage can be verified under the collection rules; inaccessible fields are listed, never estimated.
+- Verification: Fixture tests for complete, page-capped, source-error and empty-period cases; one live Testnet check of the new fields against an independent walk.
+- Result: New `CoverageDetail` on `DataQuality` (requested period, newest/oldest record seen, stop reason, page limit, page cap, structured errors), ledger min/max and lookup limits on `RelationshipReport`, and `build_coverage_report` (`backend/app/core/coverage.py`) stored as `result.coverage_report` and included in the evidence. Already existing parts (coverage status, pages, records, partial reasons, unknown/unsupported fields, funder and fee-payer records, source, collection time) were reused, not rebuilt. Verification: `backend/tests/test_coverage.py` 7 tests (complete, ledger unavailable, ledger from lookups, source error partial with structured error, failed collection, empty period, evidence content); full suite 133 passed. Live Testnet (target `GCFMD4JC…`, 3 days, 3 transactions): status complete, stop reason reached_period_start, 1 page / 22 records, ledger range 6457020–6477479 equal to an independent per-transaction lookup, fee payers 3 known / 0 unknown.
+- Notes / blocker: 'Complete' is defined in the report itself and covers only classic payments to the target. The ledger range comes from fee lookups, so it is partial when lookups were limited. The window shows records of any type seen, not only counted payments. Not exercised live: page cap, source error and truncated lookups (fixtures only). Frontend view is COV-UI. Correction (2026-12-27, found while recording the demo): a period ending in the future used to be reported `complete`; the analysis service now marks it `partial` with the reason 'requested period ends in the future', and the report has `period_ended_at_collection` (2 new tests; suite 172 passed).
+
+### TRACE-01 — Step-by-step calculation trace data
+
+- Status: DONE
+- Priority: P1
+- Sprint: S7.3
+- Dependencies: MODEL-02, MODEL-03, REPORT-01
+- Description: Make the origin of the total traceable. Already present (do not rebuild): plan steps with operation counts, cost components with formula, inputs, intermediate values, unit, basis and missing inputs, disclosed zero assumptions, and the assumptions list in the evidence. Gaps to examine and fill: attribute operations and the fee component to each plan step; show observed fees (from fee lookups) and scenario-estimated fees as separate, labeled values with a note on why they are not like-for-like; link each component to the steps and assumptions it uses; list unknown inputs explicitly.
+- Acceptance criteria: From the report or API output a user can follow the total through steps, components, inputs and assumptions. Observed and estimated fees are separate. No unknown input appears as a silent zero.
+- Verification: Fixture tests: totals equal the sum of traced parts; missing input shown as unknown; observed fees unavailable or partial are labeled so. One live check.
+- Result: `build_trace` (`backend/app/core/trace.py`) is included in the evidence JSON as `calculation_trace`: steps with operation counts and per-step fee (ops x fee, unknown if the fee is missing), components with formula/inputs/intermediates/unit/basis plus the steps and assumptions they use, explicit unknown inputs (missing, and optional inputs assumed zero), reconciliation checks, and observed versus scenario-estimated fees as separate values with `like_for_like: false`. Existing component formulas, intermediates and assumptions were reused. Verification: `backend/tests/test_trace.py` 6 tests (components sum to total and step fees to fee component; zero assumptions listed; missing fee gives unknown not zero; observed and estimated fees separate; incomplete observed fees flagged; no scenario gives no trace); full suite 139 passed. Live Testnet (3 days, 22 transactions): components 15497 = total 15497; step fees 4600 = fee component (46 operations x 100); observed fees 2200 for 22/22 transactions, equal to an independent per-transaction sum of 2200.
+- Notes / blocker: No per-step opportunity cost is invented (it stays one whole-plan component). Observed fees cover only the target's incoming payment transactions, so they are not comparable with the whole-plan estimate. Served through the evidence endpoint only; no separate trace endpoint was added (the shared API module also changed on `origin/main`). Links from components to steps/assumptions are fixed rules in `trace.py` for the four scenario engines' component names; a new component name has no links until added. Frontend view is TRACE-UI.
+
+### PLAY-01 — Scenario player data (backend)
+
+- Status: DONE
+- Priority: P1
+- Sprint: S7.4
+- Dependencies: MODEL-01, MODEL-03
+- Description: Expose the existing scenario plan as ordered data a frontend can step through: index, step kind, description, operation count, amount if any, basis (assumed, parameter, observed) and cumulative operation count. Add a cumulative fee only when the fee parameter is known (cumulative operations x fee); otherwise report it as unknown. Step-level opportunity cost is not modeled and is reported as not available.
+- Acceptance criteria: Output is ordered and marked as assumed (hypothetical) at every step; it contains no observed transactions mixed into the steps. Unknown values are labeled unknown, not zero.
+- Verification: Fixture tests for native and issued assets, missing fee, zero payments; response matches the plan used for the total.
+- Result: `build_player` (`backend/app/core/player.py`) exposes the stored plan as ordered hypothetical steps with cumulative operations and, only when the fee is known, cumulative fees; opportunity cost per step is `not_available_per_step`. Served by new read endpoint `GET /analyses/{id}/plan` (404 unknown id, 409 no scenario) and as `scenario_player` in the evidence. Verification: `backend/tests/test_player.py` 7 tests (native steps and cumulative numbers, missing fee gives unknown not zero, issued asset trustline step and asset label, zero payments, no scenario, endpoint and evidence match the stored plan and the totals, 404/409); full suite 146 passed. No live Testnet run: the output is a pure function of the stored plan, whose inputs were live-verified in earlier tasks.
+- Notes / blocker: Decision recorded: a read endpoint plus an evidence section (not evidence only), so a frontend can load the plan without the hash document. The endpoint was added at the end of the shared API module to limit conflicts with `origin/main`, which changed the same file; INT-01 must still reconcile it. Steps are hypothetical model steps only. Frontend stepping view is PLAY-UI.
+
+### PLANCMP-01 — Scenario plan comparison library
+
+- Status: DONE
+- Priority: P2
+- Sprint: S7.5
+- Dependencies: MODEL-03, MODEL-05, MODEL-06, MODEL-07
+- Description: Compare existing scenario results on the same observation: controlled_target, sponsored_fee, new_account, third_party_target. Do not rewrite these engines. Needs an adapter because sponsored_fee returns its own result type. Each row shows plan name, version, cost, unit, data status, assumptions, validation status and missing inputs.
+- Acceptance criteria: A plan with a missing required parameter shows no cost. Results that are not directly comparable (different cost meaning, such as sponsor-borne fees or different data status) are flagged. A lower estimate is named only among compared, comparable plans, with wording that it is not a global minimum or a safety guarantee.
+- Verification: Unit tests: missing parameter, partial data, sponsor split, mixed units, only one comparable plan.
+- Result: `compare_plans` / `evaluate_plans` (`backend/app/core/plan_comparison.py`) compare controlled_target, sponsored_fee, new_account and third_party_target on one observation without changing the engines (sponsored result adapted). Rows show plan, version, cost, cost meaning, unit, data coverage, assumptions, missing inputs and validation status; missing-parameter plans show no cost; the sponsored row, different units/observations/coverage are flagged not comparable; a lowest estimate is named only among two or more comparable plans with 'among the compared plans only' wording. Verification: `backend/tests/test_plan_comparison.py` 6 tests (field coverage, sponsored not ranked, missing parameter excluded, single plan names no lowest, different observation/coverage, determinism); full suite 152 passed. No Testnet run (library over fixtures).
+- Notes / blocker: Library only; API and evidence exposure is PLANCMP-02 (needs INT-01). Modeling choices (mine, reversible): the sponsored row is never ranked; partial_data and complete rows are not mixed in one ranking. Not an optimizer and not a minimum.
+
+### PLANCMP-02 — Plan comparison output (API and evidence)
+
+- Status: DONE
+- Priority: P2
+- Sprint: S7.6
+- Dependencies: PLANCMP-01, API-01, REPORT-01, INT-01
+- Description: Expose plan comparison through the API and include it in the evidence, with the Sprint 6 scenarios reachable from an analysis (parameters supplied by the caller).
+- Acceptance criteria: Output matches PLANCMP-01 rules, is deterministic, and is part of the hashed evidence when requested. Missing parameters yield `missing_inputs`, not numbers.
+- Verification: API tests with fixtures; one live Testnet run.
+- Result: `POST /analyses/{id}/plan-comparison` evaluates the controlled_target, sponsored_fee, new_account and third_party_target engines on the analysis' stored observation with caller-supplied parameters, stores the result in the record and the evidence includes it as `plan_comparison` (hash covers it). Missing parameters give no cost; engines without parameters are listed `not_evaluated`. Verification: `backend/tests/test_plan_comparison_api.py` 4 tests (all engines on stored observation, missing parameters, evidence inclusion with a verifying hash and determinism, 404/409/422); full backend suite 158 passed. Live Testnet (target `GB6AX3RU…RCQKL`, 2026-12-27): controlled_target 10,132, new_account 13,272 (1,400 fees + 9,132 float opportunity cost + 2,740 reserve opportunity cost), third_party_target 100,000,500, sponsored_fee actor cost 9,132 listed as not comparable; lowest among compared: controlled_target; the comparison was present in the evidence.
+- Notes / blocker: Hypothetical plans on one observed activity; a lowest estimate covers only the compared plans. The stored comparison changes the evidence hash (documented). Sponsor access is user-stated, not verified. No dashboard view in the React app (see PLANCMP-UI). The live check ran on a period that had not yet ended (before the COV-01 correction), so its coverage was then reported complete; the plan numbers do not depend on that.
+
+### EXP-01 — Testnet experiment: preconditions and plan export
+
+- Status: DONE
+- Priority: P1
+- Sprint: S8.1
+- Dependencies: MODEL-01, MODEL-03, DISC-03
+- Description: Define the preconditions and the exact transaction plan of one small, controlled, native-asset controlled_target example: accounts and funding source, observation values used, scenario parameters, expected operation count and expected fees, how results will be recorded. Provide a script or export that turns the engine's plan into this list without touching the network.
+- Acceptance criteria: A reviewer can read the planned transactions, preconditions and expected numbers before anything runs. Testnet only; no real funds. Issued assets are out of scope unless added as a separate task.
+- Verification: Run the export on the example observation and compare its counts with the engine's total operations.
+- Result: `demo/scripts/exp_plan.py` converts the engine's controlled_target plan into an ordered list of 10 single-operation Testnet transactions (funding 2, payment 3, return 3, consolidation 2) and writes `demo/experiments/exp-01-plan.json`; experiment definition, preconditions, risks and the expected values recorded before execution are in `docs/EXPERIMENT.md`. Expected: 10 operations, fees 1000 stroops, locked capital 66,666,667, estimate 10,132 stroops (1000 fees + 9132 opportunity cost). Verification: the script asserts its per-kind operation counts equal the engine's steps and its transaction count equals `total_operations` (ran, passed); no network access used.
+- Notes / blocker: Observation values are illustrative, not from a real target. Nothing was executed in this task; execution is EXP-02. The opportunity-cost component has no on-chain counterpart.
+
+### EXP-02 — Testnet experiment: execute the plan
+
+- Status: DONE
+- Priority: P1
+- Sprint: S8.2
+- Dependencies: EXP-01
+- Description: Run the planned funding, payments, returns and consolidation with controlled Testnet accounts; record network, dates, transaction ids and outcomes.
+- Acceptance criteria: Every executed step has a transaction id and result recorded. Failures are recorded as failures. Only Testnet is used; throwaway keys are never stored in the repository.
+- Verification: Horizon lookup of each recorded transaction.
+- Result: `demo/scripts/exp_execute.py` ran the 10-transaction plan of `demo/experiments/exp-01-plan.json` on Stellar Testnet (Horizon https://horizon-testnet.stellar.org) with four throwaway friendbot-funded accounts (keys in memory only, never stored). Run window 2026-12-27T22:46:20Z to 22:47:43Z UTC. All 10 transactions succeeded (ledgers 6477590–6477599). Transaction ids and per-transaction Horizon facts (fee_charged, max_fee, operation_count, created_at) are in `demo/experiments/exp-02-results.json`, e.g. first funding tx `de87d2bfb120…`, last consolidation `66dad0a13f2d…` (full hashes in the file). Verification: each hash looked up on Horizon by the script and by EXP-03 independently.
+- Notes / blocker: Testnet only, one run, one example; it shows this plan ran on Testnet, not that it is minimal or works on Mainnet or with issued assets. Accounts are throwaway and will not be reused. Results file contains public keys and hashes only (checked: no secret key pattern).
+
+### EXP-03 — Testnet experiment: estimate versus observed
+
+- Status: DONE
+- Priority: P1
+- Sprint: S8.3
+- Dependencies: EXP-02, DATA-04
+- Description: Compare expected and observed operation counts and fees (`fee_charged` per transaction), explain differences, and update the scenario feasibility wording honestly.
+- Acceptance criteria: A written comparison exists with every difference explained or marked unexplained. The report states that Testnet fees are not Mainnet fees and that one working example does not show a minimum cost or cover other attacks.
+- Verification: Independent recomputation of observed totals from Horizon.
+- Result: `demo/scripts/exp_compare.py` re-fetched all 10 executed transactions and their operations from Horizon Testnet and compared them with the pre-run expectation (`demo/experiments/exp-03-comparison.json`). Operations 10 vs expected 10 (difference 0); fees 1,000 vs 1,000 stroops (0); all 10 operation types, sources, destinations and amounts matched (0 mismatches); the account balance changes (funder -200, payer0 -300, payer1 -200, target -300) sum to -1,000 = the fees, so all principal returned. The 9,132-stroop opportunity cost has no on-chain counterpart. Written comparison and limits in `docs/EXPERIMENT.md`; METHODOLOGY section 25. Feasibility note in the controlled_target engine updated to say this separate example ran but does not validate an analyzed plan; backend suite 152 passed.
+- Notes / blocker: Zero difference because every transaction had one operation and Testnet charged the base fee with no surge. The balance check assumes 10,000 XLM start balances (friendbot). One example only: no issued assets, trustlines, reserves, scale, surge, rate limits or Mainnet; Testnet fees are not Mainnet fees; not a minimum cost. Feasibility items stay `unverified` for analyzed plans.
+
+### COV-UI — Dashboard: coverage and missing-data view
+
+- Status: DONE
+- Priority: P2
+- Sprint: S9.1
+- Dependencies: COV-01, UI-03
+- Description: Show the COV-01 data in the dashboard, separate from scenario assumptions.
+- Acceptance criteria: Requested period, examined window, source, ledger range (or unavailable), pagination, limits, errors and the complete/partial/failed reason are visible; partial data is never labeled complete.
+- Verification: Browser check with complete, partial, failed and empty examples.
+- Result: `CoveragePanel` (`frontend/src/components/CoveragePanel.tsx`) in the report section 'What the collection reached': status, requested period, examined window and stop reason, pagination and limits, ledger range or 'unavailable', period-ended flag, funder and fee-payer known/unknown counts, reasons, errors, unknown and unsupported fields, kept separate from assumptions. Checked with a complete example and the missing-report state. Verification: `npm test` 5 passed (incl. the new step-clamp test), `npm run build` succeeded; headless-Chrome check `demo/scripts/ui_cdp_check.mjs` (14 checks passed, real backend + Vite dev server, real Testnet analysis of target `GB6AX3RU…RCQKL`, period 2026-12-27T22:00Z–22:50Z); `demo/scripts/ui_render_check.tsx` 7 checks passed on real API data.
+- Notes / blocker: Implemented as a plain, non-final panel added to the React dashboard (new component files, small edits in `Report.tsx`, `api/client.ts`, `styles.css`) under the user's 2026-12-28 permission for a simple UI. Not verified: Firefox/Safari, phone widths, the Claude-in-Chrome extension (not connected; plain headless Chrome used). Failed and partial examples were exercised by backend tests only, not in the browser. Correction (2026-12-28): the dashboard I had written for this task was removed; the frontend is now the one from `origin/main` (landing redesign, single light theme), and this panel was re-added on top of it. Re-verified in headless Chrome against the real local API and a real Testnet analysis (`demo/scripts/ui_cdp_check.mjs`, 14 checks passed; `npm test` 6 passed; `npm run build` ok). Not checked in a visible browser (the extension was not connected).
+
+### TRACE-UI — Dashboard: calculation trace view
+
+- Status: DONE
+- Priority: P2
+- Sprint: S9.2
+- Dependencies: TRACE-01, UI-04
+- Description: Show the trace: steps, components, formulas, inputs, observed versus estimated fees, assumptions and unknowns.
+- Acceptance criteria: A user can follow the total from the screen; unknown inputs are not shown as zero; observed and estimated fees are visibly separate.
+- Verification: Browser check with a complete result and a missing-input result.
+- Result: `TracePanel` ('How the total is built'): steps with fees, components with formula, intermediates, step and assumption links, unknown inputs, reconciliation sentence, and observed versus estimated fees shown apart with the not-like-for-like note. Checked on a complete result. Verification: `npm test` 5 passed (incl. the new step-clamp test), `npm run build` succeeded; headless-Chrome check `demo/scripts/ui_cdp_check.mjs` (14 checks passed, real backend + Vite dev server, real Testnet analysis of target `GB6AX3RU…RCQKL`, period 2026-12-27T22:00Z–22:50Z); `demo/scripts/ui_render_check.tsx` 7 checks passed on real API data.
+- Notes / blocker: Implemented as a plain, non-final panel added to the React dashboard (new component files, small edits in `Report.tsx`, `api/client.ts`, `styles.css`) under the user's 2026-12-28 permission for a simple UI. Not verified: Firefox/Safari, phone widths, the Claude-in-Chrome extension (not connected; plain headless Chrome used). The missing-input result was checked by backend tests only, not in the browser. Correction (2026-12-28): the dashboard I had written for this task was removed; the frontend is now the one from `origin/main` (landing redesign, single light theme), and this panel was re-added on top of it. Re-verified in headless Chrome against the real local API and a real Testnet analysis (`demo/scripts/ui_cdp_check.mjs`, 14 checks passed; `npm test` 6 passed; `npm run build` ok). Not checked in a visible browser (the extension was not connected).
+
+### PLAY-UI — Dashboard: scenario player
+
+- Status: DONE
+- Priority: P2
+- Sprint: S9.3
+- Dependencies: PLAY-01, UI-02
+- Description: Let the user step through the plan with previous/next controls. Observed transactions and hypothetical steps are shown separately. No animation engine is required.
+- Acceptance criteria: Every step is labeled hypothetical; first and last step behave correctly; unknown cumulative values are shown as unknown.
+- Verification: Browser check of stepping, first/last step and a missing-fee case.
+- Result: `PlayerPanel` ('The plan, step by step'): Previous/Next stepping with the hypothetical notice, per-step operations, amount, cumulative operations and fees, and 'not calculated' for step-level opportunity cost; observed transactions are not shown here. Checked in the browser: first step, Previous disabled, three Next clicks to step 4 of 4, Next disabled; unknown-fee rendering checked on real data with the fee removed. Verification: `npm test` 5 passed (incl. the new step-clamp test), `npm run build` succeeded; headless-Chrome check `demo/scripts/ui_cdp_check.mjs` (14 checks passed, real backend + Vite dev server, real Testnet analysis of target `GB6AX3RU…RCQKL`, period 2026-12-27T22:00Z–22:50Z); `demo/scripts/ui_render_check.tsx` 7 checks passed on real API data.
+- Notes / blocker: Implemented as a plain, non-final panel added to the React dashboard (new component files, small edits in `Report.tsx`, `api/client.ts`, `styles.css`) under the user's 2026-12-28 permission for a simple UI. Not verified: Firefox/Safari, phone widths, the Claude-in-Chrome extension (not connected; plain headless Chrome used). Correction (2026-12-28): the dashboard I had written for this task was removed; the frontend is now the one from `origin/main` (landing redesign, single light theme), and this panel was re-added on top of it. Re-verified in headless Chrome against the real local API and a real Testnet analysis (`demo/scripts/ui_cdp_check.mjs`, 14 checks passed; `npm test` 6 passed; `npm run build` ok). Not checked in a visible browser (the extension was not connected).
+
+### PLANCMP-UI — Dashboard: plan comparison view
+
+- Status: DONE
+- Priority: P2
+- Sprint: S9.4
+- Dependencies: PLANCMP-02, UI-04
+- Description: Show the plan comparison table with assumptions and validation status.
+- Acceptance criteria: Missing-parameter plans show no cost; non-comparable rows are flagged; the lowest-estimate wording follows PLANCMP-01.
+- Verification: Browser check with one missing-parameter plan and one non-comparable plan.
+- Result: `PlanComparisonPanel` ('Other plans on the same activity'): inputs for sponsor access, base reserve, lock days, third-party plan and recovered fraction, a table with cost, meaning, validation and missing inputs, not-compared and not-evaluated lists, and the 'among the compared plans only / not the lowest possible' wording. Checked in the browser by filling the form and submitting; a no-sponsor-stated, missing-reserve case checked on real data (plans without inputs show 'no cost reported'). Verification: `npm test` 5 passed (incl. the new step-clamp test), `npm run build` succeeded; headless-Chrome check `demo/scripts/ui_cdp_check.mjs` (14 checks passed, real backend + Vite dev server, real Testnet analysis of target `GB6AX3RU…RCQKL`, period 2026-12-27T22:00Z–22:50Z); `demo/scripts/ui_render_check.tsx` 7 checks passed on real API data.
+- Notes / blocker: Implemented as a plain, non-final panel added to the React dashboard (new component files, small edits in `Report.tsx`, `api/client.ts`, `styles.css`) under the user's 2026-12-28 permission for a simple UI. Not verified: Firefox/Safari, phone widths, the Claude-in-Chrome extension (not connected; plain headless Chrome used). Correction (2026-12-28): the dashboard I had written for this task was removed; the frontend is now the one from `origin/main` (landing redesign, single light theme), and this panel was re-added on top of it. Re-verified in headless Chrome against the real local API and a real Testnet analysis (`demo/scripts/ui_cdp_check.mjs`, 14 checks passed; `npm test` 6 passed; `npm run build` ok). Not checked in a visible browser (the extension was not connected).
+
+### API-03 — Flow endpoint decision
+
+- Status: DONE
+- Priority: P2
+- Sprint: S10.1
+- Dependencies: DATA-04, API-01, INT-01
+- Description: Decide whether `GET /analyses/{id}/flow` is needed. It is listed in ARCHITECTURE section 7 and absent on both branches; the dashboard on `origin/main` reads flow data from the analysis record. Either implement it with source-referenced observed edges and separately marked assumed steps, or correct the architecture sketch.
+- Acceptance criteria: The decision is recorded. If implemented: observed and assumed edges are separate and source links resolve. If dropped: ARCHITECTURE section 7 no longer lists it.
+- Verification: API test with fixtures, or a documentation consistency check.
+- Result: Decision: implemented rather than dropped. `GET /analyses/{id}/flow` (`backend/app/core/flow.py`) returns observed edges with source URLs, assumed edges and steps in separate lists, funders, fee payers and edge coverage with the data coverage status. Verification: `backend/tests/test_flow.py` 4 tests (observed edges have operation links; assumed edges mirror observed ones, have no links and are labeled; flow available when scenario inputs are missing; partial coverage visible; 404/409); full backend suite 162 passed. Live Testnet (target `GB6AX3RU…RCQKL`): observed edges payer0 2 payments / 66,666,667 stroops with 2 source links and payer1 1 payment / 33,333,333 with 1 link, matching the experiment transactions; 2 assumed return edges; 4 assumed steps; coverage complete.
+- Notes / blocker: My choice (reversible, recorded here): the endpoint was kept in the API. The React dashboard on this branch still reads flow data from the analysis record and does not call it. Edge list is bounded by the relationship limits (truncation flag). The live check ran on a period that had not yet ended (before the COV-01 correction); the edges and volumes are unaffected.
+
+### CONTRACT-04 — Optional attestation endpoint
+
+- Status: DONE
+- Priority: P2
+- Sprint: S10.2
+- Dependencies: CONTRACT-03, REPORT-01
+- Description: Add `POST /campaigns/{id}/attest` for authorized integration only, using the existing Python contract client and evidence rules (refuse unless evidence verifies and is complete).
+- Acceptance criteria: An unauthorized call is rejected; a partial or tampered evidence file never produces a submission; contract errors are returned as errors.
+- Verification: API tests with a fake RPC server; one Testnet run.
+- Result: `POST /campaigns/{id}/attest` (`backend/app/api/campaigns.py`): bearer-token authorized (`ATTEST_API_TOKEN`), attestor key and contract id from the environment (`ATTESTOR_SECRET_KEY`, `REWARD_GATE_CONTRACT_ID`), 503 when unconfigured, 401 on a wrong/missing token, 422 when `attestation_from_evidence` refuses (tampered, partial, failed, missing estimate), 502 with stage and tx hash on contract failure, never success. Verification: `backend/tests/test_attest_endpoint.py` 8 tests with a fake RPC server (valid submit and no secret in the response, disabled without config, unauthorized sends nothing, partial/failed/unknown analyses never submit, missing-inputs refused, tamper guard, contract errors as 502, bad inputs and bad key); suite 172 passed. Live Testnet (`demo/scripts/contract04_live.py`, contract `CBJ7DIPD…AIB3G`, real analysis of target `GB6AX3RU…RCQKL` for 2026-12-27T22:00Z–22:50Z, estimate 10,132): campaign created tx `26ac67e3…fb22`; attest without token 401; attest through the endpoint 200, tx `c85a9bb1…4e36` (cost 10,132); duplicate attestation and wrong policy hash rejected (502, simulation); claim by the beneficiary tx `8b43c951…d370` SUCCESS; second claim rejected; the attestor secret did not appear in any response.
+- Notes / blocker: Decisions (mine, reversible): token auth from the environment, key held only in the server environment (never committed or logged), policy hash supplied by the caller, 503 when unconfigured. Simple single-token authorization, no rate limiting or key rotation. The contract trusts one attestor. Testnet only. The reward in the live run (5,000 stroops) was below the attested cost; cost unit label `XLM_STROOPS` assumes the reward token's smallest unit.
+
+### HARD-01 — Restart recovery of interrupted analyses
+
+- Status: DONE
+- Priority: P1
+- Sprint: S11.1
+- Dependencies: API-02
+- Description: Analyses left in queued, collecting or analyzing when the server stopped must not stay in a non-terminal state forever. On startup mark them failed with a clear reason (an interrupted analysis is never silently re-run or shown as complete) and let the user start a new one.
+- Acceptance criteria: After a restart no analysis remains non-terminal because of the restart; the failure reason says it was interrupted; finished analyses are untouched.
+- Verification: Repository and API tests including a real restart with the SQLite file; one live uvicorn stop and start.
+- Result: `fail_interrupted()` on both repositories, called once in `create_app` (`app/main.py`): queued/collecting/analyzing records become `failed` with the error 'interrupted: the server stopped before this analysis finished; start a new analysis with the same request' and a history entry; complete/partial/failed records are untouched. Tests `tests/test_restart_recovery.py` (in-memory, and a real close and reopen of a SQLite file through `create_app`): backend suite 174 passed. Live: uvicorn analysis created, process killed with SIGKILL, record forced to `collecting`, uvicorn restarted on the same file: the record read back as failed with the reason and the startup log line was written.
+- Notes / blocker: Runs only at startup of the process that owns the store: with several workers sharing one SQLite file a starting worker would fail the others' running analyses, so the single-process deployment stays a requirement. No automatic re-run; a failure caused by an in-flight crash cannot distinguish 'crashed' from 'stopped'. The forced `collecting` state in the live check was set by a SQL update because the analysis finished in under a second.
+
+### HARD-02 — Optional API authentication
+
+- Status: DONE
+- Priority: P1
+- Sprint: S11.2
+- Dependencies: API-01
+- Description: Add an optional bearer-token check for all analysis and campaign endpoints, enabled by an environment variable, with /health open; make the dashboard development proxy able to send the token.
+- Acceptance criteria: With the variable set, requests without the right token get 401 and nothing is created; without it behavior is unchanged; the token never appears in responses or logs.
+- Verification: API tests for both modes; dashboard build; a live run through the Vite proxy with and without the token.
+- Result: Optional shared bearer token: when `API_TOKEN` is set (read per request) a middleware in `app/main.py` answers 401 with `WWW-Authenticate: Bearer` to every request except `/health` and `/campaigns/*` (which keeps its own mandatory `ATTEST_API_TOKEN`); constant-time comparison; unset means unchanged behavior. `frontend/vite.config.ts` adds the header in the dev/preview proxy when `API_TOKEN` is set in the Vite shell. Tests `tests/test_api_token.py` (4: unset, missing/wrong/non-Bearer token creates nothing and never echoes the token, correct token works, campaign route keeps its own check): backend suite 178 passed. Live (uvicorn :8012 + two Vite servers): direct without token 401, wrong token 401, right token 200, /health 200; Vite proxy with token 200, without 401; the token was not in the served page or in either log; `npm run build` succeeded.
+- Notes / blocker: One shared token, no users, roles, expiry or rate limiting; it does not replace TLS or a network boundary, and the dev proxy is not a production setup. A browser build deployed elsewhere would need a reverse proxy that adds the header; putting the token into the frontend bundle would publish it and is deliberately not done. /docs and /openapi.json are protected too when the token is set.
+
+### HARD-03 — Source resilience and rate-limit measurement
+
+- Status: DONE
+- Priority: P1
+- Sprint: S11.3
+- Dependencies: DATA-02
+- Description: Measure the rate-limit headers Horizon returns and make the client retry HTTP 429 and transient 5xx responses with bounded backoff (honoring Retry-After); when retries are exhausted it still raises an error so the analysis is partial or failed, never complete.
+- Acceptance criteria: Retry behavior is tested with a fake transport; exhausted retries raise HorizonError; the measured limits are recorded with date and endpoint.
+- Verification: Unit tests with a fake HTTP transport; a live read of the rate-limit headers.
+- Result: `HorizonClient.get_json` (`app/stellar/horizon_client.py`) retries HTTP 429/500/502/503/504, timeouts and connection errors up to 3 times with exponential delay (0.5/1/2 s), honoring a numeric Retry-After, every wait capped at 10 s; non-retryable 4xx and bad JSON fail at once; exhausted retries raise `HorizonError` (the collector already turns that into partial/failed, never complete). 7 tests in `tests/test_horizon_retry.py` with a fake transport (429 plus Retry-After, 5xx and timeout with growing delay, bounded attempts, cap, 400/404 not retried, bad JSON not retried, HTTP-date Retry-After): backend suite 186 passed. Live: a real Testnet read after the change returned records with 0 retries. Measurement recorded in `docs/DISCOVERY.md`: no rate-limit headers on either Horizon; 100 sequential requests, all 200, 15.5 s.
+- Notes / blocker: The observation is one burst on one day and proves no limit. The retry delays are my routine choice, not a documented value. No client-side throttling or concurrency limit was added (not asked). Retries multiply the worst-case time of an analysis against a failing source: up to 4 attempts per page, each up to the 30 s timeout.
+
+### HARD-04 — Verify unverified source cases
+
+- Status: DONE
+- Priority: P1
+- Sprint: S11.4
+- Dependencies: DATA-03, HARD-03
+- Description: Verify, with real data, the cases that were listed as unverified: a payment to a muxed address, an issued asset analyzed end to end, a busy address (page cap and timing), and a read-only analysis on the public network. Record what happened and fix defects found.
+- Acceptance criteria: Each case has a recorded result with evidence (transaction ids or timings); defects found are fixed or recorded; results are not generalized beyond what was run.
+- Verification: Live Testnet runs (muxed, issued asset, busy address) and a read-only public-network run; tests for any fix.
+- Result: Live runs, all through the real API code against Horizon: (a) Testnet, `demo/scripts/hard04_live.py` (record `demo/records/hard04_muxed_issued.json`): throwaway issuer/payer/target; 6 successful transactions, including a native payment to a MUXED destination (5 XLM), a native payment from a MUXED source (2 XLM) and 30 TST (issued asset, trust lines on both sides). Native analysis: 2 payments, 1 payer address, 70,000,000 stroops, the TST payment excluded as 'other_asset' — equal to the independently known 7 XLM; issued-asset analysis (TST:issuer): 1 payment, 1 payer, 300,000,000 stroops, native payments excluded. Coverage complete in both; both statuses partial only because no scenario inputs were given. (c) Public network, read-only (`demo/scripts/hard04_busy.py`, records `hard04_busy_public*.json`; the address was the most frequent native receiver in a 3,000-payment sample, shortened in the record): 3-day period, 35 pages, 7,000 records, 89.5 s, coverage complete, 2,721 payments counted; 10-day period, page cap of 50 reached (10,000 records, 82.6 s), coverage partial with the reason 'page cap of 50 reached before period start was covered', status partial. (d) The public-network runs sent only GET requests. No defect was found, so no code changed.
+- Notes / blocker: Not covered: fee refunds (none arise from classic payments, nothing was tested), Soroban-only activity, SAC transfers to the busy address, accounts with millions of operations, concurrent analyses. The busy address's counts were not independently recounted (only the Testnet cases have known expected values); for it the checks are the page cap and timing behavior. ~85 s per 7,000-10,000 records means an analysis of a busy address takes over a minute, and the dashboard shows 'collecting' meanwhile. Relationship lookups were truncated/not fully looked up on the busy address (shown as such); nothing was recorded about which part. The muxed/issued run used Testnet; the public network was only read.
+
+### HARD-05 — Dashboard form and narrow-screen checks
+
+- Status: DONE
+- Priority: P2
+- Sprint: S11.5
+- Dependencies: UI-01, DEMO-UI
+- Description: Extend the headless-browser check to fill and submit the analysis form and to view the report at a phone width.
+- Acceptance criteria: The form submission creates an analysis through the page and reaches the report; the report at 390 px wide has no horizontal overflow; failures are recorded.
+- Verification: Headless Chrome script (DevTools Protocol) against the running backend and Vite server.
+- Result: `demo/scripts/ui_form_check.mjs` (headless Chrome via the DevTools Protocol, real backend + Vite): typed the target and the From/Until fields into the form, used 'Fill example values', pressed 'Run analysis', and waited for the report: it reached `#/analysis/<id>` and showed the typed address and an estimate. Then at 390 px (mobile emulation) both the form and the full report have no horizontal page overflow (document scrollWidth 390 = clientWidth 390; no element outside a `.scroll` container extends past the viewport). The check found one real risk: the plan-comparison table was not in a scroll container, so I wrapped it in `.scroll`; the flow graph was already scrollable by design. A phone-width screenshot of the lower report was inspected. After the change: `npm test` 5 passed, `npm run build` succeeded, `ui_cdp_check.mjs` still 14/14.
+- Notes / blocker: Chrome only (emulated phone viewport, not a real device). The comparison table at phone width was not rendered with results in the phone run (only the form and the wrapper change); touch interaction, Firefox and Safari were not tested. Overflow detection ignores horizontally scrollable containers on purpose. Correction (2026-12-28): after switching to the `origin/main` frontend, `demo/scripts/ui_form_check.mjs` was updated to its labels and re-run: form fill, submit, report, and no horizontal overflow at 390 px on the form and the report all passed. The earlier plan-table scroll wrapper belonged to the removed frontend; the plan-comparison table sits in a `.scroll` wrapper.
 
 ## Update log
 
@@ -352,3 +624,7 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Sprint 0 (DISC-01..03) and Sprint 1 (DATA-01..04) completed with tests and Testnet checks; README, ARCHITECTURE, METHODOLOGY, ROADMAP and DISCOVERY updated to match. Sprint 2 not started at this entry.
 - Sprint 2 (MODEL-01..04) completed with unit tests on fixtures; no Testnet execution of a scenario plan was performed (not required by Sprint 2), so plan feasibility remains unverified. METHODOLOGY sections 11-13 document the contract, costs, status and sensitivity.
 - Sprint 3 (API-01, API-02, REPORT-01, REPORT-02) completed: analysis API with SQLite history, evidence JSON with canonical hash, comparison and follow-up questions; verified with fixture tests and live Testnet runs through uvicorn. Sprint 4 (dashboard) not started.
+- 2026-12-28 (documentation only; no product code changed): DEMO-01 split into DEMO-BE and DEMO-UI so the backend demo no longer waits for the dashboard. Added INT-01, COV-01, TRACE-01, PLAY-01, PLANCMP-01/02, EXP-01..03, COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI, API-03 and CONTRACT-04, all TODO. Existing coverage, trace and plan data were inspected first; the new records cover only the gaps. No task was marked DONE by this revision.
+- 2026-12-28 (implementation): COV-01, TRACE-01, PLAY-01, PLANCMP-01, EXP-01, EXP-02, EXP-03 and DEMO-BE completed with tests and live Testnet checks (backend suite 152 passed). Not done: INT-01 and API-03 and CONTRACT-04 (need user decisions), PLANCMP-02 (needs INT-01), DEMO-UI and the Sprint 9 dashboard items (frontend track), UI-01..05 (done only on `origin/main`).
+- 2026-12-27/28 (all remaining tasks): INT-01, PLANCMP-02, API-03, CONTRACT-04, COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI and DEMO-UI completed with tests and live Testnet/browser checks (backend suite 172 passed, frontend 5 passed). A flaw found on the way (a period ending in the future was reported complete) was fixed and the demo records re-made. DEMO-01 stays DEFERRED as superseded by DEMO-BE and DEMO-UI. Not done and not claimed: Mainnet, issued-asset end-to-end, large-address performance and rate limits, authentication beyond the single attestation token, crash recovery.
+- 2026-12-28 (Sprint 11): HARD-01..HARD-05 completed: restart recovery, optional API token, Horizon retry with bounded backoff, live checks of muxed/issued-asset/busy-address cases (Testnet, and read-only public network), form and phone-width browser checks. Backend suite 186 passed, frontend 5 passed. Still not done: Mainnet transactions, user accounts and rate limiting, resuming interrupted analyses, Firefox/Safari, real devices, a multi-process deployment.

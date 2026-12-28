@@ -1,0 +1,185 @@
+{
+ "accounts": {
+  "funder": "GBCSIEGZ2PZFMO3QK3BWNE55Y6IJL6IKMVAS46HQFF7OVTZYWQUWP2K2",
+  "payer0": "GBJTPOWCXJZM56ZYHEFTM3P4ZPVEUYGVV453A43HDEGPJGXMHRCB532F",
+  "payer1": "GCE7UYR7YN3RNUBJOMTK5UXOYZGOAU7RBWFSIWLZYPI7S3GXZ7WELEZD",
+  "target": "GB6AX3RU5CEF5S4PTDY2HKN3QUVTMT5PEA6AKGEUGGDZ3XADIJ2RCQKL"
+ },
+ "experiment": "EXP-02",
+ "finished_at": "2026-12-27T22:47:43.397413+00:00",
+ "funding": [
+  {
+   "friendbot_tx": "6f0ca4420ee093db501411284a53dfbd0daaa1f15f94369ab6d016a20626c8df",
+   "role": "funder"
+  },
+  {
+   "friendbot_tx": "038d29934ce1c88f9690819ae590101ed6e2f848225153fe18b79ebd067b5ae0",
+   "role": "payer0"
+  },
+  {
+   "friendbot_tx": "0c8f1442c6d26e2d991342324db8c31d4db6a61e66dc7e62818f6186af1fbd9a",
+   "role": "payer1"
+  },
+  {
+   "friendbot_tx": "a30bd6685e801e5210aeff6602f76a6dff9bbb14f2fc7f6c9659adc43f506d3c",
+   "role": "target"
+  }
+ ],
+ "horizon": "https://horizon-testnet.stellar.org",
+ "network": "testnet",
+ "outcome": "COMPLETE: all planned transactions succeeded",
+ "plan_file": "exp-01-plan.json",
+ "started_at": "2026-12-27T22:46:20.466413+00:00",
+ "transactions": [
+  {
+   "amount_stroops": 33333334,
+   "created_at": "2026-12-27T22:46:50Z",
+   "destination": "payer0",
+   "fee_charged_stroops": 100,
+   "hash": "de87d2bfb1208be7d5fefc6dc1e2fd281f41908457d6e97c5aedd1605660fd87",
+   "horizon_successful": true,
+   "ledger": 6477590,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 1,
+   "source": "funder",
+   "step_kind": "funding",
+   "successful": true
+  },
+  {
+   "amount_stroops": 33333333,
+   "created_at": "2026-12-27T22:46:55Z",
+   "destination": "payer1",
+   "fee_charged_stroops": 100,
+   "hash": "743bfc5dcd706f4dec7693fd19ecc836b766dac78ed8060dc68dc244317bf116",
+   "horizon_successful": true,
+   "ledger": 6477591,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 2,
+   "source": "funder",
+   "step_kind": "funding",
+   "successful": true
+  },
+  {
+   "amount_stroops": 33333334,
+   "created_at": "2026-12-27T22:47:00Z",
+   "destination": "target",
+   "fee_charged_stroops": 100,
+   "hash": "444d3f424dca1cbb56bca35a06a24398e563da3142ac78373166afd0830ec065",
+   "horizon_successful": true,
+   "ledger": 6477592,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 3,
+   "source": "payer0",
+   "step_kind": "payment",
+   "successful": true
+  },
+  {
+   "amount_stroops": 33333334,
+   "created_at": "2026-12-27T22:47:05Z",
+   "destination": "payer0",
+   "fee_charged_stroops": 100,
+   "hash": "89bd3351312d632e95d5097ef9ed33b06054b5b8c8b3d0995399e1cc308c7ad7",
+   "horizon_successful": true,
+   "ledger": 6477593,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 4,
+   "source": "target",
+   "step_kind": "return",
+   "successful": true
+  },
+  {
+   "amount_stroops": 33333333,
+   "created_at": "2026-12-27T22:47:10Z",
+   "destination": "target",
+   "fee_charged_stroops": 100,
+   "hash": "b43b46efb5d0e12a08a7cc2f2c89e203beb19c07dede093a41f550a3b9e197e0",
+   "horizon_successful": true,
+   "ledger": 6477594,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 5,
+   "source": "payer1",
+   "step_kind": "payment",
+   "successful": true
+  },
+  {
+   "amount_stroops": 33333333,
+   "created_at": "2026-12-27T22:47:15Z",
+   "destination": "payer1",
+   "fee_charged_stroops": 100,
+   "hash": "474f517a08d237cb3beeda699bd11872b9caf1e1c47493192afe387bdb1f78df",
+   "horizon_successful": true,
+   "ledger": 6477595,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 6,
+   "source": "target",
+   "step_kind": "return",
+   "successful": true
+  },
+  {
+   "amount_stroops": 33333333,
+   "created_at": "2026-12-27T22:47:20Z",
+   "destination": "target",
+   "fee_charged_stroops": 100,
+   "hash": "1ea732079f1fbb9f3f49af41087a16bc77219a2de7d05f72d87991fcb72b6be4",
+   "horizon_successful": true,
+   "ledger": 6477596,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 7,
+   "source": "payer0",
+   "step_kind": "payment",
+   "successful": true
+  },
+  {
+   "amount_stroops": 33333333,
+   "created_at": "2026-12-27T22:47:25Z",
+   "destination": "payer0",
+   "fee_charged_stroops": 100,
+   "hash": "0cedff94f8bdf6667fa934b802ad0ece30888d5dcc7b311d741090f17e542d0d",
+   "horizon_successful": true,
+   "ledger": 6477597,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 8,
+   "source": "target",
+   "step_kind": "return",
+   "successful": true
+  },
+  {
+   "amount_stroops": 33333334,
+   "created_at": "2026-12-27T22:47:30Z",
+   "destination": "funder",
+   "fee_charged_stroops": 100,
+   "hash": "4d2ef563766505ef9591ea67977e57a125b2375ad3aadf874c15959e9850ee14",
+   "horizon_successful": true,
+   "ledger": 6477598,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 9,
+   "source": "payer0",
+   "step_kind": "consolidation",
+   "successful": true
+  },
+  {
+   "amount_stroops": 33333333,
+   "created_at": "2026-12-27T22:47:35Z",
+   "destination": "funder",
+   "fee_charged_stroops": 100,
+   "hash": "66dad0a13f2da4abab9374990923db31bb00776f0719f6293a1a376f8471960f",
+   "horizon_successful": true,
+   "ledger": 6477599,
+   "max_fee_stroops": 100,
+   "operation_count": 1,
+   "seq": 10,
+   "source": "payer1",
+   "step_kind": "consolidation",
+   "successful": true
+  }
+ ]
+}

@@ -6,12 +6,15 @@ from typing import Any
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
 from app.core.comparison import compare_records
+from app.core.flow import build_flow
+from app.core.player import build_player
 from app.core.questions import generate_questions
 from app.core.scenarios.result import ScenarioResult
 from app.core.sensitivity import SensitivityResult, run_sensitivity
 from app.core.evidence import EvidenceError, build_evidence
 from app.schemas.api import AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
 from app.services.analysis_service import run_analysis, to_request
+from app.services.plan_comparison_service import ComparisonError, PlanComparisonBody, run_plan_comparison
 
 router = APIRouter(prefix="/analyses", tags=["analyses"])
 
@@ -98,3 +101,42 @@ def compare(body: CompareBody, request: Request):
     if left is None or right is None:
         raise HTTPException(status_code=404, detail="analysis not found")
     return compare_records(left, right)
+
+
+@router.get("/{analysis_id}/plan")
+def get_plan(analysis_id: str, request: Request):
+    """The scenario plan as ordered, hypothetical steps (scenario player data)."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    player = build_player((rec.result or {}).get("scenario"))
+    if player is None:
+        raise HTTPException(status_code=409, detail="analysis has no scenario plan")
+    return {"analysis_id": rec.id, "analysis_status": rec.status.value, **player}
+
+
+@router.post("/{analysis_id}/plan-comparison")
+def plan_comparison(analysis_id: str, body: PlanComparisonBody, request: Request):
+    """Compare scenario plans on this analysis' observation and store the comparison so the evidence can include it."""
+    repo = request.app.state.repo
+    rec = repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    try:
+        out = run_plan_comparison(rec, body)
+    except ComparisonError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    repo.set_result(analysis_id, {**(rec.result or {}), "plan_comparison": out})
+    return out
+
+
+@router.get("/{analysis_id}/flow")
+def get_flow(analysis_id: str, request: Request):
+    """Observed payer->target edges with source links, and separately labeled assumed edges and steps."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    flow = build_flow(rec.result)
+    if flow is None:
+        raise HTTPException(status_code=409, detail="analysis has no relationship data")
+    return {"analysis_id": rec.id, "analysis_status": rec.status.value, **flow}

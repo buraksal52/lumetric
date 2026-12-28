@@ -1,6 +1,6 @@
 # Cost-to-Fake — Roadmap
 
-Status: Plan. Phase 0 (discovery and skeleton), Phase 1 (activity analysis on Testnet data, library level) Phase 2 (scenario engine, fixture-tested, not executed on Testnet) Phase 3 (API, history, evidence, comparison) and Phase 4 (dashboard) are complete per `BACKLOG.md`. Later phases are not started; their implementation and integrations are not assumed complete.
+Status: Plan. Phases 0–4 (discovery, activity analysis, scenario engine, API and reporting, dashboard) are complete per `BACKLOG.md`; later phases are tracked task by task there. This status line can lag; `BACKLOG.md` is authoritative.
 
 ## Product direction
 
@@ -24,10 +24,22 @@ Cost-to-Fake examines existing Stellar activity and reports scenario-based estim
 | 4. Dashboard | Show all eight selected investigation sections | Phase 3 data contracts | Address-to-report workflow; distinguish observations and assumptions |
 | 5. Soroban | Optional incentive policy | Policy and analysis contracts | Testnet flow with authorization, duration, matching, and payment checks |
 | 6. Extensions | Additional scenarios and activity types | Working core | Separate plan and validation per scenario, if time allows |
+| 7. Integration and backend explainability | Reconcile branches; coverage report, calculation trace, scenario player data, plan comparison | Phase 3 interfaces; Phase 6 scenarios for comparison | Each item inspects what exists first and adds only the gaps; no UI dependency |
+| 8. Testnet scenario experiment | Execute one controlled, native-asset example of the controlled-target plan and compare it with the estimate | Phase 2 plan; Testnet access | Recorded transactions; differences explained; one example is not a minimum |
+| 9. Dashboard additions | Views for coverage, trace, scenario player and plan comparison | Phase 4 dashboard; matching Phase 7 data | Observed data and hypothetical steps shown separately |
+| 10. Optional API connections | Flow endpoint decision; attestation endpoint | Phase 3, Phase 5 | Decision recorded; optional, not needed for the core report |
 
 ## Dependencies and parallel work
 
 Once the payment data contract is stable, the pure scenario calculations may be developed. Contract unit tests may proceed before the dashboard once the data/attestation contract is agreed; end-to-end integration still requires both analysis and contract. The UI may use clearly labeled fixtures, which does not mean live data integration is complete.
+
+## Demo split
+
+The former single demo task (DEMO-01) is split. DEMO-BE (backend demo) depends only on the backend analysis and evidence path and can be delivered without any dashboard. DEMO-UI (dashboard demo) depends on the dashboard tasks. Later items (Phase 7–9) enrich a demo only if they are finished when the demo is prepared; they are not dependencies.
+
+## Order and parallel tracks
+
+Phase 7 starts with INT-01 because several later items touch the shared API module that also changed on another branch. COV-01, TRACE-01 and PLAY-01 are independent of each other and of the UI. Plan comparison (PLANCMP-01) reuses the Phase 6 engines without rewriting them. The Testnet experiment (Phase 8) needs only the Phase 2 plan and Testnet access. Phase 9 is frontend work for the dashboard track and starts after the matching backend data exists.
 
 ## MVP scope
 

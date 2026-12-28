@@ -14,12 +14,13 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable
 
-from app.schemas.analysis import (AnalysisRequest, Coverage, DataQuality, PaymentOperation)
+from app.schemas.analysis import (AnalysisRequest, Coverage, CoverageDetail, DataQuality, PaymentOperation)
 from app.stellar.horizon_client import HorizonError
 
 FetchJson = Callable[[str], dict]
 
 DEFAULT_MAX_PAGES = 50
+PAGE_LIMIT = 200  # the `limit` used in the first URL built by the service; Horizon maximum
 
 
 @dataclass
@@ -42,26 +43,35 @@ def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
     unsupported: Counter[str] = Counter()
     dupes = pages = seen = 0
     reasons: list[str] = []
+    errors: list[str] = []
+    stop = "not_started"
+    newest = oldest = None
     reached_start = exhausted = False
     url: str | None = first_url
 
     while url:
         if pages >= max_pages:
             reasons.append(f"page cap of {max_pages} reached before period start was covered")
+            stop = "page_cap"
             break
         try:
             page = fetch(url)
         except HorizonError as e:
             reasons.append(f"source error after {pages} page(s): {e}")
+            errors.append(f"source error after {pages} page(s): {e}")
+            stop = "source_error"
             break
         pages += 1
         records = page.get("_embedded", {}).get("records", [])
         if not records:
             exhausted = True
+            stop = "feed_exhausted"
             break
         for rec in records:
             seen += 1
             created = _parse_time(rec["created_at"])
+            newest = created if newest is None or created > newest else newest
+            oldest = created if oldest is None or created < oldest else oldest
             if created < period.start:
                 reached_start = True  # newest-first: all further records are older
                 excluded["before_period"] += 1
@@ -83,6 +93,7 @@ def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
             except (ValueError, KeyError) as e:
                 excluded["invalid_record"] += 1
                 reasons.append(f"invalid record {rec.get('id')}: {e}")
+                errors.append(f"invalid record {rec.get('id')}: {e}")
                 continue
             if op.asset != request.asset:
                 excluded["other_asset"] += 1
@@ -92,10 +103,12 @@ def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
                 continue
             payments[op.operation_id] = op
         if reached_start:
+            stop = "reached_period_start"
             break
         url = page.get("_links", {}).get("next", {}).get("href")
         if url is None:
             exhausted = True
+            stop = "feed_exhausted"
 
     complete = (reached_start or exhausted) and not reasons
     if not complete and not reasons:
@@ -109,6 +122,9 @@ def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
         partial_reasons=tuple(reasons),
         unknown_fields=("fee_account", "fee_charged_stroops"),
         unsupported=tuple(f"{t}: {n} operation(s) not counted" for t, n in sorted(unsupported.items())),
+        detail=CoverageDetail(requested_start=period.start, requested_end=period.end, stop_reason=stop,
+                              newest_record_at=newest, oldest_record_at=oldest, page_limit=PAGE_LIMIT,
+                              max_pages=max_pages, errors=tuple(errors)),
     )
     ordered = sorted(payments.values(), key=lambda o: (o.created_at, o.operation_id))
     return CollectionResult(ordered, quality, dict(excluded), dupes)

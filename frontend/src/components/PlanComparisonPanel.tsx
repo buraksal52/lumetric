@@ -1,0 +1,71 @@
+import { useState, type FormEvent } from "react";
+import { api, type PlanComparison } from "../api/client";
+import { units, words } from "../format";
+
+/** PLANCMP-UI: compare the available plans on this analysis' observation. Plans without inputs show no cost. */
+export function PlanComparisonPanel({ id }: { id: string }) {
+  const [sponsor, setSponsor] = useState("unknown");
+  const [reserve, setReserve] = useState("");
+  const [days, setDays] = useState("");
+  const [thirdParty, setThirdParty] = useState(true);
+  const [recovered, setRecovered] = useState("");
+  const [out, setOut] = useState<PlanComparison | null>(null);
+  const [error, setError] = useState("");
+
+  async function run(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    const body: Record<string, unknown> = { sponsored: { sponsor_access: sponsor === "unknown" ? null : sponsor === "yes" } };
+    if (reserve.trim() || days.trim()) {
+      if (reserve.trim() && !/^\d+$/.test(reserve.trim())) return setError("Base reserve: enter whole stroops.");
+      if (days.trim() && !/^\d+(\.\d+)?$/.test(days.trim())) return setError("Lock days: enter a positive number.");
+      body.new_account = { ...(reserve.trim() && { base_reserve_stroops: Number(reserve) }), ...(days.trim() && { lock_days: days.trim() }) };
+    }
+    if (thirdParty) {
+      if (recovered.trim() && !/^(0|1|0?\.\d+)(\.\d+)?$/.test(recovered.trim())) return setError("Recovered fraction: a number between 0 and 1.");
+      body.third_party = recovered.trim() ? { recovered_fraction: recovered.trim() } : {};
+    }
+    try { setOut(await api.planComparison(id, body)); } catch (err) { setOut(null); setError((err as Error).message); }
+  }
+
+  return (
+    <>
+      <p className="note">Plans are hypothetical and are evaluated on this analysis' observed activity. A plan missing an input shows no cost. This is not a search for the cheapest method.</p>
+      <form className="grid" onSubmit={run} noValidate>
+        <label>Sponsor available for fees?
+          <select value={sponsor} onChange={(e) => setSponsor(e.target.value)}><option value="unknown">not stated</option><option value="yes">yes (stated by you)</option><option value="no">no</option></select>
+        </label>
+        <label>Base reserve (stroops, new-account plan)<input inputMode="numeric" value={reserve} onChange={(e) => setReserve(e.target.value)} placeholder="e.g. 5000000" /></label>
+        <label>Lock days (new-account plan)<input inputMode="decimal" value={days} onChange={(e) => setDays(e.target.value)} /></label>
+        <label><input type="checkbox" checked={thirdParty} onChange={(e) => setThirdParty(e.target.checked)} /> Include third-party target plan</label>
+        <label>Recovered fraction (optional, 0–1)<input inputMode="decimal" value={recovered} onChange={(e) => setRecovered(e.target.value)} placeholder="blank = assume 0" /></label>
+        <button className="btn primary" type="submit">Compare plans</button>
+      </form>
+      {error && <p className="note error" role="alert">{error}</p>}
+      {out && <ComparisonView out={out} />}
+    </>
+  );
+}
+
+export function ComparisonView({ out }: { out: PlanComparison }) {
+  return (
+    <>
+
+        <div className="scroll"><table>
+          <thead><tr><th>Plan</th><th>Status</th><th>Cost</th><th>Meaning</th><th>Validation</th><th>Missing</th></tr></thead>
+          <tbody>{out.rows.map((r) => (
+            <tr key={r.plan}>
+              <td className="mono">{r.plan} v{r.version}</td>
+              <td>{words(r.status)}</td>
+              <td className="mono">{r.cost_stroops === null ? "no cost reported" : `${units(r.cost_stroops)} XLM`}</td>
+              <td>{words(r.cost_meaning)}</td>
+              <td>{r.validation}</td>
+              <td>{r.missing_inputs.map(words).join(", ") || "—"}</td>
+            </tr>))}</tbody>
+        </table></div>
+        {out.not_comparable.length > 0 && <ul className="list">{out.not_comparable.map((n) => <li key={n.plan}><b>{n.plan}</b> not compared: {n.reason}</li>)}</ul>}
+        {out.not_evaluated.length > 0 && <p className="hint">Not evaluated (no inputs given): {out.not_evaluated.map(words).join(", ")}.</p>}
+        <p className="note">{out.lowest_among_compared ? out.lowest_among_compared.statement : out.note_if_no_lowest} {out.statement}</p>
+    </>
+  );
+}

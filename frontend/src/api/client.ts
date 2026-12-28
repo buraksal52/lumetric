@@ -27,6 +27,45 @@ export type Scenario = {
   assumptions: { name: string; statement: string; basis: string }[];
   warnings: string[]; statement: string;
 };
+export type CoverageReport = {
+  status: string; reasons: string[]; complete_means: string; period_ended_at_collection: boolean | null;
+  source: { name: string; base_url?: string; collected_at?: string };
+  requested_period: { start: string; end_exclusive: string } | null;
+  examined_window: { newest_record_at: string | null; oldest_record_at: string | null; stop_reason: string; note: string } | null;
+  pagination: { pages_fetched: number; records_seen: number; page_limit: number | null; max_pages: number | null };
+  limits: { relationships: Record<string, number> }; errors: string[];
+  ledger_range: { status: string; min: number | null; max: number | null; note: string };
+  funders: { looked_up: number; observed: number; unknown: number; not_looked_up: number } | null;
+  fee_payers: { transactions_total: number; fee_known: number; fee_unknown: number; not_looked_up: number } | null;
+  unknown_fields: string[]; unsupported: string[];
+};
+export type PlayerStep = {
+  index: number; kind: string; description: string; operation_count: number; amount_stroops: number | null; amount_asset: string | null;
+  basis: string; hypothetical: boolean; cumulative_operations: number; cumulative_fee_stroops: number | null; cumulative_fee_note: string;
+};
+export type Player = {
+  status: string; step_count: number; steps: PlayerStep[]; notice: string; observed_transactions_included: boolean;
+  totals: { operations: number; fee_stroops: number | null; estimated_total_stroops: number | null; unit: string };
+};
+export type Trace = {
+  status: string; unit: string;
+  steps: { index: number; kind: string; operation_count: number; fee_stroops: number | null; fee_note: string }[];
+  components: { name: string; amount: number | null; status: string; formula: string; inputs: Record<string, string>; intermediate: Record<string, string>;
+    missing_inputs: string[]; uses_step_indexes: number[]; uses_assumptions: string[]; note: string | null }[];
+  unknown_inputs: { input: string; state: string; effect: string }[];
+  fee_comparison: { observed: { fee_charged_stroops: number; transactions_with_known_fee: number; transactions_total: number; complete: boolean } | null;
+    scenario_estimated: { fee_stroops: number | null; total_operations: number } | null; like_for_like: boolean; note: string };
+  reconciliation: { components_sum: number | null; reported_total: number | null; components_sum_equals_total: boolean | null };
+};
+export type PlanRow = {
+  plan: string; version: string; status: string; cost_stroops: number | null; cost_meaning: string; unit: string; data_coverage: string;
+  assumptions: string[]; missing_inputs: string[]; validation: string; extra: Record<string, unknown>;
+};
+export type PlanComparison = {
+  rows: PlanRow[]; comparable_plans: string[]; not_comparable: { plan: string; reason: string }[]; not_evaluated: string[];
+  lowest_among_compared: { plan: string; cost_stroops: number; among: string[]; statement: string } | null;
+  note_if_no_lowest: string | null; statement: string; observation_source: string;
+};
 export type Result = {
   source?: { base_url: string; collected_at: string };
   observations?: { activity: Activity; excluded: Record<string, number>; duplicates_dropped: number; operations: Operation[] };
@@ -34,6 +73,7 @@ export type Result = {
   relationships?: Relationships;
   scenario?: Scenario;
   incomplete_reasons?: string[];
+  coverage_report?: CoverageReport;
 };
 export type RequestBody = {
   network: "testnet" | "public"; target: string; start: string; end: string; asset: AssetRef;
@@ -89,5 +129,8 @@ export const api = {
   questions: (id: string) => request<{ questions: Question[] }>(`/analyses/${encodeURIComponent(id)}/questions`),
   evidence: (id: string) => request<unknown>(`/analyses/${encodeURIComponent(id)}/evidence`),
   sensitivity: (id: string, changes: Record<string, unknown>) => post<Sensitivity>(`/analyses/${encodeURIComponent(id)}/sensitivity`, { changes }),
+  plan: (id: string) => request<Player>(`/analyses/${encodeURIComponent(id)}/plan`),
+  trace: async (id: string) => ((await request<{ calculation_trace: Trace | null }>(`/analyses/${encodeURIComponent(id)}/evidence`)).calculation_trace),
+  planComparison: (id: string, body: unknown) => post<PlanComparison>(`/analyses/${encodeURIComponent(id)}/plan-comparison`, body),
   compare: (left_id: string, right_id: string) => post<Comparison>("/analyses/compare", { left_id, right_id }),
 };

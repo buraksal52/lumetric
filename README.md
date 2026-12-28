@@ -6,7 +6,7 @@ Cost-to-Fake is designed as a decision-support system for grant, cashback, and i
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; Sprint 2 (scenario contract, cost components, result status, sensitivity) is implemented and unit-tested on fixtures only, without any Testnet execution of a scenario plan. Sprint 3 adds the analysis API (`/analyses`, SQLite history, evidence JSON with hash, comparison, follow-up questions), verified with fixtures and live Testnet runs. Sprint 4 adds the React dashboard, checked in a browser against live Testnet data. There is no product contract yet. Per-task status lives in [docs/BACKLOG.md](docs/BACKLOG.md); discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet, performance at scale, or the reward-gate contract.
+**Status:** Sprint 0 (discovery/skeleton) and Sprint 1 (data and activity) are complete and verified against Stellar Testnet; Sprint 2 (scenario contract, cost components, result status, sensitivity) is implemented and unit-tested on fixtures. Sprint 3 adds the analysis API (`/analyses`, SQLite history, evidence JSON with hash, comparison, follow-up questions), verified with fixtures and live Testnet runs. Sprint 4 adds the React dashboard, checked in a browser against live Testnet data. Sprint 5 adds the optional reward-gate contract (campaign, attestation, claim, refund) and a Python client, verified with contract unit tests and a Testnet run. Sprint 6 adds sponsored-fee, new-account and third-party-target scenarios and a SAC-transfer adapter (library level). Later work (coverage report, calculation trace, scenario player, plan comparison, Testnet experiment, backend demo) is recorded per task in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; discovery evidence in [docs/DISCOVERY.md](docs/DISCOVERY.md). Nothing is claimed about Mainnet or performance at scale.
 
 ## Why?
 
@@ -62,7 +62,7 @@ React + Vite; FastAPI + Python; Horizon and other verified Stellar data tools as
 
 ## Setup and demo status
 
-Implemented so far (Sprints 0–3): Horizon payment collection, activity metrics and timeline, observed relationships, the controlled-target scenario with cost components, result status and sensitivity, and an API with SQLite history, evidence JSON, comparison and follow-up questions (no product contract), plus the dashboard (landing page with address input and a labelled example result; its values live in `frontend/src/example.ts` and must be replaced after a Testnet reset), input form, flow graph, timeline, data quality, cost and sensitivity, grant comparison, questions, history, evidence download). Endpoints: `POST /analyses`, `GET /analyses`, `GET /analyses/{id}`, `GET /analyses/{id}/evidence`, `GET /analyses/{id}/questions`, `POST /analyses/{id}/sensitivity`, `POST /analyses/compare`, `GET /health`. There is no authentication. Commands below were run on macOS with Python 3.12 and Node 24.
+Implemented so far (Sprints 0–3): Horizon payment collection, activity metrics and timeline, observed relationships, the controlled-target scenario with cost components, result status and sensitivity, and an API with SQLite history, evidence JSON, comparison and follow-up questions (no product contract), plus the dashboard (landing page with address input and a labelled example result; its values live in `frontend/src/example.ts` and must be replaced after a Testnet reset), input form, flow graph, timeline, data quality, cost and sensitivity, grant comparison, questions, coverage, calculation trace, scenario player, plan comparison, history, evidence download). Endpoints: `POST /analyses`, `GET /analyses`, `GET /analyses/{id}`, `GET /analyses/{id}/evidence`, `GET /analyses/{id}/questions`, `POST /analyses/{id}/sensitivity`, `POST /analyses/compare`, `GET /health`. Optional shared bearer token: set `API_TOKEN` on the backend (and in the shell running Vite, which forwards it); without it there is no authentication, so do not expose the API publicly. Analyses interrupted by a restart are marked failed at startup. Commands below were run on macOS with Python 3.12 and Node 24.
 
 ```text
 backend/     FastAPI app and tested library code:
@@ -76,7 +76,7 @@ backend/     FastAPI app and tested library code:
              app/core/evidence.py, comparison.py, questions.py  evidence JSON + hash, comparison, follow-up questions
              app/api/, services/, storage/  endpoints, analysis pipeline, in-memory and SQLite repositories
 frontend/    React + Vite dashboard (calls the API through the Vite /api proxy; API_URL overrides http://127.0.0.1:8000)
-contracts/   reward_gate skeleton (soroban-sdk 30.1.0, spike `ping` fn only; no reward logic)
+contracts/   reward_gate contract (soroban-sdk 30.1.0): campaign + deposit, attest, claim, refund; trusts one attestor
 demo/        discovery scripts (demo/scripts/disc0*.py); fixtures/ is empty
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
@@ -109,4 +109,4 @@ cargo test
 stellar contract build
 ```
 
-A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`); it is not the product contract. Demo records are not available yet.
+A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`); it is not the product contract. A backend demo with real Testnet input, evidence and operation links is described in [docs/DEMO.md](docs/DEMO.md) (records in `demo/records/`); a Testnet scenario experiment is in [docs/EXPERIMENT.md](docs/EXPERIMENT.md).

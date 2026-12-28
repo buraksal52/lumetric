@@ -12,7 +12,7 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.costs import COST_UNIT, CostBreakdown, CostParameters, compute_costs
+from app.core.costs import COST_UNIT, CostBreakdown, CostParameters, ExtraCosts, compute_costs
 from app.core.scenarios.controlled_target import (Assumption, Basis, Observations, ScenarioParameters, ScenarioPlan,
                                                   build_plan)
 from app.schemas.analysis import Coverage
@@ -53,8 +53,16 @@ def evaluate_scenario(obs: Observations, params: ScenarioParameters, cost_params
                       data_coverage: Coverage) -> ScenarioResult:
     if data_coverage is Coverage.FAILED:
         raise ValueError("data collection failed; there are no observations to evaluate")
-    plan = build_plan(obs, params)
-    costs = compute_costs(plan, cost_params)
+    return evaluate_plan(build_plan(obs, params), cost_params, data_coverage)
+
+
+def evaluate_plan(plan: ScenarioPlan, cost_params: CostParameters, data_coverage: Coverage,
+                  extra: ExtraCosts | None = None) -> ScenarioResult:
+    """Cost and status for any scenario plan (shared by all scenarios)."""
+    if data_coverage is Coverage.FAILED:
+        raise ValueError("data collection failed; there are no observations to evaluate")
+    obs = plan.observations
+    costs = compute_costs(plan, cost_params, extra)
     missing = tuple(dict.fromkeys([*plan.missing_parameters, *costs.missing_critical]))
     warnings = list(costs.warnings)
 

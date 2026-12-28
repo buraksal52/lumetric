@@ -1,0 +1,24 @@
+{
+ "coverage": "complete",
+ "error": "scenario inputs missing: lock_days, base_fee_stroops_per_operation, annual_opportunity_rate; relationship data truncated or not fully looked up",
+ "network": "public",
+ "newest_record_at": "2026-12-27T23:14:05Z",
+ "oldest_record_at": "2026-12-24T21:16:21Z",
+ "pages_fetched": 35,
+ "partial_reasons": [],
+ "payments_counted": 2721,
+ "period": [
+  "2026-12-24T23:12:30Z",
+  "2026-12-27T23:12:30Z"
+ ],
+ "read_only": true,
+ "records_seen": 7000,
+ "relationship_note": [
+  "scenario inputs missing: lock_days, base_fee_stroops_per_operation, annual_opportunity_rate",
+  "relationship data truncated or not fully looked up"
+ ],
+ "seconds": 89.5,
+ "status": "partial",
+ "stop_reason": "reached_period_start",
+ "target": "GA4UNU\u2026JDHV (shortened: an unknown third party on the public network)"
+}

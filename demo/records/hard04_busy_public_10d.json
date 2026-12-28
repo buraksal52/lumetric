@@ -1,0 +1,27 @@
+{
+ "coverage": "partial",
+ "error": "page cap of 50 reached before period start was covered; scenario inputs missing: lock_days, base_fee_stroops_per_operation, annual_opportunity_rate; relationship data truncated or not fully looked up",
+ "network": "public",
+ "newest_record_at": "2026-12-27T23:15:15Z",
+ "oldest_record_at": "2026-12-22T22:51:40Z",
+ "pages_fetched": 50,
+ "partial_reasons": [
+  "page cap of 50 reached before period start was covered"
+ ],
+ "payments_counted": 3817,
+ "period": [
+  "2026-12-17T23:14:04Z",
+  "2026-12-27T23:14:04Z"
+ ],
+ "read_only": true,
+ "records_seen": 10000,
+ "relationship_note": [
+  "page cap of 50 reached before period start was covered",
+  "scenario inputs missing: lock_days, base_fee_stroops_per_operation, annual_opportunity_rate",
+  "relationship data truncated or not fully looked up"
+ ],
+ "seconds": 82.6,
+ "status": "partial",
+ "stop_reason": "page_cap",
+ "target": "GA4UNU\u2026JDHV (shortened: an unknown third party on the public network)"
+}

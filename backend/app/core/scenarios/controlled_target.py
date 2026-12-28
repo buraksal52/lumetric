@@ -26,6 +26,9 @@ class StepKind(str, Enum):
     PAYMENT = "payment"
     RETURN = "return"
     CONSOLIDATION = "consolidation"
+    CREATE_ACCOUNT = "create_account"
+    TRUSTLINE_REMOVAL = "trustline_removal"
+    ACCOUNT_MERGE = "account_merge"
 
 
 class Basis(str, Enum):
@@ -179,7 +182,7 @@ def build_plan(obs: Observations, params: ScenarioParameters) -> ScenarioPlan:
         FeasibilityItem(item="Payer and target account availability and reserves", status="assumed",
                         note="Assumed controlled and funded; see assumptions."),
         FeasibilityItem(item="Plan executed on Testnet", status="unverified",
-                        note="No plan from this engine has been executed; a working Testnet example would not prove a minimum."),
+                        note="This plan was not executed. One separate small native-asset example (docs/EXPERIMENT.md) ran on Testnet with fees equal to the expected value; that does not validate this plan or prove a minimum."),
     )
     limitations = (
         "This is one defined plan; the cost of other plans may be lower or higher. It is not a proven global minimum.",

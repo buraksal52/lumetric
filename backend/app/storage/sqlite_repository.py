@@ -120,3 +120,13 @@ class SqliteRepository:
                 q, args = q + " WHERE target = ?", [target]
             q += " ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?"
             return [self._row(r) for r in self._db().execute(q, (*args, limit, offset)).fetchall()]
+
+    def fail_interrupted(self, reason: str) -> list[str]:
+        """Mark every non-terminal analysis failed; returns their ids. Call only at startup of the single process that owns the store."""
+        with self._lock:
+            ids = [r["id"] for r in self._db().execute(
+                "SELECT id FROM analyses WHERE status IN (?,?,?)",
+                (AnalysisStatus.QUEUED.value, AnalysisStatus.COLLECTING.value, AnalysisStatus.ANALYZING.value)).fetchall()]
+        for i in ids:
+            self.set_status(i, AnalysisStatus.FAILED, reason)
+        return ids
