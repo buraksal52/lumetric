@@ -6,6 +6,8 @@ Status: Plan. Phases 0–4 (discovery, activity analysis, scenario engine, API a
 
 Lumetric examines existing Stellar activity and reports scenario-based estimates for reproducing selected metrics. The user decides; Soroban automation is optional. An output is not proof of fraud or a guaranteed global minimum.
 
+Phases 11–13 add decision support around the existing estimate: explained metrics, a decision summary with an editable example policy, neutral findings, and a confidence label. The reward size, not the transaction fee level, is expected to drive the ratio on Stellar; the report must say so. Monte Carlo ranges, batch comparison and structural signals are intentionally deferred.
+
 ## Document responsibilities
 
 - `ROADMAP.md`: phases, ordering, dependencies, and exit criteria.
@@ -28,6 +30,9 @@ Lumetric examines existing Stellar activity and reports scenario-based estimates
 | 8. Testnet scenario experiment | Execute one controlled, native-asset example of the controlled-target plan and compare it with the estimate | Phase 2 plan; Testnet access | Recorded transactions; differences explained; one example is not a minimum |
 | 9. Dashboard additions | Views for coverage, trace, scenario player and plan comparison | Phase 4 dashboard; matching Phase 7 data | Observed data and hypothetical steps shown separately |
 | 10. Optional API connections | Flow endpoint decision; attestation endpoint | Phase 3, Phase 5 | Decision recorded; optional, not needed for the core report |
+| 11. Report and decision layer | Make the report decision-ready: glossary, decision card, findings, confidence | Phase 3–4 | Every displayed metric explained; card never decides on missing or partial data |
+| 12. Model credibility and data | Explicit acquisition cost, live network parameters, estimate vs actual on Testnet | Phase 2–3 | Parameters have visible source; feasibility validated only for tested conditions |
+| 13. Demo and delivery | Two-target synthetic demo, aligned documentation, optional shareable report | Phase 5, 11–12 | Reproducible demo with transaction references; docs match the backlog |
 
 ## Dependencies and parallel work
 
@@ -46,6 +51,8 @@ Phase 7 starts with INT-01 because several later items touch the shared API modu
 The first working data path is classic Stellar payments to a target for a selected period and asset. Dashboard scope includes flow graph; funder and fee-payer relationships; daily timeline; assumptions/data quality; sensitivity; grant comparison; follow-up questions; and analysis history. One controlled-target scenario. Soroban is optional for the core report.
 
 General contract-address activity and x402-specific identification are unverified. Sponsored-fee, new-account, and third-party-target scenarios belong in phase 6. Unsupported fields are reported as unknown/out of scope, not invented.
+
+Mainnet is read-only analysis only; the contract flow stays on Testnet. Thresholds in the decision card are an example policy, not a scientific limit.
 
 ## Delivery criteria
 

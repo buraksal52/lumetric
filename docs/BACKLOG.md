@@ -333,14 +333,14 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 ### MODEL-05 — Sponsored-fee scenario
 
 - Status: DONE
-- Priority: P2
+- Priority: P0
 - Sprint: S6.1
 - Dependencies: MODEL-03
 - Description: Add a separate plan defining accessible sponsorship prerequisites and costs.
 - Acceptance criteria: Sponsorship conditions and validation status are explicit.
 - Verification: Sponsor access and alternative cost tests.
 - Result: `evaluate_sponsored` (`backend/app/core/scenarios/sponsored_fee.py`) reports actor cost, sponsor-borne fees and the no-sponsor alternative separately; `sponsor_access` None/True/False; prerequisites and `validation_status=unvalidated` explicit. Verification: `backend/tests/test_sponsored.py` 6 tests (sponsor access, no sponsor = alternative, unknown access gives no actor cost, missing base inputs, partial data, no 'verified' claim) passed. No Testnet run (nothing executed).
-- Notes / blocker: Modeling choices (reversible, mine): scope is fee sponsorship only (not reserve sponsorship); the sponsor's fees are the whole `transaction_fees` component; a sponsor's price goes through `external_service_stroops`. Library only, not wired to the API or evidence. Sponsorship feasibility was not tested on Testnet (a fee-bump was observed in DISC-03, but not a sponsor arrangement for this plan).
+- Notes / blocker: Modeling choices (reversible, mine): scope is fee sponsorship only (not reserve sponsorship); the sponsor's fees are the whole `transaction_fees` component; a sponsor's price goes through `external_service_stroops`. Library only, not wired to the API or evidence. Sponsorship feasibility was not tested on Testnet (a fee-bump was observed in DISC-03, but not a sponsor arrangement for this plan). Priority raised from P2 to P0 (2026-12-28) because it is the Stellar-specific scenario; DEMO-02 uses it. The task itself was already DONE.
 
 ### MODEL-06 — New-account scenario
 
@@ -618,6 +618,174 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - Result: `demo/scripts/ui_form_check.mjs` (headless Chrome via the DevTools Protocol, real backend + Vite): typed the target and the From/Until fields into the form, used 'Fill example values', pressed 'Run analysis', and waited for the report: it reached `#/analysis/<id>` and showed the typed address and an estimate. Then at 390 px (mobile emulation) both the form and the full report have no horizontal page overflow (document scrollWidth 390 = clientWidth 390; no element outside a `.scroll` container extends past the viewport). The check found one real risk: the plan-comparison table was not in a scroll container, so I wrapped it in `.scroll`; the flow graph was already scrollable by design. A phone-width screenshot of the lower report was inspected. After the change: `npm test` 5 passed, `npm run build` succeeded, `ui_cdp_check.mjs` still 14/14.
 - Notes / blocker: Chrome only (emulated phone viewport, not a real device). The comparison table at phone width was not rendered with results in the phone run (only the form and the wrapper change); touch interaction, Firefox and Safari were not tested. Overflow detection ignores horizontally scrollable containers on purpose. Correction (2026-12-28): after switching to the `origin/main` frontend, `demo/scripts/ui_form_check.mjs` was updated to its labels and re-run: form fill, submit, report, and no horizontal overflow at 390 px on the form and the report all passed. The earlier plan-table scroll wrapper belonged to the removed frontend; the plan-comparison table sits in a `.scroll` wrapper.
 
+### REPORT-03 — Metric glossary
+
+- Status: TODO
+- Priority: P0
+- Sprint: S12.1
+- Dependencies: REPORT-01, UI-05
+- Description: One versioned JSON glossary. For every metric shown in the report: what it measures, how it is calculated, how to read it, and what it does NOT mean. Shown in the dashboard as a "?" panel and embedded in the evidence JSON with a glossary version.
+- Acceptance criteria: Every metric key displayed in the dashboard has a glossary entry; a missing entry fails a test. Wording never claims fraud, a real user count, a proven minimum, or a safety guarantee.
+- Verification: Coverage test over displayed metric keys; evidence hash changes when the glossary version changes; browser check of the "?" panels on a live report.
+- Result: —
+- Notes / blocker: Initial metric list: volume, payment count, unique payers, self-payments, daily series, top-payer share, funder, fee payer / fee-bump, transaction fees, capital opportunity cost, other non-recoverable, external service, estimated total, grant ratio, result status, sensitivity delta, data quality / coverage, evidence hash.
+
+### REPORT-04 — Decision summary card
+
+- Status: TODO
+- Priority: P0
+- Sprint: S12.2
+- Dependencies: MODEL-03, UI-05, REPORT-03
+- Description: Top-of-report card with one summary sentence, the reward-to-estimate ratio, the attacker net margin under the stated assumptions (reward minus estimate, same unit), the highest reward the estimate supports under the chosen policy, and a status band from configurable thresholds.
+- Acceptance criteria: Thresholds are shown as an editable example policy, not a scientific limit, and are recorded in the evidence. The card states it is decision support, not a fraud verdict. If the estimate is missing, partial, or the conversion is unverified, the card shows "cannot decide" without a color. Net margin is described as "under stated assumptions", never as certain profit.
+- Verification: Tests for each band boundary, zero reward, missing estimate, unit without conversion rate, and partial data; browser check on a live report.
+- Result: —
+- Notes / blocker: Stellar fees are small, so with the controlled-target plan the estimate is mostly fees plus capital cost; the report must say that the reward size, not the fee level, drives the ratio. Do not hide this.
+
+### REPORT-05 — Key findings
+
+- Status: TODO
+- Priority: P0
+- Sprint: S12.3
+- Dependencies: REPORT-02
+- Description: Rule-based list of 3–5 neutral findings generated only from known observations: top-payer share, self-payment share, single fee payer across several payers, shared observed funder, volume concentrated in few days.
+- Acceptance criteria: Each finding cites its observation and evidence fields. No accusation wording. No finding is produced about unknown relationships. Partial coverage is noted next to the findings.
+- Verification: Fixture tests including a banned-word check and an unknown-observation test.
+- Result: —
+- Notes / blocker: Thresholds for "high share" are policy choices; record them with the findings version.
+
+### REPORT-06 — Confidence level
+
+- Status: TODO
+- Priority: P0
+- Sprint: S12.4
+- Dependencies: MODEL-03, DATA-02
+- Description: High / Medium / Low confidence label derived from data coverage, number of missing or assumed parameters, conversion origin, and `feasibility_validated`.
+- Acceptance criteria: Partial data is never High. `feasibility_validated = false` caps the label at Medium. The label lists the reasons that lowered it.
+- Verification: Table-driven tests over coverage, parameter, conversion and feasibility combinations.
+- Result: —
+- Notes / blocker: The label describes how well the estimate is supported, not the probability of fraud.
+
+### UI-06 — Report layout
+
+- Status: TODO
+- Priority: P0
+- Sprint: S12.5
+- Dependencies: REPORT-03, REPORT-04, REPORT-05, REPORT-06
+- Description: Reorder the report: decision card, key findings and confidence on top; existing panels below as collapsible details. Each panel states which decision question it informs.
+- Acceptance criteria: A panel that does not inform the reward decision is removed or collapsed by default. Observed, assumed and missing information stay visibly separate.
+- Verification: Browser checks on complete, partial, failed and missing-input states, including 390px width.
+- Result: —
+- Notes / blocker: —
+
+### MODEL-08 — Account-acquisition cost and attacker profiles
+
+- Status: TODO
+- Priority: P0
+- Sprint: S13.1
+- Dependencies: MODEL-04, UI-04
+- Description: Make per-account acquisition cost an explicit parameter in the form and feed it into the external-service/account-acquisition component. Add low / base / high attacker profile presets built on the existing sensitivity mechanism (no Monte Carlo).
+- Acceptance criteria: Scenario version is bumped; analyses from the previous version are reported as not comparable. A zero value stays a disclosed assumption. The report states that on Stellar fee-level costs are small and the reward size drives the ratio.
+- Verification: Cost fixtures with and without acquisition cost; profile presets reproduce the same result as manual sensitivity runs; comparison warns across versions.
+- Result: —
+- Notes / blocker: Preset values are examples, labeled as such, not market data.
+
+### DATA-06 — Mainnet read-only analysis and live network parameters
+
+- Status: TODO
+- Priority: P1
+- Sprint: S13.2
+- Dependencies: DATA-02, API-01
+- Description: Allow Mainnet as a read-only analysis network. Fetch base fee and reserve from Horizon and record source and timestamp; mark each parameter as fetched or manual.
+- Acceptance criteria: The contract and attestation flow never run on Mainnet. Large addresses end `partial` with a reason. Rate-limit behavior and any source limits are recorded. Nothing is claimed beyond the addresses actually tested.
+- Verification: Live Mainnet analysis of at least one small public address with source references; partial-data run on a large address.
+- Result: —
+- Notes / blocker: The API has only an optional shared token (HARD-02) and no rate limiting; before any public hosting, decide on rate limiting and access. Mainnet history and fee-bump behavior are still unverified (see DISCOVERY and HARD-04).
+
+### MODEL-09 — Testnet plan execution and estimate vs actual
+
+- Status: TODO
+- Priority: P1
+- Sprint: S13.3
+- Dependencies: MODEL-03, DISC-03, EXP-03
+- Description: Execute a controlled-target plan on Testnet with throwaway keys (never stored) and compare actual fees and operation counts with the estimate.
+- Acceptance criteria: `feasibility_validated` becomes true only for the tested conditions and lists transaction references. Deviation between estimate and actual is reported. Batching, the 100-operation limit and reserve findings are recorded. Failures are recorded, not hidden. No minimum or generalization is claimed from one run.
+- Verification: Transaction references resolve on Horizon; the actual fee sum matches an independent sum.
+- Result: —
+- Notes / blocker: Testnet resets can invalidate references; keep the evidence file. EXP-01..EXP-03 already executed and compared one native-asset example (see `demo/experiments/`); decide what this task adds beyond them (for example the sponsored-fee plan, batching beyond one transaction, or `feasibility_validated` in the evidence) before starting.
+
+### DEMO-02 — Two-target Testnet demo
+
+- Status: TODO
+- Priority: P0
+- Sprint: S14.1
+- Dependencies: DEMO-BE, DEMO-UI, REPORT-04, UI-06
+- Description: Create two Testnet targets with the same volume: one with several independently funded payers, one with self-generated volume and sponsored fees. Show that the same volume gives different reports. If the contract flow exists, show it separately.
+- Acceptance criteria: The data is labeled synthetic on screen and in the README. Scripts are reproducible and transaction references are listed. A screen recording exists.
+- Verification: Clean-environment run of the scripts; compare both reports and their evidence hashes.
+- Result: —
+- Notes / blocker: Sponsored-fee evidence needs a verified fee payer different from the payers (see DISCOVERY, fee-bump fields). MODEL-05 and the contract flow (CONTRACT-01..03) are implemented.
+
+### DOC-01 — Naming and documentation alignment
+
+- Status: TODO
+- Priority: P0
+- Sprint: S14.2
+- Dependencies: DEMO-02
+- Description: Use one product name in repository, README, docs and UI. Update README, ROADMAP, BACKLOG, ARCHITECTURE and METHODOLOGY to match reality. Add METHODOLOGY sections for the decision card, findings, confidence level and glossary. Add an "intentionally not done" list.
+- Acceptance criteria: No document claims more than the backlog verifies. Names are consistent. The not-done list matches the DEFERRED items.
+- Verification: Read-through against BACKLOG; search for the old names.
+- Result: —
+- Notes / blocker: The product name is Lumetric; the former name was removed from the repository files on 2026-12-28 (only the descriptive phrase "cost to fake" remains in dashboard copy). The repository and folder are already named lumetric.
+
+### REPORT-07 — Shareable report view
+
+- Status: TODO
+- Priority: P2
+- Sprint: S14.3
+- Dependencies: REPORT-01, UI-06
+- Description: Read-only report view or print layout that shows the analysis and its evidence hash.
+- Acceptance criteria: The view shows limitations and the hash disclaimer. Access rules are documented.
+- Verification: Open the view for complete and partial analyses.
+- Result: —
+- Notes / blocker: Only an optional shared token exists; decide access before exposing it.
+
+### MODEL-10 — Monte Carlo ranges
+
+- Status: DEFERRED
+- Priority: P2
+- Sprint: S15.1
+- Dependencies: MODEL-08
+- Description: Sample parameter distributions to show a cost range.
+- Acceptance criteria: Distributions and seed are recorded; results are reproducible.
+- Verification: Same seed gives the same result.
+- Result: —
+- Notes / blocker: Deferred: attacker profiles already cover the range; added complexity does not change the reward decision.
+
+### REPORT-08 — Batch comparison of addresses
+
+- Status: DEFERRED
+- Priority: P2
+- Sprint: S15.2
+- Dependencies: REPORT-04
+- Description: Analyze several addresses and rank them by reward-to-estimate ratio.
+- Acceptance criteria: Incompatible analyses are not ranked together.
+- Verification: Compatible and incompatible batch tests.
+- Result: —
+- Notes / blocker: Deferred: scope and demo time.
+
+### DATA-07 — Structural signals panel
+
+- Status: DEFERRED
+- Priority: P2
+- Sprint: S15.3
+- Dependencies: DATA-04
+- Description: Payer clusters, amount roundness, return-loop and time-of-day signals as supporting information.
+- Acceptance criteria: Signals are never presented as a verdict.
+- Verification: Fixture tests with and without the pattern.
+- Result: —
+- Notes / blocker: Deferred: risks turning the product into labeling wallets.
+
 ## Update log
 
 - Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.
@@ -628,3 +796,4 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 - 2026-12-28 (implementation): COV-01, TRACE-01, PLAY-01, PLANCMP-01, EXP-01, EXP-02, EXP-03 and DEMO-BE completed with tests and live Testnet checks (backend suite 152 passed). Not done: INT-01 and API-03 and CONTRACT-04 (need user decisions), PLANCMP-02 (needs INT-01), DEMO-UI and the Sprint 9 dashboard items (frontend track), UI-01..05 (done only on `origin/main`).
 - 2026-12-27/28 (all remaining tasks): INT-01, PLANCMP-02, API-03, CONTRACT-04, COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI and DEMO-UI completed with tests and live Testnet/browser checks (backend suite 172 passed, frontend 5 passed). A flaw found on the way (a period ending in the future was reported complete) was fixed and the demo records re-made. DEMO-01 stays DEFERRED as superseded by DEMO-BE and DEMO-UI. Not done and not claimed: Mainnet, issued-asset end-to-end, large-address performance and rate limits, authentication beyond the single attestation token, crash recovery.
 - 2026-12-28 (Sprint 11): HARD-01..HARD-05 completed: restart recovery, optional API token, Horizon retry with bounded backoff, live checks of muxed/issued-asset/busy-address cases (Testnet, and read-only public network), form and phone-width browser checks. Backend suite 186 passed, frontend 5 passed. Still not done: Mainnet transactions, user accounts and rate limiting, resuming interrupted analyses, Firefox/Safari, real devices, a multi-process deployment.
+- 2026-12-28 (documentation only; no product code changed): Sprint 12–15 added: report and decision layer (REPORT-03..06, UI-06), model credibility and data (MODEL-08, DATA-06, MODEL-09), demo and delivery (DEMO-02, DOC-01, REPORT-07); Monte Carlo (MODEL-10), batch comparison (REPORT-08) and structural signals (DATA-07) deferred. Their task records say S7–S10 in an earlier draft; they were renumbered S12–S15 because Sprints 7–11 already exist. DEMO-02 depends on DEMO-BE and DEMO-UI (DEMO-01 was split). MODEL-05 priority raised to P0. No new task was marked DONE.

@@ -624,6 +624,183 @@ Each subsprint targets one observable outcome. BACKLOG.md is the single source f
 
 **Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `HARD-05`.
 
+## Sprint 12 — Report and decision layer
+
+### S12.1 — Metric glossary (REPORT-03)
+
+**Goal and tasks:** Add a versioned glossary (what it measures, how it is calculated, how to read it, what it does not mean) for every displayed metric; show it in the dashboard and embed it in the evidence JSON.
+
+**Dependencies:** REPORT-01, UI-05
+
+**Acceptance criteria:** Every displayed metric has an entry; no entry claims fraud, a user count, a minimum or safety.
+
+**Verification:** Coverage test over displayed metric keys; evidence hash changes with the glossary version; browser check.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `REPORT-03`.
+
+### S12.2 — Decision summary card (REPORT-04)
+
+**Goal and tasks:** Add a top-of-report card: summary sentence, reward-to-estimate ratio, attacker net margin under assumptions, supported reward ceiling, and a status band from editable example thresholds.
+
+**Dependencies:** MODEL-03, UI-05, REPORT-03
+
+**Acceptance criteria:** Thresholds are labeled as an example policy and recorded in the evidence; missing or partial estimates show "cannot decide"; the card is not a fraud verdict.
+
+**Verification:** Band boundary, zero reward, missing estimate, unit-without-rate and partial-data tests.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `REPORT-04`.
+
+### S12.3 — Key findings (REPORT-05)
+
+**Goal and tasks:** Generate 3–5 neutral, rule-based findings from known observations only.
+
+**Dependencies:** REPORT-02
+
+**Acceptance criteria:** Each finding cites its observation and evidence fields; no accusations; nothing about unknown relationships.
+
+**Verification:** Fixture tests with banned-word and unknown-observation checks.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `REPORT-05`.
+
+### S12.4 — Confidence level (REPORT-06)
+
+**Goal and tasks:** Derive High/Medium/Low from coverage, missing or assumed parameters, conversion origin and `feasibility_validated`, and list the reasons.
+
+**Dependencies:** MODEL-03, DATA-02
+
+**Acceptance criteria:** Partial data is never High; unvalidated feasibility caps at Medium.
+
+**Verification:** Table-driven combination tests.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `REPORT-06`.
+
+### S12.5 — Report layout (UI-06)
+
+**Goal and tasks:** Reorder the report: decision card, findings and confidence first; existing panels as collapsible details.
+
+**Dependencies:** REPORT-03, REPORT-04, REPORT-05, REPORT-06
+
+**Acceptance criteria:** Panels that do not inform the reward decision are removed or collapsed; observed, assumed and missing stay separate.
+
+**Verification:** Browser checks on complete, partial, failed and missing-input states, including 390px width.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `UI-06`.
+
+## Sprint 13 — Model credibility and data
+
+### S13.1 — Account-acquisition cost and attacker profiles (MODEL-08)
+
+**Goal and tasks:** Add per-account acquisition cost as an explicit parameter and low/base/high profile presets using the existing sensitivity mechanism.
+
+**Dependencies:** MODEL-04, UI-04
+
+**Acceptance criteria:** Scenario version is bumped and older analyses are flagged not comparable; zero stays a disclosed assumption; the report states that the reward size drives the ratio on Stellar.
+
+**Verification:** Cost fixtures with and without acquisition cost; presets match manual sensitivity runs.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `MODEL-08`.
+
+### S13.2 — Mainnet read-only and live network parameters (DATA-06)
+
+**Goal and tasks:** Allow Mainnet read-only analysis and fetch base fee and reserve from Horizon with source and timestamp.
+
+**Dependencies:** DATA-02, API-01
+
+**Acceptance criteria:** No contract flow on Mainnet; large addresses end partial with a reason; limits recorded; nothing claimed beyond tested addresses.
+
+**Verification:** Live Mainnet analysis of a small public address; partial run on a large address.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `DATA-06`.
+
+### S13.3 — Testnet plan execution and estimate vs actual (MODEL-09)
+
+**Goal and tasks:** Execute a controlled-target plan on Testnet with throwaway keys and compare actual fees and operations with the estimate.
+
+**Dependencies:** MODEL-03, DISC-03, EXP-03
+
+**Acceptance criteria:** `feasibility_validated` is true only for tested conditions with transaction references; deviation is reported; no minimum is claimed.
+
+**Verification:** References resolve on Horizon; actual fee sum equals an independent sum.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `MODEL-09`.
+
+## Sprint 14 — Demo and delivery
+
+### S14.1 — Two-target Testnet demo (DEMO-02)
+
+**Goal and tasks:** Build two synthetic Testnet targets with equal volume and different structure; show the different reports; show the contract flow separately if available.
+
+**Dependencies:** DEMO-BE, DEMO-UI, REPORT-04, UI-06
+
+**Acceptance criteria:** Data labeled synthetic; scripts reproducible; transaction references listed; recording exists.
+
+**Verification:** Clean-environment script run; compare reports and evidence hashes.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `DEMO-02`.
+
+### S14.2 — Naming and documentation alignment (DOC-01)
+
+**Goal and tasks:** One product name everywhere; update README, ROADMAP, BACKLOG, ARCHITECTURE and METHODOLOGY; add an "intentionally not done" list.
+
+**Dependencies:** DEMO-02
+
+**Acceptance criteria:** No document claims more than the backlog verifies; names are consistent.
+
+**Verification:** Read-through against BACKLOG; search for old names.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `DOC-01`.
+
+### S14.3 — Shareable report view (REPORT-07)
+
+**Goal and tasks:** Read-only report view or print layout with limitations and evidence hash.
+
+**Dependencies:** REPORT-01, UI-06
+
+**Acceptance criteria:** Limitations and hash disclaimer are visible; access rules documented.
+
+**Verification:** Open for complete and partial analyses.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `REPORT-07`.
+
+## Sprint 15 — Deferred ideas: only if time remains
+
+### S15.1 — Monte Carlo ranges (MODEL-10)
+
+**Goal and tasks:** Sample parameter distributions to show a cost range.
+
+**Dependencies:** MODEL-08
+
+**Acceptance criteria:** Distributions and seed are recorded; results reproducible.
+
+**Verification:** Same seed gives the same result.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `MODEL-10`.
+
+### S15.2 — Batch comparison of addresses (REPORT-08)
+
+**Goal and tasks:** Analyze several addresses and rank them by reward-to-estimate ratio.
+
+**Dependencies:** REPORT-04
+
+**Acceptance criteria:** Incompatible analyses are not ranked together.
+
+**Verification:** Compatible and incompatible batch tests.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `REPORT-08`.
+
+### S15.3 — Structural signals panel (DATA-07)
+
+**Goal and tasks:** Supporting signals (payer clusters, amount roundness, return loops, time of day).
+
+**Dependencies:** DATA-04
+
+**Acceptance criteria:** Signals are never presented as a verdict.
+
+**Verification:** Fixture tests with and without the pattern.
+
+**Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `DATA-07`.
+
+
 ## Agent task template
 
 Implement [subsprint] in `SPRINTS.md`. First read README, architecture, methodology, and [backlog ID]; preserve existing changes. Stay within this subsprint. Verify acceptance criteria and update the BACKLOG item with evidence and limitations. Report changed files, actual verification, and remaining blockers.
