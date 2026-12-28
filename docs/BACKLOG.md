@@ -668,15 +668,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### UI-06 — Report layout
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S12.5
 - Dependencies: REPORT-03, REPORT-04, REPORT-05, REPORT-06
 - Description: Reorder the report: decision card, key findings and confidence on top; existing panels below as collapsible details. Each panel states which decision question it informs.
 - Acceptance criteria: A panel that does not inform the reward decision is removed or collapsed by default. Observed, assumed and missing information stay visibly separate.
 - Verification: Browser checks on complete, partial, failed and missing-input states, including 390px width.
-- Result: —
-- Notes / blocker: —
+- Result: `frontend/src/components/Report.tsx` reordered: decision card, key findings and confidence first; below them a jump bar and nine collapsible details (`Detail`, class `fold`): known/assumed/missing and cost start open, flow, timeline, coverage, trace, plan steps, plan comparison and follow-up questions start collapsed. Every panel, top and detail, shows "Helps answer: <question>". The client-side "Against the grant" panel and `GrantComparison.tsx` were removed because the decision card replaces it (the `grantRatio` helper and its tests stay). A jump chip opens its collapsed detail. For a failed analysis only the failure, known/assumed/missing and coverage are shown: no decision card, findings, confidence or cost. A long unbroken parameter name in the decision text overflowed at 390 px; `overflow-wrap: anywhere` fixed it. Verification (headless Chrome against the real local API and real Testnet analyses): `demo/scripts/ui_states_check.mjs` (new, 13 checks passed) covers complete, partial (period ends in the future), missing inputs (no costs given) and failed (a second backend with Horizon unreachable) at desktop and 390 px with all details open; `ui_cdp_check.mjs` (order, default-open set, question lines, chip opens a detail, 33 checks) and `ui_form_check.mjs` also pass. `demo/screens/*.png` were retaken.
+- Notes / blocker: — Limits: headless Chrome only, emulated phone width (not a real device); the failed state was produced by pointing a backend at an unreachable Horizon, not by a real Horizon outage. Which panels count as informing the reward decision (open by default) is my choice; the user can open any panel. The retaken screenshot shows the stored decision of the demo analysis (a 0.0015 XLM reward, caution band) from the local database.
 
 ### MODEL-08 — Account-acquisition cost and attacker profiles
 

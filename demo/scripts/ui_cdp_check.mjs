@@ -29,6 +29,24 @@ try {
   await sleep(2500);
   let t = await text();
   check("report page loaded with data", t.includes("Where the money moved") && t.includes("3") );
+  // UI-06: layout. Decision card, findings and confidence first; details below, only decision-relevant ones open by default.
+  const layout = await js(`(()=>{try{const top=(id)=>document.getElementById(id)?.getBoundingClientRect().top+scrollY;
+    const open=Object.fromEntries([...document.querySelectorAll('section.fold')].map((s)=>[s.id,s.querySelector('details').open]));
+    const asks=[...document.querySelectorAll('section.fold summary .asks, #decision .asks, #findings .asks, #confidence .asks')].map((e)=>e.innerText);
+    return {order:[top('decision'),top('findings'),top('confidence'),top('data-quality')], open, asks, grant:!!document.getElementById('grant')}}catch(e){return {err:String(e)}}})()`);
+  if (layout.err) console.log(layout.err);
+  check("order: decision card, findings, confidence, then details", layout.order.every((v, i, a) => i === 0 || v > a[i - 1]), JSON.stringify(layout.order));
+  const openIds = Object.entries(layout.open).filter(([, v]) => v).map(([k]) => k).sort().join(",");
+  check("only the decision-relevant details start open", openIds === "cost,data-quality" && Object.keys(layout.open).length >= 8, openIds);
+  check("every panel states the question it informs", layout.asks.length === 3 + Object.keys(layout.open).length && layout.asks.every((a) => /Helps answer: .*\?$/.test(a)), JSON.stringify(layout.asks.filter((a) => !/\?$/.test(a))));
+  check("the duplicate client-side grant panel is gone", layout.grant === false);
+  await js("document.querySelectorAll('section.fold details').forEach((d) => (d.open = true))");
+  await sleep(600);
+  t = await text();
+  check("jump chip opens a collapsed detail", await (async () => { await js("document.querySelectorAll('section.fold details').forEach((d) => (d.open = false))"); await js("[...document.querySelectorAll('.jump .chip')].find((b) => b.textContent === 'Trace').click()"); await sleep(300); return js("document.querySelector('#trace details').open"); })());
+  await js("document.querySelectorAll('section.fold details').forEach((d) => (d.open = true))");
+  await sleep(500);
+  t = await text();
   check("coverage panel", t.includes("What the collection reached") && t.includes("Ledger range: 6477592") && t.includes("Period ended when collected: yes"));
   check("trace panel", t.includes("How the total is built") && t.includes("All steps are hypothetical") && t.includes("300 stroops over 3 of 3 transactions"), "");
   // REPORT-03: every "?" button opens a glossary panel with all four parts and no missing entry

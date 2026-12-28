@@ -11,17 +11,43 @@ import { FindingsPanel } from "./FindingsPanel";
 import { FlowGraph } from "./FlowGraph";
 import { FollowUpQuestions } from "./FollowUpQuestions";
 import { Help } from "./Help";
-import { GrantComparison } from "./GrantComparison";
 import { PlanComparisonPanel } from "./PlanComparisonPanel";
 import { PlayerPanel } from "./PlayerPanel";
 import { Reveal } from "./motion";
+import type { ReactNode } from "react";
 import { RelationshipSummary } from "./RelationshipSummary";
 import { SensitivityPanel } from "./SensitivityPanel";
 import { TracePanel } from "./TracePanel";
 
 const STAGES = ["queued", "collecting", "analyzing", "done"];
-const SECTIONS = ["Flow", "Timeline", "Data quality", "Coverage", "Cost", "Trace", "Player", "Plans", "Grant", "Questions"];
-const anchor = (s: string) => s.toLowerCase().replace(" ", "-");
+/** UI-06: the details below the decision card. Each says which question it informs; only those that bear on the reward decision start open. */
+const DETAILS: { id: string; chip: string }[] = [
+  { id: "data-quality", chip: "Known, assumed, missing" }, { id: "cost", chip: "Cost" }, { id: "flow", chip: "Flow" }, { id: "timeline", chip: "Timeline" },
+  { id: "coverage", chip: "Coverage" }, { id: "trace", chip: "Trace" }, { id: "player", chip: "Plan steps" }, { id: "plans", chip: "Plans" }, { id: "questions", chip: "Questions" },
+];
+
+function Asks({ children }: { children: ReactNode }) {
+  return <p className="asks">Helps answer: {children}</p>;
+}
+
+function Detail({ id, title, asks, help, open = false, children }: { id: string; title: string; asks: string; help?: string; open?: boolean; children: ReactNode }) {
+  return (
+    <Reveal id={id} className="panel fold">
+      <details open={open}>
+        <summary><h2>{title}</h2><span className="asks">Helps answer: {asks}</span></summary>
+        {help && <p className="help-row"><Help k={help} /></p>}
+        {children}
+      </details>
+    </Reveal>
+  );
+}
+
+function jump(id: string) {
+  const el = document.getElementById(id);
+  const d = el?.querySelector("details");
+  if (d) d.open = true;
+  el?.scrollIntoView({ behavior: "smooth" });
+}
 
 export function Report({ id }: { id: string }) {
   const [rec, setRec] = useState<Analysis | null>(null);
@@ -58,6 +84,7 @@ export function Report({ id }: { id: string }) {
   const unit = assetLabel(asset);
   const activity = result?.observations?.activity;
   const sc = result?.scenario;
+  const failedRun = rec.status === "failed";
 
   return (
     <>
@@ -82,26 +109,32 @@ export function Report({ id }: { id: string }) {
 
       {done && result && (
         <main className="page">
-          <Reveal id="decision" className="panel"><h2>Reward against the estimate</h2><DecisionCard id={rec.id} initial={result.decision} /></Reveal>
-          <Reveal id="confidence" className="panel"><h2>How well the estimate is supported</h2><ConfidencePanel id={rec.id} /></Reveal>
-          <Reveal id="findings" className="panel"><h2>Key findings</h2><FindingsPanel id={rec.id} /></Reveal>
-          {activity && <nav className="jump">{SECTIONS.map((s) => <button key={s} className="chip" onClick={() => document.getElementById(anchor(s))?.scrollIntoView({ behavior: "smooth" })}>{s}</button>)}</nav>}
-          {activity && (
-            <Reveal id="flow" className="panel">
-              <h2>Where the money moved</h2>
-              <FlowGraph result={result} target={req.target} unit={unit} />
-              {result.relationships && <RelationshipSummary rel={result.relationships} />}
-            </Reveal>
-          )}
-          {activity && <Reveal id="timeline" className="panel"><h2>Day by day<Help k="daily_series" /></h2><ActivityTimeline activity={activity} unit={unit} partial={result.data_quality?.coverage !== "complete"} /></Reveal>}
-          <Reveal id="data-quality" className="panel"><h2>What we know, assume and miss<Help k="data_quality" /></h2><DataQualityPanel result={result} /></Reveal>
-          <Reveal id="coverage" className="panel"><h2>What the collection reached<Help k="data_quality" /></h2><CoveragePanel report={result.coverage_report} /></Reveal>
-          {sc && <Reveal id="cost" className="panel"><h2>What imitating it would cost<Help k="estimated_total" /></h2><SensitivityPanel id={rec.id} scenario={sc} /></Reveal>}
-          {sc && <Reveal id="trace" className="panel"><h2>How the total is built</h2><TracePanel id={rec.id} /></Reveal>}
-          {sc && <Reveal id="player" className="panel"><h2>Step through the plan</h2><PlayerPanel id={rec.id} /></Reveal>}
-          {activity && <Reveal id="plans" className="panel"><h2>Compare plans</h2><PlanComparisonPanel id={rec.id} /></Reveal>}
-          {sc && <Reveal id="grant" className="panel"><h2>Against the grant<Help k="grant_ratio" /></h2><GrantComparison estimate={sc.estimated_total_stroops} partial={sc.status !== "complete"} /></Reveal>}
-          <Reveal id="questions" className="panel"><h2>Questions worth asking</h2><FollowUpQuestions id={rec.id} /></Reveal>
+          {!failedRun && <>
+            <Reveal id="decision" className="panel"><h2>Reward against the estimate</h2><Asks>Is the reward large compared with the cost of imitating this activity?</Asks><DecisionCard id={rec.id} initial={result.decision} /></Reveal>
+            <Reveal id="findings" className="panel"><h2>Key findings</h2><Asks>What stands out in the observed payments?</Asks><FindingsPanel id={rec.id} /></Reveal>
+            <Reveal id="confidence" className="panel"><h2>How well the estimate is supported</h2><Asks>How far can the estimate be relied on?</Asks><ConfidencePanel id={rec.id} /></Reveal>
+          </>}
+          <nav className="jump" aria-label="Details">{DETAILS.filter((d) => !failedRun || ["data-quality", "coverage"].includes(d.id)).filter((d) => (d.id !== "flow" && d.id !== "timeline" && d.id !== "plans") || activity).filter((d) => !["cost", "trace", "player"].includes(d.id) || sc).map((d) => <button key={d.id} className="chip" onClick={() => jump(d.id)}>{d.chip}</button>)}</nav>
+          <Detail id="data-quality" title="What we know, assume and miss" asks="What is measured, what is assumed and what is missing behind the numbers above?" help="data_quality" open>
+            <DataQualityPanel result={result} />
+          </Detail>
+          {!failedRun && sc && <Detail id="cost" title="What imitating it would cost" asks="What does the estimate consist of, and how sensitive is it to the assumptions?" help="estimated_total" open>
+            <SensitivityPanel id={rec.id} scenario={sc} />
+          </Detail>}
+          {!failedRun && activity && <Detail id="flow" title="Where the money moved" asks="Do the payments come from many separate addresses or from a few linked ones?">
+            <FlowGraph result={result} target={req.target} unit={unit} />
+            {result.relationships && <RelationshipSummary rel={result.relationships} />}
+          </Detail>}
+          {!failedRun && activity && <Detail id="timeline" title="Day by day" asks="Is the activity steady or concentrated in a few days?" help="daily_series">
+            <ActivityTimeline activity={activity} unit={unit} partial={result.data_quality?.coverage !== "complete"} />
+          </Detail>}
+          <Detail id="coverage" title="What the collection reached" asks="Does the data cover the whole period and all supported payments?" help="data_quality">
+            <CoveragePanel report={result.coverage_report} />
+          </Detail>
+          {!failedRun && sc && <Detail id="trace" title="How the total is built" asks="How was the estimated total calculated, step by step?"><TracePanel id={rec.id} /></Detail>}
+          {!failedRun && sc && <Detail id="player" title="Step through the plan" asks="What would the hypothetical imitation plan do?"><PlayerPanel id={rec.id} /></Detail>}
+          {!failedRun && activity && <Detail id="plans" title="Compare plans" asks="Would a different plan change the estimate?"><PlanComparisonPanel id={rec.id} /></Detail>}
+          {!failedRun && <Detail id="questions" title="Questions worth asking" asks="What should be asked of the address's operator next?"><FollowUpQuestions id={rec.id} /></Detail>}
           <p className="hint">Analysis {rec.id} · {words(rec.status)} · created {stamp(rec.created_at)}. This report supports a decision; it is not a fraud verdict.</p>
         </main>
       )}
