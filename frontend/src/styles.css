@@ -243,3 +243,10 @@ tbody tr:hover, tr.picked { background: var(--tint); }
 .band.caution { background: var(--tint); border: 1px solid var(--accent); color: var(--text); }
 .band.outside_policy { background: var(--text); border: 1px solid var(--text); color: var(--surface); }
 .decision .metrics { margin: 12px 0; }
+
+/* REPORT-05: key findings */
+.findings { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.findings li { border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px; background: var(--surface); }
+.findings li.flagged { border-left: 4px solid var(--accent); background: var(--tint); }
+.findings p { margin: 4px 0; }
+.findings small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }

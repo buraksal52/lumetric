@@ -94,6 +94,11 @@ export type Decision = {
   estimate_stroops: number | null; reward_xlm_stroops: number | null; ratio: string | null; ratio_percent: string | null;
   net_margin_stroops: number | null; net_margin_statement?: string; supported_reward_ceiling_stroops: number | null;
 };
+export type Finding = { id: string; glossary: string; flagged: boolean; text: string; values: Record<string, string | number>; evidence: string[] };
+export type Findings = {
+  version: string; coverage: string | null; coverage_note: string | null; findings: Finding[]; limits: string[];
+  thresholds: Record<string, string>;
+};
 export type DecisionBody = { reward_amount: string; reward_unit: string; xlm_per_unit?: string; policy?: { acceptable_ratio: string; caution_ratio: string } };
 export type Question = { id: string; kind: string; observation: string; question: string; evidence: string[] };
 export type Sensitivity = {
@@ -144,6 +149,7 @@ export const api = {
   trace: async (id: string) => ((await request<{ calculation_trace: Trace | null }>(`/analyses/${encodeURIComponent(id)}/evidence`)).calculation_trace),
   planComparison: (id: string, body: unknown) => post<PlanComparison>(`/analyses/${encodeURIComponent(id)}/plan-comparison`, body),
   decision: (id: string, body: DecisionBody) => post<Decision>(`/analyses/${encodeURIComponent(id)}/decision`, body),
+  findings: (id: string) => request<Findings>(`/analyses/${encodeURIComponent(id)}/findings`),
   glossary: () => request<Glossary>("/glossary"),
   compare: (left_id: string, right_id: string) => post<Comparison>("/analyses/compare", { left_id, right_id }),
 };

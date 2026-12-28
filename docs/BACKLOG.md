@@ -644,15 +644,15 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ### REPORT-05 — Key findings
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S12.3
 - Dependencies: REPORT-02
 - Description: Rule-based list of 3–5 neutral findings generated only from known observations: top-payer share, self-payment share, single fee payer across several payers, shared observed funder, volume concentrated in few days.
 - Acceptance criteria: Each finding cites its observation and evidence fields. No accusation wording. No finding is produced about unknown relationships. Partial coverage is noted next to the findings.
 - Verification: Fixture tests including a banned-word check and an unknown-observation test.
-- Result: —
-- Notes / blocker: Thresholds for "high share" are policy choices; record them with the findings version.
+- Result: `backend/app/core/findings.py` (`generate_findings`, version 1.0), served at `GET /analyses/{id}/findings` and embedded in the evidence as `key_findings` (`versions.findings`). Up to 5 findings, flagged ones first: activity overview (always, the basis), top-payer share, self-payment share, one fee payer for several payers, shared observed funder, busiest-day share. Each finding has its text, the observed values and the evidence field paths it rests on; the flag thresholds (largest payer ≥ 50% of volume, self-payments ≥ 20%, busiest day ≥ 50%) are recorded in the output with a note that they are policy choices. No finding is made from unknown data: truncated edges give no share, unknown funders give no funder statement, a single payer gives no fee-payer statement. Partial or failed coverage adds a note next to the findings. Dashboard: `FindingsPanel` ("Key findings", "worth a look" tag, evidence paths, glossary "?"). Tests (`backend/tests/test_findings.py`, 10): thresholds at, just below and above the line, truncated edges, self-payment zero case, fee payer and funder only when observed, busiest day needs two days, cap and flagged-first order, at least three findings when nothing is flagged, partial-coverage note, no observations, a banned-word check over all wording, API and evidence. Backend suite 221 passed. Headless Chrome against the real local API (`ui_cdp_check.mjs`, 26 checks passed): panel shows at least three findings, evidence paths, flag rule, no accusation wording.
+- Notes / blocker: Thresholds for "high share" are policy choices; record them with the findings version. Limits: fewer than 3 findings are possible when the observations support fewer (for example truncated edges on a one-day period). The banned-word check is a list, not proof of neutral wording. Findings use only the stored observations and relationships; they do not use the decision card or the scenario. Not checked in a visible browser.
 
 ### REPORT-06 — Confidence level
 

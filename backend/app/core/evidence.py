@@ -12,6 +12,7 @@ import hashlib
 import json
 from typing import Any
 
+from app.core.findings import FINDINGS_VERSION, generate_findings
 from app.core.glossary import GLOSSARY_VERSION, build_glossary
 from app.core.player import build_player
 from app.core.trace import build_trace
@@ -97,6 +98,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
         "scenario_player": build_player(scenario),
         "plan_comparison": res.get("plan_comparison"),
         "decision_card": res.get("decision"),
+        "key_findings": generate_findings(res),
         "relationships": rel,
         "scenario": None if scenario is None else {
             "name": scenario["scenario"], "version": scenario["scenario_version"], "status": scenario["status"],
@@ -120,7 +122,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
             "Estimates are model results for one defined plan under stated assumptions, not a proven minimum, proof of fraud, or a safety guarantee.",
             "A hash detects file changes only; it does not prove correctness or completeness. Replay requires access to the source records.",
         ],
-        "versions": {"evidence": EVIDENCE_VERSION, "glossary": GLOSSARY_VERSION, "scenario": (scenario or {}).get("scenario_version", SCENARIO_VERSION),
+        "versions": {"evidence": EVIDENCE_VERSION, "glossary": GLOSSARY_VERSION, "findings": FINDINGS_VERSION, "scenario": (scenario or {}).get("scenario_version", SCENARIO_VERSION),
                      "scenario_name": (scenario or {}).get("scenario", SCENARIO_NAME)},
     }
     doc["integrity"] = {"algorithm": HASH_ALGORITHM, "canonicalization": CANONICALIZATION, "hash": compute_hash(doc)}

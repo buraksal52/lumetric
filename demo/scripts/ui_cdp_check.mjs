@@ -44,6 +44,10 @@ try {
   await sleep(200);
   check("panels close again", (await js("document.querySelectorAll('.gloss-panel').length")) === 0);
   t = await text();
+  // REPORT-05: key findings
+  const ftext = await js("document.getElementById('findings')?.innerText ?? ''");
+  check("key findings panel lists neutral findings with their evidence", ftext.includes("Key findings") && ftext.includes("Based on: ") && ftext.includes("not necessarily a person") && ftext.includes("Findings version 1.0"), ftext.slice(0, 200));
+  check("findings: at least three items, flag rule shown, no accusation wording", (await js("document.querySelectorAll('#findings .findings li').length")) >= 3 && ftext.includes("Flagged at: largest payer") && !/suspicious|fake|sybil|wash|scam|cheat/i.test(ftext));
   // REPORT-04: decision card through the real form (analysis estimate is 0.0010132 XLM)
   const setIn = (label, v) => js(`(()=>{const l=[...document.querySelectorAll('label')].find(l=>l.textContent.includes(${JSON.stringify(label)}));if(!l)return false;const i=l.querySelector('input,select');Object.getOwnPropertyDescriptor(i.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(v)});i.dispatchEvent(new Event(i.tagName==='SELECT'?'change':'input',{bubbles:true}));return true})()`);
   const decide = async (reward, unit = "XLM", rate = null) => {

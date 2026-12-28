@@ -9,6 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Re
 
 from app.core.comparison import compare_records
 from app.core.decision import DecisionError, build_decision
+from app.core.findings import generate_findings
 from app.core.flow import build_flow
 from app.core.player import build_player
 from app.core.questions import generate_questions
@@ -163,6 +164,17 @@ def decision_card(analysis_id: str, body: DecisionBody, request: Request):
         raise HTTPException(status_code=422, detail=str(e)) from e
     repo.set_result(analysis_id, {**(rec.result or {}), "decision": card})
     return card
+
+
+@router.get("/{analysis_id}/findings")
+def get_findings(analysis_id: str, request: Request):
+    """REPORT-05: neutral, rule-based key findings from known observations only."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    if rec.status not in TERMINAL:
+        raise HTTPException(status_code=409, detail=f"analysis is {rec.status.value}; findings need a finished analysis")
+    return {"analysis_id": rec.id, **generate_findings(rec.result)}
 
 
 @router.get("/{analysis_id}/flow")
