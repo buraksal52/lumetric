@@ -7,12 +7,14 @@ from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 
+from app.core.batch_comparison import build_batch_comparison
 from app.core.comparison import compare_records
 from app.core.confidence import derive_confidence
 from app.core.validation import build_validation
 from app.core.decision import DecisionError, build_decision
 from app.core.findings import generate_findings
 from app.core.flow import build_flow
+from app.core.signals import build_signals
 from app.core.player import build_player
 from app.core.questions import generate_questions
 from app.core.scenarios.result import ScenarioResult
@@ -97,6 +99,27 @@ def sensitivity(analysis_id: str, body: SensitivityBody, request: Request):
         raise HTTPException(status_code=409, detail="analysis has no scenario result to vary")
     try:
         return run_sensitivity(ScenarioResult.model_validate(scenario), body.changes)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+class BatchBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    analysis_ids: list[str] = Field(min_length=2, max_length=20)
+
+
+@router.post("/batch-comparison")
+def batch_comparison(body: BatchBody, request: Request):
+    """REPORT-08: rank stored analyses (each with a decision card) by reward-to-estimate ratio, only within comparable groups."""
+    repo = request.app.state.repo
+    recs = []
+    for aid in body.analysis_ids:
+        rec = repo.get(aid)
+        if rec is None:
+            raise HTTPException(status_code=404, detail=f"analysis not found: {aid}")
+        recs.append(rec)
+    try:
+        return build_batch_comparison(recs)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
@@ -204,6 +227,17 @@ def get_findings(analysis_id: str, request: Request):
     if rec.status not in TERMINAL:
         raise HTTPException(status_code=409, detail=f"analysis is {rec.status.value}; findings need a finished analysis")
     return {"analysis_id": rec.id, **generate_findings(rec.result)}
+
+
+@router.get("/{analysis_id}/signals")
+def get_signals(analysis_id: str, request: Request):
+    """DATA-07: descriptive structural signals (supporting information only; no score, label or verdict)."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    if rec.status not in TERMINAL:
+        raise HTTPException(status_code=409, detail=f"analysis is {rec.status.value}; signals need a finished analysis")
+    return {"analysis_id": rec.id, **build_signals(rec.result)}
 
 
 @router.get("/{analysis_id}/flow")

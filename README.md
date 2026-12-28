@@ -6,7 +6,7 @@ Lumetric is designed as a decision-support system for grant, cashback, and incen
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** All planned work through Sprint 14 is recorded as done in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; Sprint 15 ideas are deferred (see [Intentionally not done](#intentionally-not-done)). Verified on Stellar Testnet with live runs, a Testnet scenario experiment (two executed plans), and a Testnet contract flow. Public-network (Mainnet) analysis is read-only and was run on a small set of addresses only (`demo/records/data06_mainnet.json`); the contract and attestation flow is Testnet-only, and nothing is claimed about Mainnet performance, fee surges or large-scale use. Discovery evidence is in [docs/DISCOVERY.md](docs/DISCOVERY.md).
+**Status:** All planned work through Sprint 14 is recorded as done in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; only Monte Carlo ranges (Sprint 15) remain deferred (see [Intentionally not done](#intentionally-not-done)). Verified on Stellar Testnet with live runs, a Testnet scenario experiment (two executed plans), and a Testnet contract flow. Public-network (Mainnet) analysis is read-only and was run on a small set of addresses only (`demo/records/data06_mainnet.json`); the contract and attestation flow is Testnet-only, and nothing is claimed about Mainnet performance, fee surges or large-scale use. Discovery evidence is in [docs/DISCOVERY.md](docs/DISCOVERY.md).
 
 ## Why?
 
@@ -64,7 +64,7 @@ React + Vite; FastAPI + Python; Horizon and other verified Stellar data tools as
 
 ## Setup and demo status
 
-Implemented (see the backlog for each item's evidence): Horizon payment collection, activity metrics and timeline, observed relationships, scenario engines with cost components (including an account-acquisition parameter), result status, sensitivity and example profiles, and an API with SQLite history, evidence JSON with hash, comparison, follow-up questions, glossary, decision card, findings, confidence, plan comparison, flow and Testnet validation, plus the dashboard (landing page with a labelled example result whose values live in `frontend/src/example.ts` and must be replaced after a Testnet reset; input form, report with decision card, findings and confidence on top and collapsible detail sections, history, evidence download, shareable view). Endpoints: `POST /analyses`, `GET /analyses`, `GET /analyses/{id}`, `GET /analyses/{id}/evidence`, `/questions`, `/flow`, `/plan`, `/findings`, `/confidence`, `/profiles`, `/validation`, `POST /analyses/{id}/sensitivity`, `/plan-comparison`, `/decision`, `POST /analyses/compare`, `GET /glossary`, `GET /health`, and the optional `POST /campaigns/{id}/attest`. Optional shared bearer token: set `API_TOKEN` on the backend (and in the shell running Vite, which forwards it); without it there is no authentication and there is no rate limiting, so do not expose the API publicly. Analyses interrupted by a restart are marked failed at startup. Commands below were run on macOS with Python 3.12 and Node 24.
+Implemented (see the backlog for each item's evidence): Horizon payment collection, activity metrics and timeline, observed relationships, scenario engines with cost components (including an account-acquisition parameter), result status, sensitivity and example profiles, and an API with SQLite history, evidence JSON with hash, comparison, follow-up questions, glossary, decision card, findings, confidence, plan comparison, flow and Testnet validation, plus the dashboard (landing page with a labelled example result whose values live in `frontend/src/example.ts` and must be replaced after a Testnet reset; input form, report with decision card, findings and confidence on top and collapsible detail sections, history, evidence download, shareable view). Endpoints: `POST /analyses`, `GET /analyses`, `GET /analyses/{id}`, `GET /analyses/{id}/evidence`, `/questions`, `/flow`, `/plan`, `/findings`, `/signals`, `/confidence`, `/profiles`, `/validation`, `POST /analyses/{id}/sensitivity`, `/plan-comparison`, `/decision`, `POST /analyses/compare`, `POST /analyses/batch-comparison`, `GET /glossary`, `GET /health`, and the optional `POST /campaigns/{id}/attest`. Optional shared bearer token: set `API_TOKEN` on the backend (and in the shell running Vite, which forwards it); without it there is no authentication and there is no rate limiting, so do not expose the API publicly. Analyses interrupted by a restart are marked failed at startup. Commands below were run on macOS with Python 3.12 and Node 24.
 
 ```text
 backend/     FastAPI app and tested library code:
@@ -83,7 +83,7 @@ demo/        discovery, experiment and demo scripts (demo/scripts/), recorded ou
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
 
-Backend (verified: `pytest` 265 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
+Backend (verified: `pytest` 280 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
 
 ```bash
 cd backend
@@ -118,7 +118,5 @@ A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`)
 These are deferred in the backlog (Sprint 15) and are not built:
 
 - Monte Carlo ranges for the estimate (MODEL-10).
-- Batch comparison of several addresses (REPORT-08).
-- A structural-signals panel (DATA-07).
 
 Also by design: no fraud verdict, no proven minimum cost, no count of real people, no contract or attestation flow on Mainnet, no rate limiting or user accounts in the API, and no sharing links (the shareable view applies no extra access control).

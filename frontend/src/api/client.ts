@@ -106,6 +106,13 @@ export type Findings = {
   version: string; coverage: string | null; coverage_note: string | null; findings: Finding[]; limits: string[];
   thresholds: Record<string, string>;
 };
+export type Signal = {
+  id: string; glossary: string | null; title: string; status: "ok" | "too_few_payments" | "not_determinable"; pattern_present: boolean;
+  text: string; values: Record<string, unknown>; evidence: string[];
+};
+export type Signals = {
+  version: string; coverage: string | null; coverage_note: string | null; signals: Signal[]; limits: string[]; thresholds: Record<string, string>;
+};
 export type Confidence = {
   version: string; label: "High" | "Medium" | "Low"; statement: string;
   reasons: { code: string; caps_at: string; text: string }[];
@@ -173,6 +180,7 @@ export const api = {
   planComparison: (id: string, body: unknown) => post<PlanComparison>(`/analyses/${encodeURIComponent(id)}/plan-comparison`, body),
   decision: (id: string, body: DecisionBody) => post<Decision>(`/analyses/${encodeURIComponent(id)}/decision`, body),
   findings: (id: string) => request<Findings>(`/analyses/${encodeURIComponent(id)}/findings`),
+  signals: (id: string) => request<Signals>(`/analyses/${encodeURIComponent(id)}/signals`),
   validation: (id: string) => request<TestnetValidation>(`/analyses/${encodeURIComponent(id)}/validation`),
   confidence: (id: string) => request<Confidence>(`/analyses/${encodeURIComponent(id)}/confidence`),
   profiles: (id: string) => request<Profiles>(`/analyses/${encodeURIComponent(id)}/profiles`),

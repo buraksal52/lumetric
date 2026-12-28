@@ -8,6 +8,7 @@ import { ConfidencePanel } from "./ConfidencePanel";
 import { DecisionCard } from "./DecisionCard";
 import { DataQualityPanel } from "./DataQualityPanel";
 import { FindingsPanel } from "./FindingsPanel";
+import { SignalsPanel } from "./SignalsPanel";
 import { FlowGraph } from "./FlowGraph";
 import { FollowUpQuestions } from "./FollowUpQuestions";
 import { Help } from "./Help";
@@ -25,7 +26,7 @@ import { TracePanel } from "./TracePanel";
 const STAGES = ["queued", "collecting", "analyzing", "done"];
 /** UI-06: the details below the decision card. Each says which question it informs; only those that bear on the reward decision start open. */
 const DETAILS: { id: string; chip: string }[] = [
-  { id: "data-quality", chip: "Known, assumed, missing" }, { id: "cost", chip: "Cost" }, { id: "flow", chip: "Flow" }, { id: "timeline", chip: "Timeline" },
+  { id: "data-quality", chip: "Known, assumed, missing" }, { id: "cost", chip: "Cost" }, { id: "flow", chip: "Flow" }, { id: "signals", chip: "Signals" }, { id: "timeline", chip: "Timeline" },
   { id: "coverage", chip: "Coverage" }, { id: "trace", chip: "Trace" }, { id: "player", chip: "Plan steps" }, { id: "plans", chip: "Plans" }, { id: "questions", chip: "Questions" },
 ];
 
@@ -120,7 +121,7 @@ export function Report({ id }: { id: string }) {
             <Reveal id="findings" className="panel"><h2>Key findings</h2><Asks>What stands out in the observed payments?</Asks><FindingsPanel id={rec.id} /></Reveal>
             <Reveal id="confidence" className="panel"><h2>How well the estimate is supported</h2><Asks>How far can the estimate be relied on?</Asks><ConfidencePanel id={rec.id} /></Reveal>
           </>}
-          <nav className="jump" aria-label="Details">{DETAILS.filter((d) => !failedRun || ["data-quality", "coverage"].includes(d.id)).filter((d) => (d.id !== "flow" && d.id !== "timeline" && d.id !== "plans") || activity).filter((d) => !["cost", "trace", "player"].includes(d.id) || sc).map((d) => <button key={d.id} className="chip" onClick={() => jump(d.id)}>{d.chip}</button>)}</nav>
+          <nav className="jump" aria-label="Details">{DETAILS.filter((d) => !failedRun || ["data-quality", "coverage"].includes(d.id)).filter((d) => (d.id !== "flow" && d.id !== "signals" && d.id !== "timeline" && d.id !== "plans") || activity).filter((d) => !["cost", "trace", "player"].includes(d.id) || sc).map((d) => <button key={d.id} className="chip" onClick={() => jump(d.id)}>{d.chip}</button>)}</nav>
           <Detail id="data-quality" title="What we know, assume and miss" asks="What is measured, what is assumed and what is missing behind the numbers above?" help="data_quality" open>
             <DataQualityPanel result={result} />
           </Detail>
@@ -133,6 +134,9 @@ export function Report({ id }: { id: string }) {
           {!failedRun && activity && <Detail id="flow" title="Where the money moved" asks="Do the payments come from many separate addresses or from a few linked ones?">
             <FlowGraph result={result} target={req.target} unit={unit} />
             {result.relationships && <RelationshipSummary rel={result.relationships} />}
+          </Detail>}
+          {!failedRun && activity && <Detail id="signals" title="Structural signals" asks="Which structural patterns appear in the collected payments? (supporting information only)">
+            <SignalsPanel id={rec.id} />
           </Detail>}
           {!failedRun && activity && <Detail id="timeline" title="Day by day" asks="Is the activity steady or concentrated in a few days?" help="daily_series">
             <ActivityTimeline activity={activity} unit={unit} partial={result.data_quality?.coverage !== "complete"} />

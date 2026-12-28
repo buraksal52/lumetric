@@ -764,27 +764,27 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 
 ### REPORT-08 — Batch comparison of addresses
 
-- Status: DEFERRED
+- Status: DONE
 - Priority: P2
 - Sprint: S15.2
 - Dependencies: REPORT-04
 - Description: Analyze several addresses and rank them by reward-to-estimate ratio.
 - Acceptance criteria: Incompatible analyses are not ranked together.
 - Verification: Compatible and incompatible batch tests.
-- Result: —
-- Notes / blocker: Deferred: scope and demo time.
+- Result: `backend/app/core/batch_comparison.py` (`build_batch_comparison`, version 1.0) and `POST /analyses/batch-comparison` (body: 2–20 `analysis_ids`; 404 unknown id, 422 too few/duplicate/extra fields). Ranks stored analyses by reward-to-estimate (stated reward ÷ estimated plan cost, exact Decimal, descending, equal ratios share a rank) using each analysis's stored decision card. Analyses are grouped by network, asset, period length, scenario and version, scenario and cost parameters, decision version and policy; groups are never merged, and an analysis with no peer in its group is listed as not ranked with the reason. Also not ranked, with reason: analysis not complete, no decision card, a card that cannot decide, a zero estimate or reward, an incomplete scenario result. Read-only: nothing is stored and the evidence hash is unchanged. Verification: `backend/tests/test_batch_comparison.py`, 8 tests (compatible ranking with values, tied ranks, incompatible period length / parameters / policy kept apart, two separate groups, unusable analyses with reasons, different network, input validation, read-only); backend suite 273 passed at this step.
+- Notes / blocker: Decisions taken (reversible, not documented product decisions): the ranking direction (largest stated reward relative to the modeled plan cost first); the compatibility key above (targets are expected to differ; the reward amount may differ); an analysis whose decision card was made with a different policy is not ranked with others. API only: no dashboard view was added because the acceptance criteria do not require one, and the batch takes already-analyzed ids rather than starting analyses. The ranking is decision support, not a fraud verdict and says nothing about any account. Not run against live Testnet or Mainnet analyses; fixtures only.
 
 ### DATA-07 — Structural signals panel
 
-- Status: DEFERRED
+- Status: DONE
 - Priority: P2
 - Sprint: S15.3
 - Dependencies: DATA-04
 - Description: Payer clusters, amount roundness, return-loop and time-of-day signals as supporting information.
 - Acceptance criteria: Signals are never presented as a verdict.
 - Verification: Fixture tests with and without the pattern.
-- Result: —
-- Notes / blocker: Deferred: risks turning the product into labeling wallets.
+- Result: `backend/app/core/signals.py` (`build_signals`, version 1.0) and `GET /analyses/{id}/signals` (404 unknown, 409 not finished). Four descriptive signals from stored observations: payer clusters (payers whose creator is the same observed account; unknown creators are never grouped), amount roundness (share of payments that are a whole number of units), return flows, and UTC hour of day. Each signal has a status (`ok`, `too_few_payments` below 5 payments, `not_determinable`), `pattern_present`, a neutral text, its values and the evidence fields; there is no score, flag, colour or label for an address, and the output carries the limits and the recorded thresholds (round amounts ≥ 80%, one hour ≥ 50%, clusters of ≥ 2) as policy choices. Return flows are always `not_determinable` because only payments to the target are collected (a self-payment count is shown). Dashboard: `SignalsPanel` in a collapsible detail 'Structural signals' with a 'Signals' chip, tags read 'pattern present' / 'pattern not seen' / 'too few payments' / 'cannot be determined'. Verification: `backend/tests/test_signals.py`, 7 tests (round amounts and hour-of-day with and without the pattern and at the exact boundaries, clusters with observed/unknown creators, return loops never claimed, too few payments and missing operations, banned-word and no-score check with a partial-coverage note, API order and errors); backend suite 280 passed; `tsc` and `npm run build` ok, `npm test` 6 passed.
+- Notes / blocker: The signals are not part of the evidence file and do not change its hash. Thresholds, the 5-payment minimum and the four-signal selection are my choices, recorded in the output. Signals are supporting information next to the key findings; the earlier concern (turning the product into labeling wallets) is handled by showing no per-address label, no score and no verdict, and by listing only creator groups already shown in the relationships. Not checked in a browser (type-check and build only) and not run against live Testnet or Mainnet data.
 
 ## Update log
 
@@ -798,3 +798,4 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 - 2026-12-28 (Sprint 11): HARD-01..HARD-05 completed: restart recovery, optional API token, Horizon retry with bounded backoff, live checks of muxed/issued-asset/busy-address cases (Testnet, and read-only public network), form and phone-width browser checks. Backend suite 186 passed, frontend 5 passed. Still not done: Mainnet transactions, user accounts and rate limiting, resuming interrupted analyses, Firefox/Safari, real devices, a multi-process deployment.
 - 2026-12-28 (documentation only; no product code changed): Sprint 12–15 added: report and decision layer (REPORT-03..06, UI-06), model credibility and data (MODEL-08, DATA-06, MODEL-09), demo and delivery (DEMO-02, DOC-01, REPORT-07); Monte Carlo (MODEL-10), batch comparison (REPORT-08) and structural signals (DATA-07) deferred. Their task records say S7–S10 in an earlier draft; they were renumbered S12–S15 because Sprints 7–11 already exist. DEMO-02 depends on DEMO-BE and DEMO-UI (DEMO-01 was split). MODEL-05 priority raised to P0. No new task was marked DONE.
 - 2026-12-28 (Sprint 13–14): DATA-06, MODEL-09, DEMO-02, REPORT-07 and DOC-01 completed with live Mainnet (read-only) and Testnet checks, a second Testnet plan run, a two-target synthetic demo, a shareable report view and aligned documentation (backend suite 265 passed). Sprint 15 (MODEL-10, REPORT-08, DATA-07) stays DEFERRED. Every task is now DONE or DEFERRED.
+- 2026-12-29 (Sprint 15, subset the user asked for): REPORT-08 and DATA-07 completed with fixture tests (backend suite 280 passed; frontend type-check, build and 6 tests ok). MODEL-10 (Monte Carlo) stays DEFERRED; DEMO-01 stays DEFERRED as superseded. Not claimed: browser check of the signals panel, live-data runs of the batch ranking or signals, a dashboard view for the batch ranking.

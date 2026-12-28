@@ -67,7 +67,8 @@ Scenario interface: normalized observation summary + versioned assumption set â†
 - `POST /analyses/{id}/sensitivity`: recalculate with a new parameter set without mutating the original.
 - `GET /analyses/{id}/evidence`: versioned evidence JSON.
 - `POST /analyses/compare`: compare two records and compatibility differences.
-- `GET /analyses/{id}/questions`, `/plan`, `/findings`, `/confidence`, `/profiles`, `/validation`: follow-up questions, the scenario plan, key findings, confidence label, example profiles and the Testnet validation record.
+- `GET /analyses/{id}/questions`, `/plan`, `/findings`, `/signals`, `/confidence`, `/profiles`, `/validation`: follow-up questions, the scenario plan, key findings, descriptive structural signals (supporting information, no verdict), confidence label, example profiles and the Testnet validation record.
+- `POST /analyses/batch-comparison`: rank 2â€“20 stored analyses with a decision card by reward-to-estimate, only within comparable groups (read-only).
 - `POST /analyses/{id}/plan-comparison` and `POST /analyses/{id}/decision`: compare plans; compare an entered reward with the estimate (stored in the result and the evidence).
 - `GET /glossary`: metric definitions. `GET /health`.
 - `POST /campaigns/{id}/attest`: authorized integration only; submit an eligible result matching policy; Testnet-only, public-network analyses are refused.
