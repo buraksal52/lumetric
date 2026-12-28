@@ -13,7 +13,7 @@ export function FollowUpQuestions({ id }: { id: string }) {
   return (
     <>
       <ol className="questions">{qs.map((q) => <li key={q.id}><p className="q">{q.question}</p><p className="hint">Based on: {q.observation}</p></li>)}</ol>
-      <button className="btn line" onClick={copy}>{copied ? "Copied ✓" : "Copy all questions"}</button>
+      <button className="btn secondary" onClick={copy}>{copied ? "Copied ✓" : "Copy all questions"}</button>
     </>
   );
 }

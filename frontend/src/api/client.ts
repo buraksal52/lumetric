@@ -67,13 +67,13 @@ export type PlanComparison = {
   note_if_no_lowest: string | null; statement: string; observation_source: string;
 };
 export type Result = {
-  coverage_report?: CoverageReport;
   source?: { base_url: string; collected_at: string };
   observations?: { activity: Activity; excluded: Record<string, number>; duplicates_dropped: number; operations: Operation[] };
   data_quality?: { coverage: "complete" | "partial" | "failed"; pages_fetched: number; records_seen: number; partial_reasons: string[]; unknown_fields: string[]; unsupported: string[] };
   relationships?: Relationships;
   scenario?: Scenario;
   incomplete_reasons?: string[];
+  coverage_report?: CoverageReport;
 };
 export type RequestBody = {
   network: "testnet" | "public"; target: string; start: string; end: string; asset: AssetRef;

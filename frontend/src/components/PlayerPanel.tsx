@@ -21,9 +21,9 @@ export function PlayerView({ p, i, setI }: { p: Player; i: number; setI: (n: num
     <>
       <p className="note warn">{p.notice}</p>
       <div className="chips">
-        <button className="btn ghost" onClick={() => setI(k - 1)} disabled={k === 0}>← Previous</button>
+        <button className="btn secondary" onClick={() => setI(k - 1)} disabled={k === 0}>← Previous</button>
         <span className="mono">Step {s.index} of {p.step_count}</span>
-        <button className="btn ghost" onClick={() => setI(k + 1)} disabled={k === p.step_count - 1}>Next →</button>
+        <button className="btn secondary" onClick={() => setI(k + 1)} disabled={k === p.step_count - 1}>Next →</button>
       </div>
       <div className="box assumed">
         <h4>{words(s.kind)} <span className="tag">hypothetical · {words(s.basis)}</span></h4>

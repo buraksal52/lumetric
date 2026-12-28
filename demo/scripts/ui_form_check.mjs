@@ -23,14 +23,14 @@ try {
   const text = () => js("document.body.innerText");
   const phone = (on) => send("Emulation.setDeviceMetricsOverride", on ? { width: 390, height: 844, deviceScaleFactor: 2, mobile: true } : { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
   const overflow = () => js("(()=>{const w=document.documentElement.clientWidth;const bad=[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>w+1&&!e.closest('.scroll')}).slice(0,5).map(e=>e.tagName+'.'+e.className+' right='+Math.round(e.getBoundingClientRect().right));return {scrollWidth:document.documentElement.scrollWidth,clientWidth:w,bad}})()");
-  const setVal = (label, v) => js(`(()=>{const l=[...document.querySelectorAll('label')].find(l=>l.textContent.trim().startsWith(${JSON.stringify(label)}));if(!l)return false;const i=l.querySelector('input,select');Object.getOwnPropertyDescriptor(i.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(v)});i.dispatchEvent(new Event(i.tagName==='SELECT'?'change':'input',{bubbles:true}));return true})()`);
+  const setVal = (id, v) => js(`(()=>{const i=document.getElementById(${JSON.stringify(id)});if(!i)return false;Object.getOwnPropertyDescriptor(i.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(v)});i.dispatchEvent(new Event(i.tagName==='SELECT'?'change':'input',{bubbles:true}));return true})()`);
 
   await send("Page.enable"); await phone(false);
   await send("Page.navigate", { url: `${base}/#/` }); await sleep(2500);
-  check("form filled", (await setVal("Target address", target)) && (await setVal("From (UTC)", from)) && (await setVal("Until (UTC", until)));
+  check("form filled", (await setVal("f-target", target)) && (await setVal("f-start", from)) && (await setVal("f-end", until)));
   await js(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Fill example values')).click()`);
   await sleep(300);
-  check("submit", await js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Run analysis'));if(!b||b.disabled)return false;b.click();return true})()`));
+  check("submit", await js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.id==='run');if(!b||b.disabled)return false;b.click();return true})()`));
   let ok = false;
   for (let i = 0; i < 60 && !ok; i++) { await sleep(500); ok = (await js("location.hash")).startsWith("#/analysis/") && (await text()).includes("What the collection reached"); }
   const hash = await js("location.hash");

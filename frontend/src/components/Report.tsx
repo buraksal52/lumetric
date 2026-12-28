@@ -16,8 +16,8 @@ import { SensitivityPanel } from "./SensitivityPanel";
 import { TracePanel } from "./TracePanel";
 
 const STAGES = ["queued", "collecting", "analyzing", "done"];
-const SECTIONS = ["Flow", "Timeline", "Data quality", "Cost", "Grant", "Questions", "Coverage", "Trace", "Plan steps", "Plan compare"];
-const anchor = (s: string) => s.toLowerCase().replace(/ /g, "-");
+const SECTIONS = ["Flow", "Timeline", "Data quality", "Coverage", "Cost", "Trace", "Player", "Plans", "Grant", "Questions"];
+const anchor = (s: string) => s.toLowerCase().replace(" ", "-");
 
 export function Report({ id }: { id: string }) {
   const [rec, setRec] = useState<Analysis | null>(null);
@@ -70,8 +70,8 @@ export function Report({ id }: { id: string }) {
           {error && <p className="note error" role="alert">{error}</p>}
           {done && rec.status !== "failed" && <ActivityOverview rec={rec} asset={asset} />}
           {done && <div className="chips">
-            <button className="btn mint" onClick={download}>Download evidence JSON <span aria-hidden>↓</span></button>
-            <a className="btn ghost" href="#/">New analysis</a>
+            <button className="btn primary" onClick={download}>Download evidence JSON <span aria-hidden>↓</span></button>
+            <a className="btn secondary" href="#/">New analysis</a>
           </div>}
         </div>
       </header>
@@ -88,13 +88,13 @@ export function Report({ id }: { id: string }) {
           )}
           {activity && <Reveal id="timeline" className="panel"><h2>Day by day</h2><ActivityTimeline activity={activity} unit={unit} partial={result.data_quality?.coverage !== "complete"} /></Reveal>}
           <Reveal id="data-quality" className="panel"><h2>What we know, assume and miss</h2><DataQualityPanel result={result} /></Reveal>
-          {sc && <Reveal id="cost" className="panel"><h2>What imitating it would cost</h2><SensitivityPanel id={rec.id} scenario={sc} /></Reveal>}
-          {sc && <Reveal id="grant" className="panel"><h2>Against the grant</h2><GrantComparison estimate={sc.estimated_total_stroops} partial={sc.status !== "complete"} /></Reveal>}
-          <Reveal id="questions" className="panel dark-panel"><h2>Questions worth asking</h2><FollowUpQuestions id={rec.id} /></Reveal>
           <Reveal id="coverage" className="panel"><h2>What the collection reached</h2><CoveragePanel report={result.coverage_report} /></Reveal>
+          {sc && <Reveal id="cost" className="panel"><h2>What imitating it would cost</h2><SensitivityPanel id={rec.id} scenario={sc} /></Reveal>}
           {sc && <Reveal id="trace" className="panel"><h2>How the total is built</h2><TracePanel id={rec.id} /></Reveal>}
-          {sc && <Reveal id="plan-steps" className="panel"><h2>The plan, step by step</h2><PlayerPanel id={rec.id} /></Reveal>}
-          {activity && <Reveal id="plan-compare" className="panel"><h2>Other plans on the same activity</h2><PlanComparisonPanel id={rec.id} /></Reveal>}
+          {sc && <Reveal id="player" className="panel"><h2>Step through the plan</h2><PlayerPanel id={rec.id} /></Reveal>}
+          {activity && <Reveal id="plans" className="panel"><h2>Compare plans</h2><PlanComparisonPanel id={rec.id} /></Reveal>}
+          {sc && <Reveal id="grant" className="panel"><h2>Against the grant</h2><GrantComparison estimate={sc.estimated_total_stroops} partial={sc.status !== "complete"} /></Reveal>}
+          <Reveal id="questions" className="panel"><h2>Questions worth asking</h2><FollowUpQuestions id={rec.id} /></Reveal>
           <p className="hint">Analysis {rec.id} · {words(rec.status)} · created {stamp(rec.created_at)}. This report supports a decision; it is not a fraud verdict.</p>
         </main>
       )}

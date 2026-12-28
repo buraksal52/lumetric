@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { AnalysisForm } from "./components/AnalysisForm";
 import { AnalysisHistory } from "./components/AnalysisHistory";
-import { HeroStreams } from "./components/HeroStreams";
-import { Reveal } from "./components/motion";
+import { DotMotif } from "./components/DotMotif";
+import { ExampleCard } from "./components/ExampleCard";
+import { HeroInput } from "./components/HeroInput";
 import { Report } from "./components/Report";
 import { StepCards } from "./components/StepCards";
+import { useAnalysisForm } from "./components/useAnalysisForm";
 
-const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-
-function Nav() {
+function Nav({ landing = false }: { landing?: boolean }) {
   return (
     <nav className="nav">
       <a className="brand" href="#/">
@@ -16,44 +16,38 @@ function Nav() {
         Cost-to-Fake
       </a>
       <a href="#/history">History</a>
-      <a className="btn dark" href="#/">New analysis <span aria-hidden>»</span></a>
+      {!landing && <a className="btn primary" href="#/">New analysis <span aria-hidden>»</span></a>}
     </nav>
   );
 }
 
 function Home() {
+  const form = useAnalysisForm();
   return (
     <>
-      <header className="hero">
-        <div className="hero-copy">
-          <Nav />
+      <header className="shell hero">
+        <Nav landing />
+        <div className="hero-grid">
           <div>
             <h1>How much would it cost to fake that volume?</h1>
-            <p>Payment counts and volume do not prove real demand. Cost-to-Fake reads a Stellar address and prices one clearly stated way of imitating its numbers, so you know what to ask before you pay out.</p>
-            <div className="chips">
-              <button className="btn mint" onClick={() => scrollTo("start")}>Analyze an address <span aria-hidden>»</span></button>
-              <a className="btn ghost" href="#/history">See past analyses</a>
-            </div>
+            <p className="lead">Paste a Stellar address. See its payment volume and what it would cost to fake it.</p>
+            <HeroInput form={form} />
           </div>
-          <p className="hint">Built on Stellar Horizon data · verified on Testnet only</p>
+          <ExampleCard />
         </div>
-        <div className="hero-art">
-          <HeroStreams />
-          <span className="art-tag t1">observed payments</span>
-          <span className="art-tag t2">assumed return</span>
-          <span className="art-tag t3">illustration, not data</span>
-        </div>
+        <DotMotif />
       </header>
-      <main>
-        <Reveal id="start" className="page">
-          <div className="section-head"><h2>Start with<br />one address</h2><p>Two short steps. You can leave assumptions empty and still see what happened.</p></div>
-          <AnalysisForm />
-        </Reveal>
-        <Reveal className="page">
-          <div className="section-head"><h2>A number is not<br />a customer</h2><p>Observation, assumption and unknown stay separate from the first screen to the evidence file.</p></div>
+      <main className="shell">
+        <section className="block" aria-labelledby="adjust">
+          <div className="section-head"><h2 id="adjust">Adjust the analysis</h2><p>Change the asset, the dates or the assumptions. The last 7 days are selected to start with.</p></div>
+          <AnalysisForm form={form} />
+        </section>
+        <section className="block" aria-labelledby="customer">
+          <div className="section-head"><h2 id="customer">A number is not a customer</h2><p>Observation, assumption and unknown stay separate from the first screen to the evidence file.</p></div>
           <StepCards />
-        </Reveal>
+        </section>
       </main>
+      <footer className="shell">Built on Stellar Horizon data</footer>
     </>
   );
 }

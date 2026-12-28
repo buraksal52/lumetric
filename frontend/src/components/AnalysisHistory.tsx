@@ -31,7 +31,7 @@ export function AnalysisHistory() {
         <div className="toolbar">
           <input aria-label="Filter by address" placeholder="Filter by address…" value={filter} onChange={(e) => setFilter(e.target.value)} />
           <span className="hint">Tick two rows to compare them.</span>
-          <button className="btn dark" disabled={picked.length !== 2} onClick={compare}>Compare ({picked.length}/2)</button>
+          <button className="btn primary" disabled={picked.length !== 2} onClick={compare}>Compare ({picked.length}/2)</button>
         </div>
         <div className="scroll">
           <table>

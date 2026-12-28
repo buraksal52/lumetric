@@ -39,7 +39,7 @@ export function PlanComparisonPanel({ id }: { id: string }) {
         <label>Lock days (new-account plan)<input inputMode="decimal" value={days} onChange={(e) => setDays(e.target.value)} /></label>
         <label><input type="checkbox" checked={thirdParty} onChange={(e) => setThirdParty(e.target.checked)} /> Include third-party target plan</label>
         <label>Recovered fraction (optional, 0–1)<input inputMode="decimal" value={recovered} onChange={(e) => setRecovered(e.target.value)} placeholder="blank = assume 0" /></label>
-        <button className="btn mint" type="submit">Compare plans</button>
+        <button className="btn primary" type="submit">Compare plans</button>
       </form>
       {error && <p className="note error" role="alert">{error}</p>}
       {out && <ComparisonView out={out} />}
@@ -51,7 +51,7 @@ export function ComparisonView({ out }: { out: PlanComparison }) {
   return (
     <>
 
-        <div className="scroll"><table className="table">
+        <div className="scroll"><table>
           <thead><tr><th>Plan</th><th>Status</th><th>Cost</th><th>Meaning</th><th>Validation</th><th>Missing</th></tr></thead>
           <tbody>{out.rows.map((r) => (
             <tr key={r.plan}>

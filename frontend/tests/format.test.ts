@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { grantRatio, toStroops, units } from "../src/format.ts";
+import { addressError, grantRatio, toStroops, units } from "../src/format.ts";
 
 test("stroop formatting and parsing are exact", () => {
   assert.equal(units(64927), "0.0064927");
@@ -24,4 +24,10 @@ test("a different unit needs an explicit rate", () => {
 
 test("missing estimate gives no ratio", () => {
   assert.ok(!grantRatio(null, "5", "XLM", "").ok);
+});
+
+test("address shape check", () => {
+  assert.equal(addressError("GAALBOTQMOI5ITN2TOKDYXFSG2V74LJUNH622FMUQAGP7CCRZZF54O5A"), "");
+  assert.match(addressError(""), /Enter a Stellar address/);
+  assert.match(addressError("GABC"), /not a Stellar address/);
 });
