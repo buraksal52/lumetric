@@ -848,14 +848,14 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 
 ### DATA-08 — Fields from calls already made
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S18.1
 - Dependencies: DATA-04, SIG-01
 - Description: Keep fields the collector already fetches: the payer account's age (created_at of the first operation, compared with its first counted payment; saved from `_lookup_funder`), the payer's opening balance from the same create_account record compared with what it paid the target, and memo use (none / always the same / unique) from the fee-payer transaction records already fetched. The glossary says a memo is normal on exchange deposits. Update the schema, evidence version, METHODOLOGY and glossary.
 - Acceptance criteria: Missing data stays `unknown`; no new API call is added; the memo and age values are described, never interpreted; the opening balance is described as the value at account creation, not the current balance; METHODOLOGY documents the fields and their limits.
 - Verification: Offline fixture tests for each field present and absent; a test that no extra HTTP request is made; evidence verifies and its version is bumped; records stored before this task show `unknown` and keep verifying.
-- Result: —
+- Result: `FunderRecord` gained `account_created_at`, `opening_balance_stroops`, `first_payment_at`, `age_at_first_payment_seconds`, `paid_to_target_stroops`; `RelationshipReport.memo_use` (none / always_the_same / unique / mixed / unknown, counts only). All from the funder and transaction lookups already made. Evidence version 1.3, glossary 2.2 (account_age, opening_balance, memo_use), METHODOLOGY updated. Verification: 6 new tests in `tests/test_relationships.py` (fields present and absent, unclean balance, issued asset, memo classes, request count unchanged at 3 + 3, an old record loads as unknown); backend suite 300 passed.
 - Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
 
 ### DATA-09 — Outgoing payments: design

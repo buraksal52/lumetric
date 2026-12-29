@@ -8,12 +8,14 @@ A shared funder or fee payer does not mean one person; a different fee payer is 
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from enum import Enum
 from typing import Callable, Iterable
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.analysis import Asset, PaymentOperation
+from app.schemas.analysis import Asset, AssetType, PaymentOperation
 from app.stellar.horizon_client import HorizonError
 
 FetchJson = Callable[[str], dict]
@@ -51,6 +53,11 @@ class FunderRecord(BaseModel):
     funder: str | None = None
     source_url: str | None = None
     reason: str | None = Field(default=None, description="why unknown, or caveat when observed")
+    account_created_at: str | None = Field(default=None, description="created_at of the create_account operation (DATA-08); None when unknown")
+    opening_balance_stroops: int | None = Field(default=None, description="starting_balance of that create_account operation: the value at creation, not the current balance")
+    first_payment_at: str | None = Field(default=None, description="time of this payer's first counted payment")
+    age_at_first_payment_seconds: int | None = Field(default=None, description="first counted payment minus account creation, in seconds")
+    paid_to_target_stroops: int | None = Field(default=None, description="this payer's counted volume to the target; only for the native asset, so it can be set beside the opening balance")
 
 
 class FeePayerRecord(BaseModel):
@@ -60,6 +67,17 @@ class FeePayerRecord(BaseModel):
     transaction_count: int
     fee_charged_stroops: int = Field(description="sum of fee_charged, each transaction counted once")
     fee_bump_transactions: int
+
+
+class MemoUse(BaseModel):
+    """How the looked-up transactions use a memo (DATA-08). Described, never interpreted; memo text is not stored."""
+    model_config = ConfigDict(frozen=True)
+
+    status: str = Field(description="none | always_the_same | unique | mixed | unknown")
+    transactions_considered: int = 0
+    transactions_with_memo: int = 0
+    distinct_memos: int = 0
+    reason: str | None = None
 
 
 class RelationshipReport(BaseModel):
@@ -76,6 +94,7 @@ class RelationshipReport(BaseModel):
     ledger_min: int | None = Field(default=None, description="lowest ledger among looked-up transactions")
     ledger_max: int | None = Field(default=None, description="highest ledger among looked-up transactions")
     ledger_transactions: int = Field(default=0, description="looked-up transactions that reported a ledger")
+    memo_use: MemoUse = Field(default_factory=lambda: MemoUse(status="unknown", reason="not computed"))
     limits: dict[str, int] = Field(default_factory=dict, description="lookup limits applied")
     notes: tuple[str, ...]
 
@@ -97,6 +116,22 @@ def _flow_edges(payments: list[PaymentOperation], target: str, max_edges: int, m
     return tuple(edges[:max_edges]), len(edges)
 
 
+def _stroops(value) -> int | None:
+    """Exact conversion of a Horizon decimal amount (7 places) to stroops; None when absent or not a clean amount."""
+    try:
+        d = Decimal(str(value)) * 10_000_000
+    except (InvalidOperation, ValueError):
+        return None
+    return int(d) if d == d.to_integral_value() and d >= 0 else None
+
+
+def _parse(ts) -> datetime | None:
+    try:
+        return datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
 def _lookup_funder(account: str, base_url: str, fetch: FetchJson) -> FunderRecord:
     url = f"{base_url}/accounts/{account}/operations?order=asc&limit=1"
     try:
@@ -109,6 +144,8 @@ def _lookup_funder(account: str, base_url: str, fetch: FetchJson) -> FunderRecor
     ref = op.get("_links", {}).get("self", {}).get("href")
     if op.get("type") == "create_account" and op.get("account") == account and op.get("funder"):
         return FunderRecord(account=account, status=Status.OBSERVED, funder=op["funder"], source_url=ref,
+                            account_created_at=op.get("created_at") if isinstance(op.get("created_at"), str) else None,
+                            opening_balance_stroops=_stroops(op.get("starting_balance")),
                             reason="funder = source of create_account; with sponsorship the reserve payer may differ")
     return FunderRecord(account=account, status=Status.UNKNOWN, source_url=ref,
                         reason=f"first operation is {op.get('type')!r}, not create_account; funder not established")
@@ -118,6 +155,7 @@ def _fee_payers(tx_hashes: Iterable[str], base_url: str, fetch: FetchJson):
     agg: dict[str, list[int]] = {}
     unknown: list[str] = []
     ledgers: list[int] = []
+    memos: list[tuple[str, str] | None] = []  # one entry per looked-up transaction; None = memo type not reported
     for h in sorted(set(tx_hashes)):  # each transaction once, however many payment ops it holds
         try:
             tx = fetch(f"{base_url}/transactions/{h}")
@@ -125,6 +163,8 @@ def _fee_payers(tx_hashes: Iterable[str], base_url: str, fetch: FetchJson):
         except (HorizonError, KeyError, ValueError):
             unknown.append(h)
             continue
+        mt = tx.get("memo_type")
+        memos.append(None if not isinstance(mt, str) else (mt, str(tx.get("memo", ""))) if mt != "none" else ("none", ""))
         if isinstance(tx.get("ledger"), int):
             ledgers.append(tx["ledger"])
         a = agg.setdefault(fee_account, [0, 0, 0])
@@ -133,7 +173,38 @@ def _fee_payers(tx_hashes: Iterable[str], base_url: str, fetch: FetchJson):
         a[2] += 1 if tx.get("fee_bump_transaction") else 0
     recs = tuple(FeePayerRecord(fee_account=k, transaction_count=v[0], fee_charged_stroops=v[1], fee_bump_transactions=v[2])
                  for k, v in sorted(agg.items()))
-    return recs, tuple(unknown), ledgers
+    return recs, tuple(unknown), ledgers, memos
+
+
+def _with_age(f: FunderRecord, payments: list[PaymentOperation]) -> FunderRecord:
+    mine = [p for p in payments if p.payer == f.account]
+    if not mine:
+        return f
+    paid = sum(p.amount_stroops for p in mine) if all(p.asset.type is AssetType.NATIVE for p in mine) else None
+    first = min(p.created_at for p in mine)
+    created = _parse(f.account_created_at) if f.account_created_at else None
+    age = int((first - created).total_seconds()) if created and created.tzinfo and first.tzinfo else None
+    return f.model_copy(update={"first_payment_at": first.isoformat(), "age_at_first_payment_seconds": age, "paid_to_target_stroops": paid})
+
+
+def _memo_use(memos: list[tuple[str, str] | None], total_txs: int) -> MemoUse:
+    n = len(memos)
+    if n == 0:
+        return MemoUse(status="unknown", reason="no transaction record was looked up")
+    if any(m is None for m in memos):
+        return MemoUse(status="unknown", transactions_considered=n, reason="a looked-up transaction did not report its memo type")
+    with_memo = [m for m in memos if m[0] != "none"]
+    distinct = len(set(with_memo))
+    base = dict(transactions_considered=n, transactions_with_memo=len(with_memo), distinct_memos=distinct)
+    partial = f"based on {n} of {total_txs} transaction(s)" if n < total_txs else None
+    if not with_memo:
+        return MemoUse(status="none", reason=partial, **base)
+    if len(with_memo) < n:
+        return MemoUse(status="mixed", reason=partial, **base)
+    if n < 2:
+        return MemoUse(status="unknown", reason="only one transaction was looked up, so repeated and unique memos cannot be told apart", **base)
+    status = "always_the_same" if distinct == 1 else "unique" if distinct == n else "mixed"
+    return MemoUse(status=status, reason=partial, **base)
 
 
 def build_relationships(payments: list[PaymentOperation], target: str, fetch: FetchJson, base_url: str,
@@ -145,7 +216,7 @@ def build_relationships(payments: list[PaymentOperation], target: str, fetch: Fe
 
     payers = sorted({p.payer for p in payments}, key=lambda a: (-sum(p.amount_stroops for p in payments if p.payer == a), a))
     to_look = payers[:max_lookups]
-    funders = [_lookup_funder(a, base_url, fetch) for a in to_look]
+    funders = [_with_age(_lookup_funder(a, base_url, fetch), payments) for a in to_look]
     skipped = len(payers) - len(to_look)
     groups: dict[str, int] = defaultdict(int)
     for f in funders:
@@ -154,7 +225,7 @@ def build_relationships(payments: list[PaymentOperation], target: str, fetch: Fe
 
     txs = {p.transaction_hash for p in payments}
     ordered_txs = sorted(txs)
-    fee_payers, fee_unknown, ledgers = _fee_payers(ordered_txs[:max_tx_lookups], base_url, fetch)
+    fee_payers, fee_unknown, ledgers, memos = _fee_payers(ordered_txs[:max_tx_lookups], base_url, fetch)
     tx_skipped = max(0, len(ordered_txs) - max_tx_lookups)
 
     notes = ["Edges are observed payer->target payments only; no return or onward transfer is inferred.",
@@ -169,5 +240,5 @@ def build_relationships(payments: list[PaymentOperation], target: str, fetch: Fe
                               funder_lookups_skipped=skipped, funder_groups=dict(groups), fee_payers=fee_payers,
                               transactions_total=len(txs), transactions_fee_unknown=fee_unknown, transactions_not_looked_up=tx_skipped, notes=tuple(notes),
                               ledger_min=min(ledgers) if ledgers else None, ledger_max=max(ledgers) if ledgers else None,
-                              ledger_transactions=len(ledgers),
+                              ledger_transactions=len(ledgers), memo_use=_memo_use(memos, len(txs)),
                               limits={"max_edges": max_edges, "max_funder_lookups": max_lookups, "max_transaction_lookups": max_tx_lookups})

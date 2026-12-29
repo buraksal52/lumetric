@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-GLOSSARY_VERSION = "2.1"
+GLOSSARY_VERSION = "2.2"
 
 FIELDS = ("label", "group", "short", "why", "measures", "calculated", "read", "not_mean")
 DETAIL_FIELDS = ("measures", "calculated", "read", "not_mean")
@@ -82,6 +82,28 @@ _DETAILS: dict[str, dict[str, str]] = {
         "Several payer accounts created by the same address is an observed link between those accounts.",
         "Unknown means not established, not absent. A shared creator is a fact about account creation only; it does not show "
         "common ownership or intent.",
+    ),
+    "account_age": _e(
+        "Payer account age at first payment",
+        "How long before its first counted payment a payer account had been created, where the creation record could be read.",
+        "Time of the payer's first counted payment minus the created_at of its create_account operation; unknown when the creation record was not found.",
+        "A short gap means the account was created shortly before it paid; a long gap means it existed for some time before.",
+        "It describes timing only. It does not show who created the account or why, and an unknown age is not a short or a long one.",
+    ),
+    "opening_balance": _e(
+        "Opening balance",
+        "The amount an account received when it was created, set beside what it later paid the target.",
+        "The starting_balance of the create_account operation, in stroops, and the payer's counted volume to the target (native asset only).",
+        "It shows how the amount paid compares with the amount the account started with.",
+        "It is the value at account creation, not the current balance. The account may have received other funds since; "
+        "it says nothing about intent or ownership.",
+    ),
+    "memo_use": _e(
+        "Memo use",
+        "Whether the transactions behind the counted payments carry a memo, and whether the memos repeat.",
+        "Taken from the transaction records already looked up for fees: none, always the same, unique per transaction, or mixed. The memo text is not stored.",
+        "It is one more descriptive fact about how the payments were submitted.",
+        "A memo is normal, for example on exchange deposits. It does not show intent, and it covers only the transactions that were looked up.",
     ),
     "fee_payer": _e(
         "Fee payer",
@@ -422,6 +444,12 @@ _PLAIN: dict[str, tuple[str, str, str]] = {
                          "Round amounts are one more descriptive fact about the payments; they are not a conclusion about anyone."),
     "funder": ("observed", "The account that created a paying account, when the network records show it.",
                "Several paying accounts created by one account is worth a look, but it does not show they are controlled together."),
+    "account_age": ("observed", "How long a paying account existed before its first counted payment.",
+                    "It shows whether payers were long-standing accounts or created shortly before paying; on its own it is context, not a conclusion."),
+    "opening_balance": ("observed", "What a paying account started with when it was created, beside what it paid the target.",
+                        "It helps compare the amount paid with the account's starting amount; it is not the current balance."),
+    "memo_use": ("observed", "Whether the transactions carry a memo and whether the memos repeat.",
+                 "Memos are ordinary, for example on exchange deposits; the pattern is one more fact about how the payments were sent."),
     "fee_payer": ("observed", "The account that paid the network fee of a transaction.",
                   "One account paying the fees for many senders is useful context; paying someone else's fee is a normal Stellar feature."),
     "fee_bump_sponsorship": ("observed", "A way for one account to pay the network fee of another account's transaction.",

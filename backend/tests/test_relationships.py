@@ -99,3 +99,92 @@ def test_transaction_fee_lookup_limit_is_disclosed():
     r = build_relationships(PAYMENTS, T, make_fetch(table()), BASE, max_tx_lookups=1)
     assert r.transactions_total == 3 and r.transactions_not_looked_up == 2 and len(r.fee_payers) == 1
     assert any("Fee lookup skipped" in n for n in r.notes)
+
+
+# ---- DATA-08: fields from calls already made -------------------------------------------------------------------
+
+def _create(account, funder, when, balance):
+    rec = {"type": "create_account", "account": account, "funder": funder, "created_at": when, "starting_balance": balance,
+           "_links": {"self": {"href": f"{BASE}/operations/first-{account[:4]}"}}}
+    return {"_embedded": {"records": [rec]}}
+
+
+def _counting(table_):
+    calls = []
+    inner = make_fetch(table_)
+
+    def fetch(url):
+        calls.append(url)
+        return inner(url)
+    return fetch, calls
+
+
+def test_age_and_opening_balance_are_kept_and_missing_stays_unknown():
+    t = table()
+    t[f"{BASE}/accounts/{A}/operations?order=asc&limit=1"] = _create(A, F, "2026-11-30T23:59:50Z", "12.5000000")
+    r = build_relationships(PAYMENTS, T, make_fetch(t), BASE)
+    fa = next(f for f in r.funders if f.account == A)
+    assert fa.account_created_at == "2026-11-30T23:59:50Z" and fa.opening_balance_stroops == 125_000_000
+    assert fa.first_payment_at.startswith("2026-12-01T00:00:01") and fa.age_at_first_payment_seconds == 11
+    assert fa.paid_to_target_stroops == 80
+    for acct in (B, C):  # not create_account / lookup failed: nothing is guessed
+        f = next(f for f in r.funders if f.account == acct)
+        assert f.status is Status.UNKNOWN and f.account_created_at is None and f.opening_balance_stroops is None
+        assert f.age_at_first_payment_seconds is None
+
+
+def test_a_balance_that_is_not_a_clean_amount_is_unknown():
+    t = table()
+    t[f"{BASE}/accounts/{A}/operations?order=asc&limit=1"] = _create(A, F, "2026-11-30T00:00:00Z", "abc")
+    fa = next(f for f in build_relationships(PAYMENTS, T, make_fetch(t), BASE).funders if f.account == A)
+    assert fa.opening_balance_stroops is None and fa.account_created_at == "2026-11-30T00:00:00Z"
+
+
+def test_issued_asset_payments_are_not_set_beside_an_opening_balance():
+    issued = Asset(type="credit_alphanum4", code="USDC", issuer=F)
+    p = pay(1, A, 50, "t1").model_copy(update={"asset": issued})
+    t = table()
+    t[f"{BASE}/accounts/{A}/operations?order=asc&limit=1"] = _create(A, F, "2026-11-30T00:00:00Z", "1.0000000")
+    fa = next(f for f in build_relationships([p], T, make_fetch(t), BASE).funders if f.account == A)
+    assert fa.opening_balance_stroops == 10_000_000 and fa.paid_to_target_stroops is None
+
+
+def _memo_table(*memos):
+    txs = {f"{BASE}/transactions/t{i + 1}": {**tx(A, 100), **m} for i, m in enumerate(memos)}
+    pays = [pay(i + 1, A, 10, f"t{i + 1}") for i in range(len(memos))]
+    t = {f"{BASE}/accounts/{A}/operations?order=asc&limit=1": first_op(A, "create_account", F), **txs}
+    return pays, t
+
+
+def test_memo_use_classes():
+    none = {"memo_type": "none"}
+    def m(v): return {"memo_type": "text", "memo": v}
+    cases = [((none, none), "none"), ((m("x"), m("x")), "always_the_same"), ((m("x"), m("y")), "unique"),
+             ((m("x"), m("x"), m("y")), "mixed"), ((m("x"), none), "mixed"), ((m("x"),), "unknown"), ((none,), "none"),
+             (({}, none), "unknown")]  # a record without a memo type is never read as "no memo"
+    for memos, want in cases:
+        pays, t = _memo_table(*memos)
+        mu = build_relationships(pays, T, make_fetch(t), BASE).memo_use
+        assert mu.status == want, (memos, mu)
+    pays, t = _memo_table(m("x"), m("y"))
+    mu = build_relationships(pays, T, make_fetch(t), BASE).memo_use
+    assert (mu.transactions_considered, mu.transactions_with_memo, mu.distinct_memos) == (2, 2, 2)
+    assert "x" not in mu.model_dump_json().replace('"status"', "")  # memo text is not stored
+
+
+def test_no_extra_request_is_made():
+    fetch, calls = _counting(table())
+    build_relationships(PAYMENTS, T, fetch, BASE)
+    assert len(calls) == 3 + 3 and len(set(calls)) == 6  # one lookup per payer and one per transaction, as before DATA-08
+
+
+def test_a_record_stored_before_the_change_loads_with_unknown_values():
+    from app.core.relationships import FunderRecord, RelationshipReport
+    old = build_relationships(PAYMENTS, T, make_fetch(table()), BASE).model_dump(mode="json")
+    old.pop("memo_use")
+    for f in old["funders"]:
+        for k in ("account_created_at", "opening_balance_stroops", "first_payment_at", "age_at_first_payment_seconds", "paid_to_target_stroops"):
+            f.pop(k)
+    r = RelationshipReport.model_validate(old)
+    assert r.memo_use.status == "unknown" and all(f.account_created_at is None and f.opening_balance_stroops is None for f in r.funders)
+    assert isinstance(r.funders[0], FunderRecord)

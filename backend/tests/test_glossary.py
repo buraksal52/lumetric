@@ -21,12 +21,13 @@ NEW_IN_2_0 = {"stroop", "amount_roundness", "horizon", "base_reserve", "lock_day
               "profiles", "example_policy", "data_kinds"}
 NEW_IN_2_1 = {"amount_repeat", "payments_per_transaction", "same_ledger", "payment_regularity", "payer_turnover", "payer_concentration",
               "fee_paid_by_target", "cost_normalization"}
+NEW_IN_2_2 = {"account_age", "opening_balance", "memo_use"}
 # Claims that must never appear in the descriptive fields; limits and disclaimers belong in "not_mean".
 BANNED = ("fraud", "safe", "minimum", "real user", "customer", "guarantee", "proves", "proven")
 
 
 def test_every_expected_metric_has_a_complete_entry():
-    assert set(ENTRIES) == EXPECTED | NEW_IN_2_0 | NEW_IN_2_1
+    assert set(ENTRIES) == EXPECTED | NEW_IN_2_0 | NEW_IN_2_1 | NEW_IN_2_2
     for key, e in ENTRIES.items():
         assert tuple(e) == FIELDS, key
         assert all(e[f].strip() for f in FIELDS), key
@@ -84,7 +85,7 @@ def test_dashboard_metric_keys_all_have_entries():
 def test_glossary_endpoint_and_evidence_embedding():
     c, aid = run()
     g = c.get("/glossary").json()
-    assert g == build_glossary() and g["version"] == GLOSSARY_VERSION == "2.1" and set(g["groups"]) == set(GROUPS)
+    assert g == build_glossary() and g["version"] == GLOSSARY_VERSION == "2.2" and set(g["groups"]) == set(GROUPS)
     ev = c.get(f"/analyses/{aid}/evidence").json()
     assert ev["glossary"] == g and ev["versions"]["glossary"] == GLOSSARY_VERSION and verify_evidence(ev)
 
