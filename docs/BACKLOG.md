@@ -860,15 +860,15 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 
 ### DATA-09 — Outgoing payments: design
 
-- Status: TODO
+- Status: BLOCKED
 - Priority: P1
 - Sprint: S19.1
 - Dependencies: DATA-02, DATA-08
 - Description: Written design only, for the user's approval: the collector change to also read payments sent by the target, the limits, what happens when a limit is reached, and the new meaning of coverage complete.
 - Acceptance criteria: The design states the paging and page limits, the behaviour at a limit (partial with a reason, never complete), how incoming and outgoing coverage are reported separately, the effect on stored analyses, and the effect on METHODOLOGY, ARCHITECTURE, README and the glossary. The user approves before implementation starts.
 - Verification: No code. Verification is the user's approval recorded in the Notes.
-- Result: —
-- Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+- Result: Design written in `docs/DESIGN_OUTGOING_PAYMENTS.md` (2026-12-29): key finding, the existing feed walk already fetches the target's outgoing payments (today counted as `not_to_target`), so no new request is needed; shared page budget, partial-never-complete at a limit, separate outgoing coverage block, definitions of returned share and net remaining volume, effect on stored analyses, documents to update. Nothing implemented.
+- Notes / blocker: BLOCKED on the user's approval of the three decisions listed at the end of the design document; DATA-10 must not start before it. Previous note: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
 
 ### DATA-10 — Outgoing payments: implementation
 
