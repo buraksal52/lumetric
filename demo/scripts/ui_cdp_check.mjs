@@ -54,9 +54,13 @@ try {
   check("glossary buttons present", nHelp >= 10, String(nHelp));
   await js("document.querySelectorAll('.gloss-btn').forEach((b) => b.click())");
   await sleep(1500);
-  const panels = await js("[...document.querySelectorAll('.gloss-panel')].map((p) => p.innerText)");
+  const panels = await js("[...document.querySelectorAll('.gloss-panel')].map((p) => p.textContent)");
   check("every ? opened a panel", panels.length === nHelp, `${panels.length}/${nHelp}`);
-  check("panels have measures, calculated, read, does-not-mean and a version", panels.every((p) => ["Measures.", "Calculated.", "How to read it.", "It does not mean.", "Glossary v"].every((x) => p.includes(x))));
+  check("panels show a plain sentence, why it matters, a Details toggle, a link to all definitions and a version", panels.every((p) => ["Why it matters.", "Details", "See all definitions", "Glossary v"].every((x) => p.includes(x))));
+  await js("document.querySelectorAll('.gloss-more').forEach((b) => b.click())");
+  await sleep(300);
+  const detailed = await js("[...document.querySelectorAll('.gloss-panel')].map((p) => p.textContent)");
+  check("Details opens measures, calculated, read and does-not-mean", detailed.every((p) => ["Measures.", "Calculated.", "How to read it.", "It does not mean."].every((x) => p.includes(x))));
   check("no panel reports a missing entry", !panels.some((p) => p.includes("No glossary entry")));
   await js("document.querySelectorAll('.gloss-btn[aria-expanded=true]').forEach((b) => b.click())");
   await sleep(200);

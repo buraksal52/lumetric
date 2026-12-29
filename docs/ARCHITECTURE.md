@@ -70,7 +70,7 @@ Scenario interface: normalized observation summary + versioned assumption set â†
 - `GET /analyses/{id}/questions`, `/plan`, `/findings`, `/signals`, `/confidence`, `/profiles`, `/validation`: follow-up questions, the scenario plan, key findings, descriptive structural signals (supporting information, no verdict), confidence label, example profiles and the Testnet validation record.
 - `POST /analyses/batch-comparison`: rank 2â€“20 stored analyses with a decision card by reward-to-estimate, only within comparable groups (read-only).
 - `POST /analyses/{id}/plan-comparison` and `POST /analyses/{id}/decision`: compare plans; compare an entered reward with the estimate (stored in the result and the evidence).
-- `GET /glossary`: metric definitions. `GET /health`.
+- `GET /glossary`: plain-language definitions (group, short, why) with technical details; the dashboard shows them in "?" panels and on `#/glossary`. `GET /health`.
 - `POST /campaigns/{id}/attest`: authorized integration only; submit an eligible result matching policy; Testnet-only, public-network analyses are refused.
 
 Statuses: `queued`, `collecting`, `analyzing`, `complete`, `partial`, `failed`. Missing critical data or a failed query must not be presented as complete. Even if a synchronous demo is possible, large queries need bounded work and explicit status; SQLite is a single-worker demo assumption. Handle repeated requests without duplicate records/payments.

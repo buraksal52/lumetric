@@ -12,8 +12,16 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
-FINDINGS_VERSION = "1.0"
-MAX_FINDINGS = 5
+from app.core.signals import build_signals
+
+FINDINGS_VERSION = "2.0"
+MAX_FINDINGS = 5   # findings shown by default; flagged findings are always shown, the rest fill the remaining places
+CATEGORIES = ("Concentration", "Timing", "Money trail", "Accounts")
+CATEGORY = {"activity_overview": "Money trail", "top_payer_share": "Concentration", "payer_concentration": "Concentration",
+            "self_payment_share": "Money trail", "amount_repeat": "Money trail", "payments_per_transaction": "Money trail",
+            "fee_paid_by_target": "Money trail", "busiest_day_share": "Timing", "same_ledger": "Timing", "payment_regularity": "Timing",
+            "single_fee_payer": "Accounts", "shared_funder": "Accounts", "payer_turnover": "Accounts"}
+FROM_SIGNALS = ("amount_repeat", "payments_per_transaction", "same_ledger", "payment_regularity", "payer_turnover", "payer_concentration", "fee_paid_by_target")
 THRESHOLDS = {"high_top_payer_share": "0.5", "high_self_payment_share": "0.2", "high_busiest_day_share": "0.5"}
 THRESHOLD_NOTE = ("Example thresholds for flagging a finding; they are policy choices, not scientific limits. "
                   "A flagged finding is something to look at, not a conclusion.")
@@ -32,9 +40,10 @@ def _flag(share: Decimal, key: str) -> bool:
     return share >= Decimal(THRESHOLDS[key])
 
 
-def generate_findings(result: dict[str, Any] | None) -> dict[str, Any]:
+def generate_findings(result: dict[str, Any] | None, target: str | None = None) -> dict[str, Any]:
     out: dict[str, Any] = {"version": FINDINGS_VERSION, "thresholds": {**THRESHOLDS, "note": THRESHOLD_NOTE},
-                           "coverage": None, "coverage_note": None, "findings": [], "limits": LIMITS}
+                           "coverage": None, "coverage_note": None, "categories": list(CATEGORIES), "default_limit": MAX_FINDINGS,
+                           "findings": [], "limits": LIMITS}
     res = result or {}
     q = res.get("data_quality")
     if q:
@@ -112,7 +121,20 @@ def generate_findings(result: dict[str, Any] | None) -> dict[str, Any]:
             "values": {"busiest_day": best["day"], "payments_that_day": best["payment_count"], "days_with_payments": len(daily), "share_percent": pct},
             "evidence": ["observations.activity.daily", "observations.activity.payment_count"]})
 
-    # flagged first (stable order inside each group), then the rest; at most MAX_FINDINGS
+    # findings from the new structural signals: only a present pattern becomes a finding; nothing is said about unknown data
+    for sig in build_signals(res, target)["signals"]:
+        if sig["id"] in FROM_SIGNALS and sig["status"] == "ok" and sig["pattern_present"]:
+            found.append({"id": sig["id"], "glossary": sig["glossary"], "flagged": True, "text": sig["text"],
+                          "values": {k: v for k, v in sig["values"].items() if not isinstance(v, (list, dict))}, "evidence": sig["evidence"]})
+
+    # flagged first (stable order inside each group). Every finding is kept; flagged ones are always shown by default and the
+    # unflagged ones fill the places left up to MAX_FINDINGS, the rest open under "show all".
     found.sort(key=lambda f: not f["flagged"])
-    out["findings"] = found[:MAX_FINDINGS]
+    room = max(MAX_FINDINGS - sum(1 for f in found if f["flagged"]), 0)
+    for f in found:
+        f["category"] = CATEGORY[f["id"]]
+        f["visible_by_default"] = f["flagged"] or room > 0
+        if not f["flagged"] and f["visible_by_default"]:
+            room -= 1
+    out["findings"] = found
     return out

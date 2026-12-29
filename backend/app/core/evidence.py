@@ -101,7 +101,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
         "scenario_player": build_player(scenario),
         "plan_comparison": res.get("plan_comparison"),
         "decision_card": res.get("decision"),
-        "key_findings": generate_findings(res),
+        "key_findings": generate_findings(res, rec.request.get("target")),
         "confidence": derive_confidence(res),
         "testnet_validation": build_validation(res),
         "relationships": rel,

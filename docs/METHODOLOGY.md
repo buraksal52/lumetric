@@ -216,7 +216,7 @@ A requested period whose end is later than the collection time cannot be fully o
 
 ## 30. Glossary (REPORT-03)
 
-`backend/app/core/glossary.py`, served at `GET /glossary` and embedded in the evidence. Each metric has five fields: what it measures, how it is calculated, how to read it, and what it does not mean. Every "?" marker in the dashboard must resolve to an entry (tested). The glossary explains terms; it adds no result.
+`backend/app/core/glossary.py`, served at `GET /glossary` and embedded in the evidence. Version 2.0: each entry has a group (observed, assumed or decision), a `short` (one plain sentence) and a `why` (why it matters to a grant or cashback decision-maker), and, under "Details", what it measures, how it is calculated, how to read it, and what it does not mean. The page `#/glossary` lists all entries, searchable and grouped. Observed values are read from the network, assumed values are inputs or modeled steps, and unknown values are never filled in. A stored evidence file keeps the glossary version it was made with; only newly built evidence carries 2.0. Every "?" marker in the dashboard must resolve to an entry (tested). The glossary explains terms; it adds no result.
 
 ## 31. Decision card (REPORT-04)
 

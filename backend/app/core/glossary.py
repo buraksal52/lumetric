@@ -4,6 +4,9 @@ One versioned, static document. For every metric the report shows: what it measu
 it, and what it does NOT mean. It is embedded in the evidence JSON (so the evidence hash changes with the version or
 any wording) and served at ``GET /glossary`` for the dashboard's "?" panels.
 
+Each entry also has a ``group`` (observed / assumed / decision), a ``short`` (one plain sentence) and a ``why`` (why it
+matters to a grant or cashback decision-maker); the four detail fields below them are shown as "Details".
+
 Wording rule: ``measures``, ``calculated`` and ``read`` describe the metric; every limit and every disclaimer lives in
 ``not_mean``. No entry claims fraud, a real user count, a proven minimum, or a safety guarantee. Bump
 ``GLOSSARY_VERSION`` whenever any text changes.
@@ -12,16 +15,18 @@ from __future__ import annotations
 
 from typing import Any
 
-GLOSSARY_VERSION = "1.5"
+GLOSSARY_VERSION = "2.1"
 
-FIELDS = ("label", "measures", "calculated", "read", "not_mean")
+FIELDS = ("label", "group", "short", "why", "measures", "calculated", "read", "not_mean")
+DETAIL_FIELDS = ("measures", "calculated", "read", "not_mean")
+GROUPS = {"observed": "Observed", "assumed": "Assumed", "decision": "Decision"}
 
 
 def _e(label: str, measures: str, calculated: str, read: str, not_mean: str) -> dict[str, str]:
     return {"label": label, "measures": measures, "calculated": calculated, "read": read, "not_mean": not_mean}
 
 
-ENTRIES: dict[str, dict[str, str]] = {
+_DETAILS: dict[str, dict[str, str]] = {
     "volume": _e(
         "Volume",
         "The sum of classic payment amounts received by the target address in the selected asset and period.",
@@ -217,5 +222,273 @@ ENTRIES: dict[str, dict[str, str]] = {
 }
 
 
+_DETAILS.update({
+    "stroop": _e(
+        "Stroop",
+        "A unit of the Stellar native asset XLM.",
+        "1 XLM = 10,000,000 stroops; amounts are held as whole numbers of stroops.",
+        "Divide a stroop figure by 10,000,000 to get XLM.",
+        "It is a unit, not a price: it says nothing about what XLM is worth in any currency.",
+    ),
+    "amount_roundness": _e(
+        "Round payment amounts",
+        "The share of counted payments whose amount is a whole number of units of the asset.",
+        "Payments whose amount in stroops is divisible by 10,000,000, divided by the counted payments; described only from 5 payments.",
+        "A high share means most payments were round numbers.",
+        "Round amounts have many ordinary explanations (fixed prices, rewards, tests). It is not a verdict and says nothing about who paid.",
+    ),
+    "horizon": _e(
+        "Horizon",
+        "The Stellar network's public API server that the observed data come from.",
+        "The report reads payment, account and transaction records from it and links each counted record.",
+        "A link in the evidence opens the same record on that server.",
+        "It is one source. It does not cover everything on the network, and the test network and the public network hold different records.",
+    ),
+    "base_reserve": _e(
+        "Base reserve",
+        "The network setting for the XLM an account must keep locked: (2 + extra entries) x base reserve.",
+        "Read from the latest closed ledger when you ask for it, or entered by you; recorded with its origin.",
+        "A higher reserve means more money tied up for each new account.",
+        "The network can change it. It is not a fee: it is locked money that is recovered only if the account is closed.",
+    ),
+    "lock_days": _e(
+        "Lock days",
+        "The number of days the plan's recoverable money stays locked.",
+        "An input you enter; it multiplies the annual rate in the capital opportunity cost, divided by 365.",
+        "Compare estimates with a shorter and a longer lock to see how sensitive the result is.",
+        "It is an assumption, not something observed. A real actor could lock money for less or more time.",
+    ),
+    "annual_rate": _e(
+        "Annual rate",
+        "The yearly opportunity-cost rate applied to the money the plan locks.",
+        "An input you enter as a decimal, for example 0.05 for 5%; applied as locked capital x rate x lock days / 365.",
+        "A higher rate gives a higher capital cost.",
+        "It is your assumption, not a market rate the report observed, and the report never picks a default for you.",
+    ),
+    "scenario_controlled_target": _e(
+        "Scenario: controlled target",
+        "A defined imitation plan: fund the paying accounts, make the same number of payments for the same volume, then return the funds.",
+        "Operations and costs follow the plan steps listed in the report, with every assumption shown.",
+        "The estimate is the cost of this one plan.",
+        "It is one plan, not the cheapest possible one and not a statement that anyone did this. It reproduces counts and volume only, not timing or identities.",
+    ),
+    "scenario_sponsored_fee": _e(
+        "Scenario: sponsored fee",
+        "The controlled-target plan where another account (a sponsor) pays the network fees, for example through fee-bump transactions.",
+        "Reports the cost borne by the actor, the fees borne by the sponsor, and the cost the actor would bear without a sponsor.",
+        "Compare the actor's cost with and without the sponsor.",
+        "Whether a sponsor exists or agrees is your input, not a finding; no sponsor was contacted and nothing sponsored was run.",
+    ),
+    "scenario_new_account": _e(
+        "Scenario: new account",
+        "A plan that first creates each paying account and so locks the base reserve in each.",
+        "Locked reserve per account = (2 + extra entries) x base reserve; it is recovered only if the accounts are merged back at the end.",
+        "The reserve is reported as a recoverable part and a non-recoverable part.",
+        "It assumes the target already exists and includes no price for obtaining accounts unless you enter one.",
+    ),
+    "scenario_third_party_target": _e(
+        "Scenario: third-party target",
+        "A plan that funds the paying accounts and pays a target the actor does not control.",
+        "Unrecovered transfers = volume x (1 - the share you assume the target gives back); there are no return steps.",
+        "A larger share given back lowers the cost.",
+        "The share given back is your assumption, zero if left empty. It does not model refunds, resale or any arrangement with the target's owner.",
+    ),
+    "coverage": _e(
+        "Coverage (complete or partial)",
+        "Whether the collection reached the start of the period without a source error or page limit, and whether the period had ended.",
+        "Set by the collector from the pages read, the stop reason and any errors.",
+        "Complete: the supported payments were all read. Partial: something stopped the collection and the reason is listed.",
+        "Complete applies only to ordinary payments to the target. Other operation types, other assets and contract activity are not covered.",
+    ),
+    "fee_bump_sponsorship": _e(
+        "Fee-bump and sponsorship",
+        "Transactions whose fee was paid by a different account than the sender (fee-bump), counted separately.",
+        "Read from each looked-up transaction's fee account and fee-bump data.",
+        "Many payer addresses with one fee payer is reported as an observation.",
+        "It does not show that the accounts are controlled together, and reserve sponsorship is not covered.",
+    ),
+    "profiles": _e(
+        "Low, base and high example profiles",
+        "Three named parameter sets applied to the same observations and plan.",
+        "Low: 2% rate and free accounts. Base: 5% and 1 XLM per account. High: 15%, 10 XLM per account and double the fee. Each is an ordinary what-if run.",
+        "Compare the three estimates to see how wide the spread is.",
+        "They are examples, not data on real costs, and the true cost can lie outside them. The base profile is not the most likely case.",
+    ),
+    "example_policy": _e(
+        "Example policy",
+        "The acceptable and caution ratios used to give the ratio a band.",
+        "Defaults are 1 and 0.5 unless you edit them; they are recorded in the evidence.",
+        "At or above the acceptable ratio: within policy. Between the two: caution. Below the caution ratio: outside policy.",
+        "The thresholds are an illustration, not a scientific limit and not advice on what reward is safe.",
+    ),
+    "amount_repeat": _e(
+        "One exact amount repeated",
+        "The share of counted payments that had exactly the same amount as the most common amount.",
+        "Count of the most common exact amount in stroops, divided by the counted payments; described from 5 payments, and present at 3 or more payments making up at least half.",
+        "A high share means most payments were for one identical amount.",
+        "Fixed prices, standard rewards and test payments produce identical amounts. It is not a verdict and says nothing about who paid.",
+    ),
+    "payments_per_transaction": _e(
+        "Payments sharing a transaction",
+        "How many counted payments were made together with another counted payment in one transaction.",
+        "Counted payments grouped by transaction hash; the payments in groups of two or more, divided by the counted payments.",
+        "A high share means payments were sent in batches rather than one at a time.",
+        "Batching is an ordinary way to save fees and effort. It does not show common control of the paying accounts.",
+    ),
+    "same_ledger": _e(
+        "Payments in the same ledger",
+        "How many counted payments were recorded at the same ledger close time.",
+        "An operation's time is the close time of its ledger; payments with identical times were recorded in one ledger. The most common close time, divided by the counted payments.",
+        "A high share means payments were bunched into one ledger, which closes about every five seconds.",
+        "It shows timing only. The ledger number itself is not stored; it says nothing about why the payments were close together.",
+    ),
+    "payment_regularity": _e(
+        "Regularity of the time between payments",
+        "How even the gaps between consecutive counted payments are.",
+        "Gaps in whole seconds between sorted ledger close times; present when the spread of the gaps is at most 25% of their mean (variation of 0.25 or less); described from 5 payments.",
+        "Evenly spaced payments are described as close to even; uneven spacing as varied.",
+        "Schedules, batch jobs and ordinary users all create regular gaps. It is not a verdict and says nothing about who paid.",
+    ),
+    "payer_turnover": _e(
+        "New and returning payers",
+        "How many payer addresses paid once and how the number of different payers grew day by day.",
+        "Per payer, the counted payments in the period; per UTC day, payers seen for the first time in the collected period and payers seen before.",
+        "A high share of one-time payers means most addresses appeared once; the daily series shows how quickly new addresses arrived.",
+        "New means new to the collected period only; earlier history is unknown and no history before the period is used. An address is not a person.",
+    ),
+    "payer_concentration": _e(
+        "Payer concentration",
+        "How much of the volume rests on a few payer addresses.",
+        "Each payer's share of the volume; the top-3 share; and the concentration index HHI = 10,000 x the sum of squared shares (0-10,000), from the complete list of payers only.",
+        "A higher index means the volume depends on fewer payer addresses; 10,000 means one payer.",
+        "It is a descriptive index, not a limit. The 2,500 line used here is a policy choice. It does not show whether the payers are related.",
+    ),
+    "fee_paid_by_target": _e(
+        "Fees paid by the target itself",
+        "How many looked-up transactions had their network fee paid by the target address.",
+        "Looked-up transactions whose fee account equals the target, divided by all looked-up transactions; described from 3 looked-up transactions.",
+        "A high share means the target itself covered the fees of the payments it received.",
+        "Paying fees for incoming transactions can have ordinary reasons. Only transactions that were looked up are counted, and fee-bump accounts are read as recorded.",
+    ),
+    "cost_normalization": _e(
+        "Estimated cost per unit of volume and per payer account",
+        "The modeled cost of the plan divided by the observed volume, and divided by the number of payer addresses.",
+        "Per 1 XLM of volume: estimated total in stroops x 10,000,000 / volume in stroops, shown only for XLM volume. Per payer account: estimated total / payer addresses, rounded to whole stroops.",
+        "Use it to compare targets of different size: a higher value means the plan costs more for each unit of volume or each payer account.",
+        "It rests on the same assumptions as the estimated total and is not a proven minimum. It is not shown when the estimate, the volume or the payer count is missing or the volume is not in XLM.",
+    ),
+    "data_kinds": _e(
+        "Observed, assumed and unknown",
+        "The three kinds of statements in the report.",
+        "Observed values come from linked network records; assumed values are your inputs or modeled steps; anything neither read nor entered is shown as unknown.",
+        "Check the linked records for observed values and the inputs for assumed ones.",
+        "An unknown value is never filled in, estimated or treated as zero, and an assumption is never evidence that something happened.",
+    ),
+})
+
+# (group, short, why) for every entry. Plain wording for a grant or cashback decision-maker.
+_PLAIN: dict[str, tuple[str, str, str]] = {
+    "amount_repeat": ("observed", "How many payments had exactly the same amount.",
+                      "One identical amount can come from a fixed price or a standard reward; it is one more descriptive fact, not a conclusion."),
+    "payments_per_transaction": ("observed", "How many payments were sent together with another payment in one transaction.",
+                                 "Batched payments and one-at-a-time payments cost different amounts to imitate; batching is also an ordinary way to save fees."),
+    "same_ledger": ("observed", "How many payments were recorded at the very same ledger close time.",
+                    "Payments bunched into one ledger arrive at once, which a timeline by day does not show."),
+    "payment_regularity": ("observed", "Whether the time between payments is close to even or varies widely.",
+                           "Evenly spaced payments can come from a schedule or program; it is described, not judged."),
+    "payer_turnover": ("observed", "How many payer addresses paid only once, and how fast new payer addresses appeared.",
+                       "It shows whether the activity came from returning payers or from a stream of new addresses."),
+    "payer_concentration": ("observed", "How much of the volume rests on the top few payer addresses, shown as a share and an index.",
+                            "It shows at a glance whether the activity depends on a few addresses or is widely spread."),
+    "fee_paid_by_target": ("observed", "How many transactions had their network fee paid by the target address itself.",
+                           "Who pays the fees is useful context for how the payments were made; it is a normal Stellar feature."),
+    "cost_normalization": ("assumed", "The estimated cost for each unit of volume and for each payer account.",
+                           "It lets you compare activity of different sizes on the same footing, under the same stated assumptions."),
+    "data_kinds": ("decision", "Observed means read from the network, assumed means a value you or the model chose, and unknown means the report could not find out and does not guess.",
+                   "It tells you which numbers are facts and which depend on choices; mixing them up is the main way to misread the report."),
+    "volume": ("observed", "The total amount of the chosen asset that arrived at the address as ordinary payments in the period.",
+               "It is the size of the activity you are asked to reward; the estimate is the cost of reproducing this amount."),
+    "payment_count": ("observed", "How many separate payments arrived at the address in the period.",
+                      "Many small payments and a few large ones can add up to the same volume but cost different amounts to imitate."),
+    "unique_payers": ("observed", "How many different sending addresses paid the address.",
+                      "More separate addresses means more accounts a plan would need, which raises the estimate. An address is not a person."),
+    "self_payments": ("observed", "How many of the payments were sent by the address itself.",
+                      "These payments involve no outside sender, so you may want to read them apart from the rest."),
+    "daily_series": ("observed", "The same figures split by day (UTC).",
+                     "It shows whether activity was steady or came in a few days, which a single total hides."),
+    "top_payer_share": ("observed", "The part of the volume that came from the single biggest sending address.",
+                        "A high share means the activity depends on one sender; a low share means it is spread out."),
+    "amount_roundness": ("observed", "How many payments are a whole number of units, such as exactly 5 XLM.",
+                         "Round amounts are one more descriptive fact about the payments; they are not a conclusion about anyone."),
+    "funder": ("observed", "The account that created a paying account, when the network records show it.",
+               "Several paying accounts created by one account is worth a look, but it does not show they are controlled together."),
+    "fee_payer": ("observed", "The account that paid the network fee of a transaction.",
+                  "One account paying the fees for many senders is useful context; paying someone else's fee is a normal Stellar feature."),
+    "fee_bump_sponsorship": ("observed", "A way for one account to pay the network fee of another account's transaction.",
+                             "It is normal and common, so a different fee payer is context, not a warning sign."),
+    "coverage": ("observed", "Whether the report read all the supported payments of the period.",
+                 "Complete means the numbers can be read as the supported total; partial means they may be too low."),
+    "data_quality": ("observed", "How much of the period and of the payments the collection managed to read.",
+                     "If the collection is partial, the numbers above may be too low, so read this before them."),
+    "stroop": ("observed", "The smallest unit of XLM: 10,000,000 stroops make 1 XLM.",
+               "The report keeps money as whole stroops so nothing is rounded away; this tells you how to read the raw numbers."),
+    "horizon": ("observed", "The public Stellar data service the report reads its payments from.",
+                "Every observed number comes from it, so you can open the linked records and check them yourself."),
+    "transaction_fees": ("assumed", "The network fees the imitation plan would pay, at the fee per operation you entered.",
+                         "On Stellar fees are tiny, so this part rarely decides whether a reward is large compared with the cost."),
+    "capital_opportunity_cost": ("assumed", "What it would cost to tie up the plan's money for the lock days, at the yearly rate you entered.",
+                                 "It is often the biggest cost part for small plans, so the rate and the lock days you choose matter."),
+    "other_nonrecoverable": ("assumed", "Any other money the plan would spend and not get back, as you enter it.",
+                             "It lets you add costs the report cannot know; left empty it counts as zero and the report says so."),
+    "external_service": ("assumed", "Money paid to outside services and the price of getting the paying accounts, as you enter it.",
+                        "Account prices can make the estimate much larger; the report does not know real prices, so this is your assumption."),
+    "estimated_total": ("assumed", "The modeled cost of reproducing this activity with one defined plan.",
+                        "It is the number to compare with the reward; it is a cost under assumptions you can see, not the lowest possible cost."),
+    "network_parameters": ("assumed", "The network's fee and reserve numbers used in the estimate, with where each came from.",
+                           "Costs depend on them, and the report shows whether each was read from the network or typed in."),
+    "base_reserve": ("assumed", "The amount of XLM an account must keep locked on Stellar.",
+                     "Creating payer accounts locks this amount, which adds to the cost of a plan that must open new accounts."),
+    "lock_days": ("assumed", "How many days the plan keeps its money tied up.",
+                  "The longer the lock, the higher the capital cost, so this input moves the estimate a lot."),
+    "annual_rate": ("assumed", "The yearly return you assume the plan's money could earn elsewhere.",
+                    "It turns locked money into a cost; a different rate gives a different estimate, so it is a choice to review."),
+    "scenario_controlled_target": ("assumed", "A plan where one actor owns the paying accounts and the target address, so the money can be moved back.",
+                                   "It is the base case for the estimate, and its cost is mostly fees and the cost of tying up money."),
+    "scenario_sponsored_fee": ("assumed", "The same plan, but another account pays the network fees.",
+                               "It shows how much of the cost could be shifted to a sponsor, so a low cost to the actor is not mistaken for a low cost overall."),
+    "scenario_new_account": ("assumed", "The same plan, but the actor first has to create every paying account.",
+                             "Opening accounts locks money, so this case shows the cost when the accounts do not exist yet."),
+    "scenario_third_party_target": ("assumed", "A plan where the actor does not own the target address, so the money sent there is not returned.",
+                                    "It is the harder case for an imitator: the amount sent becomes a cost."),
+    "profiles": ("assumed", "Three example sets of assumptions (low, base, high) that show how far the estimate can move.",
+                 "They give a range instead of a single guess; they are examples, not market prices."),
+    "sensitivity_delta": ("assumed", "How much the estimate moves when you change an input.",
+                          "It shows which assumptions matter most before you rely on the estimate."),
+    "testnet_validation": ("assumed", "Whether the plan looks like one that was actually run on the Stellar test network.",
+                           "A plan that was never run is only a calculation on paper; this tells you which case you have."),
+    "grant_ratio": ("decision", "The estimated cost divided by the reward you enter.",
+                    "It shows at a glance whether the reward is small or large next to the cost of imitating the activity."),
+    "example_policy": ("decision", "Editable example thresholds that turn the ratio into a band.",
+                       "They show how the card works; set them to the level your program accepts."),
+    "decision_band": ("decision", "A label (within policy, caution, outside policy) from comparing the ratio with example thresholds you can edit.",
+                      "It gives a quick reading of the ratio, but the thresholds are an example, so adjust them to your program."),
+    "net_margin": ("decision", "The reward minus the estimated cost, under the stated assumptions.",
+                   "A positive number means the reward is larger than the modeled cost of imitating the activity; it does not mean anyone gained anything."),
+    "reward_ceiling": ("decision", "The largest reward for which the ratio still meets the acceptable ratio of the policy.",
+                       "It gives a reward size to compare with the amount you plan to pay out."),
+    "confidence_level": ("decision", "A High, Medium or Low label for how well the data and inputs support the estimate.",
+                         "It tells you how much to rely on the estimate; it is not the likelihood of misuse."),
+    "result_status": ("decision", "Whether the estimate is complete, rests on partial data, or lacks inputs.",
+                      "A partial or missing result should not be used to decide on a reward."),
+    "evidence_hash": ("decision", "A fingerprint of the saved report file.",
+                      "It lets someone check that the file they received is the one you reviewed; it does not show the data are true."),
+}
+assert set(_PLAIN) == set(_DETAILS), sorted(set(_PLAIN) ^ set(_DETAILS))
+ENTRIES: dict[str, dict[str, str]] = {
+    k: {"label": d["label"], "group": _PLAIN[k][0], "short": _PLAIN[k][1], "why": _PLAIN[k][2], **{f: d[f] for f in DETAIL_FIELDS}}
+    for k, d in _DETAILS.items()
+}
+
+
 def build_glossary() -> dict[str, Any]:
-    return {"version": GLOSSARY_VERSION, "entries": {k: dict(v) for k, v in ENTRIES.items()}}
+    return {"version": GLOSSARY_VERSION, "groups": dict(GROUPS), "entries": {k: dict(v) for k, v in ENTRIES.items()}}

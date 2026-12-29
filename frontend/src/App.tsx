@@ -5,6 +5,7 @@ import { DotMotif } from "./components/DotMotif";
 import { ExampleCard } from "./components/ExampleCard";
 import { HeroInput } from "./components/HeroInput";
 import { ShareView } from "./components/ShareView";
+import { GlossaryPage } from "./components/GlossaryPage";
 import { Report } from "./components/Report";
 import { StepCards } from "./components/StepCards";
 import { useAnalysisForm } from "./components/useAnalysisForm";
@@ -17,6 +18,7 @@ function Nav({ landing = false }: { landing?: boolean }) {
         Lumetric
       </a>
       <a href="#/history">History</a>
+      <a href="#/glossary">Glossary</a>
       {!landing && <a className="btn primary" href="#/">New analysis <span aria-hidden>»</span></a>}
     </nav>
   );
@@ -64,6 +66,8 @@ export function App() {
   if (share) return <ShareView key={share[1]} id={share[1]} />;
   const report = /^#\/analysis\/([\w-]+)/.exec(hash);
   if (report) return <><div className="topbar"><Nav /></div><Report key={report[1]} id={report[1]} /></>;
+  const gloss = /^#\/glossary(?:\/([\w-]+))?$/.exec(hash);
+  if (gloss) return <><div className="topbar"><Nav /></div><main className="page"><GlossaryPage key={gloss[1] ?? ""} focus={gloss[1]} /></main></>;
   if (hash === "#/history") return <><div className="topbar"><Nav /></div><main className="page"><div className="section-head"><h2>Analysis history</h2><p>Each entry is its own snapshot. Nothing is merged or recalculated.</p></div><AnalysisHistory /></main></>;
   return <Home />;
 }

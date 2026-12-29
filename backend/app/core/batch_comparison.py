@@ -16,9 +16,10 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from app.core.comparison import _params
+from app.core.normalization import build_normalization
 from app.schemas.api import AnalysisRecord, AnalysisStatus
 
-BATCH_VERSION = "1.0"
+BATCH_VERSION = "1.1"
 MIN_ITEMS, MAX_ITEMS = 2, 20
 LIMITS = [
     "The ranking is decision support, not a fraud verdict and not a statement about any account.",
@@ -68,7 +69,8 @@ def _entry(rec: AnalysisRecord) -> dict[str, Any]:
     return {"analysis_id": rec.id, "target": rec.request["target"], "label": rec.request.get("label"),
             "start": rec.request["start"], "end": rec.request["end"], "estimate_stroops": est, "reward_xlm_stroops": reward,
             "reward_to_estimate": format(ratio.quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP), "f"),
-            "decision_band": card["band"], "_ratio": ratio}
+            "decision_band": card["band"], "_ratio": ratio,
+            **{i["id"]: i["value"] for i in build_normalization(rec.result)["items"]}}
 
 
 def build_batch_comparison(records: list[AnalysisRecord]) -> dict[str, Any]:

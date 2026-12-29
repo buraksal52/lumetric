@@ -786,6 +786,102 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 - Result: `backend/app/core/signals.py` (`build_signals`, version 1.0) and `GET /analyses/{id}/signals` (404 unknown, 409 not finished). Four descriptive signals from stored observations: payer clusters (payers whose creator is the same observed account; unknown creators are never grouped), amount roundness (share of payments that are a whole number of units), return flows, and UTC hour of day. Each signal has a status (`ok`, `too_few_payments` below 5 payments, `not_determinable`), `pattern_present`, a neutral text, its values and the evidence fields; there is no score, flag, colour or label for an address, and the output carries the limits and the recorded thresholds (round amounts ≥ 80%, one hour ≥ 50%, clusters of ≥ 2) as policy choices. Return flows are always `not_determinable` because only payments to the target are collected (a self-payment count is shown). Dashboard: `SignalsPanel` in a collapsible detail 'Structural signals' with a 'Signals' chip, tags read 'pattern present' / 'pattern not seen' / 'too few payments' / 'cannot be determined'. Verification: `backend/tests/test_signals.py`, 7 tests (round amounts and hour-of-day with and without the pattern and at the exact boundaries, clusters with observed/unknown creators, return loops never claimed, too few payments and missing operations, banned-word and no-score check with a partial-coverage note, API order and errors); backend suite 280 passed; `tsc` and `npm run build` ok, `npm test` 6 passed.
 - Notes / blocker: The signals are not part of the evidence file and do not change its hash. Thresholds, the 5-payment minimum and the four-signal selection are my choices, recorded in the output. Signals are supporting information next to the key findings; the earlier concern (turning the product into labeling wallets) is handled by showing no per-address label, no score and no verdict, and by listing only creator groups already shown in the relationships. Not checked in a browser (type-check and build only) and not run against live Testnet or Mainnet data.
 
+### GLOS-01 — Glossary: plain-language fields and missing entries
+
+- Status: DONE
+- Priority: P1
+- Sprint: S16.1
+- Dependencies: REPORT-03, REPORT-04, DATA-07
+- Description: Add `short` (one plain sentence) and `why` (why a grant or cashback decision-maker cares) to every glossary entry; the existing measures / calculated / read / not_mean fields stay as 'Details'. Add the missing entries: stroop, Horizon, base reserve, lock days, annual rate, the four scenarios (controlled target, sponsored fee, new account, third-party target), coverage complete / partial, fee-bump and sponsorship, low / base / high example profiles, example policy, and the observed / assumed / unknown distinction (most important). Give the `amount_roundness` signal a glossary key. Update FIELDS, the Help component and GLOSSARY_VERSION.
+- Acceptance criteria: Every entry has non-empty `short` and `why`; the four entries named above exist; every glossary key used by a finding, a signal or a dashboard component resolves (including `amount_roundness`); wording never claims fraud, identity, intent, ownership, a proven minimum or a safety guarantee; the observed / assumed / unknown entry says an unknown value is never filled in. The new wording is shown to the user before it is final. The evidence hash changes with the glossary version; the effect on stored analyses (their embedded glossary keeps the old version) is stated in the Result.
+- Verification: Tests: field-completeness and banned-word test extended to `short` and `why`; key-resolution test over signals, findings and component sources; version bump changes the evidence hash; frontend `npm test`, `tsc`, build; browser check of a '?' panel showing short, why and the collapsed Details.
+- Result: Stage 1 (2026-12-29): wording approved by the user (English); verified by the checks in Result. Glossary 2.0: 39 entries (24 existing, 15 new), each with group, short and why; `GET /glossary` also returns `groups`. Signals 1.1: `amount_roundness` now has a glossary key. Frontend: `Help` panel shows short, why, a Details toggle and a link; `#/glossary` page with search and grouping; `src/glossaryView.ts`. Checks run: backend suite 283 passed; frontend `tsc` ok, `npm test` 8 passed; headless Chrome against a local backend (separate test database) and a live public-network analysis: 12 checks passed (panels, Details, link, 39 entries, search, no-match message).
+- Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+
+### GLOS-02 — Glossary page
+
+- Status: DONE
+- Priority: P1
+- Sprint: S16.2
+- Dependencies: GLOS-01
+- Description: `#/glossary` page: searchable, grouped Observed / Assumed / Decision, with a 'see all' link from every '?' panel. Each entry needs a group; the grouping is part of the glossary data.
+- Acceptance criteria: Every entry belongs to exactly one group; search matches label, short and why; a '?' panel links to the page and the page can open on an entry; the page works without an analysis loaded.
+- Verification: Tests: every entry has a valid group; a frontend test for the search and grouping function; browser check of search, groups and the link from a '?' panel.
+- Result: Stage 1 (2026-12-29): page implemented and browser-checked; it lists the wording approved under GLOS-01. Glossary 2.0: 39 entries (24 existing, 15 new), each with group, short and why; `GET /glossary` also returns `groups`. Signals 1.1: `amount_roundness` now has a glossary key. Frontend: `Help` panel shows short, why, a Details toggle and a link; `#/glossary` page with search and grouping; `src/glossaryView.ts`. Checks run: backend suite 283 passed; frontend `tsc` ok, `npm test` 8 passed; headless Chrome against a local backend (separate test database) and a live public-network analysis: 12 checks passed (panels, Details, link, 39 entries, search, no-match message).
+- Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+
+### SIG-01 — New signals from stored data
+
+- Status: TODO
+- Priority: P1
+- Sprint: S17.1
+- Dependencies: DATA-07, GLOS-01
+- Description: Add descriptive signals computed from data already stored (no new API call), each with its own threshold, recorded in THRESHOLDS as a policy choice and not a scientific limit: exact repeat of the same amount (separate from roundness); payments per transaction and clustering in the same ledger (payment_count / transactions_total); regularity of the time between payments; new versus returning payers (daily cumulative payer growth, share that paid only once); payer concentration (top-3 share and HHI next to the existing top-1); fee paid by the target itself (fee_account equals target). Use the existing `pattern_present`, `MIN_PAYMENTS` (too_few_payments) and `not_determinable` logic. Bump SIGNALS_VERSION; add a glossary entry per signal.
+- Acceptance criteria: Each threshold is agreed with the user before it is implemented. A signal with too little or unknown data is not_determinable or too_few_payments, never guessed; integer / Decimal arithmetic only; no score, colour, flag or address label; each new signal has a glossary entry; wording does not state intent, identity or ownership.
+- Verification: Fixture tests per signal with and without the pattern, at the exact threshold and just either side, with too few payments, with missing data (not_determinable), a banned-word check, and float-free output. The effect on stored analyses is stated: signals are recomputed on read, so old records show the new signals and the evidence hash of stored analyses is unchanged.
+- Result: —
+- Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+
+### NORM-01 — Imitation cost normalization
+
+- Status: TODO
+- Priority: P1
+- Sprint: S17.2
+- Dependencies: MODEL-03, REPORT-08
+- Description: Show the estimated cost per unit of observed volume and per payer account, from the stored estimate and observations. The batch comparison shows both next to the ranking.
+- Acceptance criteria: Both values are exact Decimal / integer with a stated rounding; they are not shown when the estimate is missing or the volume or payer count is zero or unknown; the text says it is the cost of one modeled plan under stated assumptions, not a proven minimum.
+- Verification: Tests: values for a complete fixture, missing estimate, zero volume, unknown payer count; batch comparison includes the values and ranking is unchanged; no floats.
+- Result: —
+- Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+
+### FIND-01 — Findings: categories, signal strip and finding cap
+
+- Status: TODO
+- Priority: P1
+- Sprint: S17.3
+- Dependencies: SIG-01, NORM-01, REPORT-05
+- Description: Group findings into Concentration / Timing / Money trail / Accounts; add a compact signal strip at the top of the report (present / not seen / cannot be determined); decide, with the user, how the MAX_FINDINGS = 5 cap stops hiding new findings. Bump FINDINGS_VERSION; add glossary entries.
+- Acceptance criteria: The cap decision is approved by the user before implementation. Every finding has a category; no finding is made from unknown data; the strip shows one neutral state per signal and no colour that implies a judgement; the strip and the findings agree with the signals endpoint.
+- Verification: Tests: category assignment, the agreed cap behaviour (a flagged finding is never dropped silently), banned-word check, strip states for present / not seen / not_determinable; frontend tests and a browser check of the strip. Effect on stored analyses: findings are recomputed on read; the embedded `key_findings` of a stored evidence file keeps its old version.
+- Result: —
+- Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+
+### DATA-08 — Fields from calls already made
+
+- Status: TODO
+- Priority: P1
+- Sprint: S18.1
+- Dependencies: DATA-04, SIG-01
+- Description: Keep fields the collector already fetches: the payer account's age (created_at of the first operation, compared with its first counted payment; saved from `_lookup_funder`), the payer's opening balance from the same create_account record compared with what it paid the target, and memo use (none / always the same / unique) from the fee-payer transaction records already fetched. The glossary says a memo is normal on exchange deposits. Update the schema, evidence version, METHODOLOGY and glossary.
+- Acceptance criteria: Missing data stays `unknown`; no new API call is added; the memo and age values are described, never interpreted; the opening balance is described as the value at account creation, not the current balance; METHODOLOGY documents the fields and their limits.
+- Verification: Offline fixture tests for each field present and absent; a test that no extra HTTP request is made; evidence verifies and its version is bumped; records stored before this task show `unknown` and keep verifying.
+- Result: —
+- Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+
+### DATA-09 — Outgoing payments: design
+
+- Status: TODO
+- Priority: P1
+- Sprint: S19.1
+- Dependencies: DATA-02, DATA-08
+- Description: Written design only, for the user's approval: the collector change to also read payments sent by the target, the limits, what happens when a limit is reached, and the new meaning of coverage complete.
+- Acceptance criteria: The design states the paging and page limits, the behaviour at a limit (partial with a reason, never complete), how incoming and outgoing coverage are reported separately, the effect on stored analyses, and the effect on METHODOLOGY, ARCHITECTURE, README and the glossary. The user approves before implementation starts.
+- Verification: No code. Verification is the user's approval recorded in the Notes.
+- Result: —
+- Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+
+### DATA-10 — Outgoing payments: implementation
+
+- Status: TODO
+- Priority: P1
+- Sprint: S19.2
+- Dependencies: DATA-09
+- Description: Implement the approved design: payments from the target to its payers, the returned share (to payers divided by from payers), and the net remaining volume; the return-loops signal uses them. Update METHODOLOGY, ARCHITECTURE, README and the glossary; observed edges and assumed scenario steps are visibly separate in the UI.
+- Acceptance criteria: Coverage complete means what the approved design says and is documented; a reached limit gives partial with a reason; return_loops is not_determinable only when outgoing data is missing or truncated; integer arithmetic; wording describes money movement, not intent.
+- Verification: Offline fixture tests: no outgoing payments, full return, partial return, truncated outgoing data, mixed assets; coverage tests; the evidence hash and version; browser check of the flow view with observed and assumed items; a live read-only Testnet or public-network check, or the blocker recorded.
+- Result: —
+- Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+
 ## Update log
 
 - Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.
@@ -799,3 +895,4 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 - 2026-12-28 (documentation only; no product code changed): Sprint 12–15 added: report and decision layer (REPORT-03..06, UI-06), model credibility and data (MODEL-08, DATA-06, MODEL-09), demo and delivery (DEMO-02, DOC-01, REPORT-07); Monte Carlo (MODEL-10), batch comparison (REPORT-08) and structural signals (DATA-07) deferred. Their task records say S7–S10 in an earlier draft; they were renumbered S12–S15 because Sprints 7–11 already exist. DEMO-02 depends on DEMO-BE and DEMO-UI (DEMO-01 was split). MODEL-05 priority raised to P0. No new task was marked DONE.
 - 2026-12-28 (Sprint 13–14): DATA-06, MODEL-09, DEMO-02, REPORT-07 and DOC-01 completed with live Mainnet (read-only) and Testnet checks, a second Testnet plan run, a two-target synthetic demo, a shareable report view and aligned documentation (backend suite 265 passed). Sprint 15 (MODEL-10, REPORT-08, DATA-07) stays DEFERRED. Every task is now DONE or DEFERRED.
 - 2026-12-29 (Sprint 15, subset the user asked for): REPORT-08 and DATA-07 completed with fixture tests (backend suite 280 passed; frontend type-check, build and 6 tests ok). MODEL-10 (Monte Carlo) stays DEFERRED; DEMO-01 stays DEFERRED as superseded. Not claimed: browser check of the signals panel, live-data runs of the batch ranking or signals, a dashboard view for the batch ranking.
+- 2026-12-29 (documentation only; no product code changed): Sprints 16–19 added (GLOS-01, GLOS-02; SIG-01, NORM-01, FIND-01; DATA-08; DATA-09, DATA-10), all TODO. They follow the user's staged request; each stage ends with a report and waits for approval.

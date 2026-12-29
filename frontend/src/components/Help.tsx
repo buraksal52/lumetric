@@ -4,9 +4,10 @@ import { api, type Glossary } from "../api/client";
 let cache: Promise<Glossary> | null = null;
 const load = () => (cache ??= api.glossary().catch((e) => { cache = null; throw e; }));
 
-/** REPORT-03: a "?" button that opens the glossary entry for one metric (what it measures, how it is calculated, how to read it, what it does not mean). */
+/** REPORT-03: a "?" button that opens the glossary entry for one metric (a plain sentence and why it matters; the technical details open under "Details"). */
 export function Help({ k, optional = false }: { k: string; optional?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
   const [g, setG] = useState<Glossary | null>(null);
   const [error, setError] = useState("");
   const id = useId();
@@ -25,10 +26,16 @@ export function Help({ k, optional = false }: { k: string; optional?: boolean })
           {g && !entry && <span className="note warn">No glossary entry for “{k}”.</span>}
           {entry && <>
             <b>{entry.label}</b>
-            <span><i>Measures.</i> {entry.measures}</span>
-            <span><i>Calculated.</i> {entry.calculated}</span>
-            <span><i>How to read it.</i> {entry.read}</span>
-            <span><i>It does not mean.</i> {entry.not_mean}</span>
+            <span>{entry.short}</span>
+            <span><i>Why it matters.</i> {entry.why}</span>
+            <button type="button" className="gloss-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide details" : "Details"}</button>
+            {more && <>
+              <span><i>Measures.</i> {entry.measures}</span>
+              <span><i>Calculated.</i> {entry.calculated}</span>
+              <span><i>How to read it.</i> {entry.read}</span>
+              <span><i>It does not mean.</i> {entry.not_mean}</span>
+            </>}
+            <a href={`#/glossary/${k}`}>See all definitions</a>
             <small>Glossary v{g?.version}</small>
           </>}
         </span>

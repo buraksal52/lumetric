@@ -10,14 +10,21 @@ give ``status: too_few_payments``. Exact integer / Decimal arithmetic; no floats
 from __future__ import annotations
 
 from collections import Counter
-from decimal import Decimal
+from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-SIGNALS_VERSION = "1.0"
+SIGNALS_VERSION = "1.2"
 MIN_PAYMENTS = 5
 STROOPS_PER_UNIT = 10_000_000
 THRESHOLDS = {"round_amount_share": "0.8", "busiest_hour_share": "0.5", "min_payments": str(MIN_PAYMENTS),
-              "min_cluster_size": "2"}
+              "min_cluster_size": "2",
+              "repeat_amount_share": "0.5", "repeat_amount_min_count": "3",           # SIG-01
+              "shared_transaction_share": "0.5", "same_close_time_share": "0.5",
+              "gap_cv_max": "0.25",                                                   # variation of the time between payments
+              "payers_paid_once_share": "0.8", "min_payers_for_turnover": "5",
+              "hhi_min": "2500",                                                      # 0-10000 scale
+              "target_fee_share": "0.5", "min_transactions_for_fee": "3"}
 THRESHOLD_NOTE = ("Descriptive thresholds for saying a pattern is present; they are policy choices, not scientific limits. "
                   "A present pattern is supporting information, not a conclusion about any account.")
 LIMITS = [
@@ -35,7 +42,7 @@ def _signal(sid: str, glossary: str | None, title: str) -> dict[str, Any]:
     return {"id": sid, "glossary": glossary, "title": title, "status": "ok", "pattern_present": False, "text": "", "values": {}, "evidence": []}
 
 
-def build_signals(result: dict[str, Any] | None) -> dict[str, Any]:
+def build_signals(result: dict[str, Any] | None, target: str | None = None) -> dict[str, Any]:
     res = result or {}
     q = res.get("data_quality") or {}
     out: dict[str, Any] = {"version": SIGNALS_VERSION, "thresholds": {**THRESHOLDS, "note": THRESHOLD_NOTE}, "coverage": q.get("coverage"),
@@ -72,7 +79,7 @@ def build_signals(result: dict[str, Any] | None) -> dict[str, Any]:
     out["signals"].append(s)
 
     # 2. amount roundness: amounts that are a whole number of units (1 unit = 10,000,000 stroops)
-    s = _signal("amount_roundness", None, "Round payment amounts")
+    s = _signal("amount_roundness", "amount_roundness", "Round payment amounts")
     s["evidence"] = ["observations.operations"]
     if not ops or len(ops) < n:
         s.update(status="not_determinable", text="The individual payment amounts were not all stored, so roundness cannot be described.")
@@ -114,5 +121,147 @@ def build_signals(result: dict[str, Any] | None) -> dict[str, Any]:
                        "hours_with_payments": len(hours), "by_hour": {f"{h:02d}": c for h, c in sorted(hours.items())}}
         s["text"] = (f"{cnt} of {len(ops)} payments ({_pct(cnt, len(ops))}) fell in the {hour:02d}:00 UTC hour, the busiest of {len(hours)} hour(s) with payments. "
                      + ("Payments were concentrated in one hour." if s["pattern_present"] else "Payments were spread across hours."))
+    out["signals"].append(s)
+
+    ops_ok = bool(ops) and len(ops) >= n
+    complete_ops = lambda s_: s_.update(status="not_determinable", text="The individual payments were not all stored, so this cannot be described.")  # noqa: E731
+
+    # 5. exact repeat of one amount (separate from roundness)
+    s = _signal("amount_repeat", "amount_repeat", "One exact amount repeated")
+    s["evidence"] = ["observations.operations"]
+    if not ops_ok:
+        complete_ops(s)
+    elif n < MIN_PAYMENTS:
+        s.update(status="too_few_payments", text=few)
+    else:
+        amounts = Counter(o["amount_stroops"] for o in ops)
+        amt, cnt = min(amounts.items(), key=lambda kv: (-kv[1], kv[0]))
+        s["pattern_present"] = cnt >= int(THRESHOLDS["repeat_amount_min_count"]) and cnt * 2 >= len(ops)
+        s["values"] = {"most_common_amount_stroops": amt, "payments_with_that_amount": cnt, "payments": len(ops), "share_percent": _pct(cnt, len(ops)),
+                       "distinct_amounts": len(amounts)}
+        s["text"] = (f"{cnt} of {len(ops)} payments ({_pct(cnt, len(ops))}) had exactly the same amount, {amt} stroops; {len(amounts)} distinct amount(s) occurred. "
+                     + ("One exact amount was repeated in most payments." if s["pattern_present"] else "No single amount was repeated in most payments."))
+    out["signals"].append(s)
+
+    # 6. several counted payments inside one transaction
+    s = _signal("payments_per_transaction", "payments_per_transaction", "Payments sharing a transaction")
+    s["evidence"] = ["observations.operations"]
+    if not ops_ok:
+        complete_ops(s)
+    elif n < MIN_PAYMENTS:
+        s.update(status="too_few_payments", text=few)
+    else:
+        per_tx = Counter(o["transaction_hash"] for o in ops)
+        shared = sum(c for c in per_tx.values() if c >= 2)
+        s["pattern_present"] = shared * 2 >= len(ops)
+        s["values"] = {"transactions": len(per_tx), "payments": len(ops), "payments_sharing_a_transaction": shared, "share_percent": _pct(shared, len(ops)),
+                       "most_payments_in_one_transaction": max(per_tx.values())}
+        s["text"] = (f"{len(ops)} payments were made in {len(per_tx)} transaction(s); {shared} of them ({_pct(shared, len(ops))}) shared a transaction with another counted payment. "
+                     + ("Most payments were grouped into shared transactions." if s["pattern_present"] else "Most payments were made one per transaction."))
+    out["signals"].append(s)
+
+    # 7. several counted payments with the same ledger close time (an operation's time is its ledger's close time)
+    s = _signal("same_ledger", "same_ledger", "Payments in the same ledger")
+    s["evidence"] = ["observations.operations"]
+    if not ops_ok:
+        complete_ops(s)
+    elif n < MIN_PAYMENTS:
+        s.update(status="too_few_payments", text=few)
+    else:
+        closes = Counter(o["created_at"] for o in ops)
+        when, cnt = min(closes.items(), key=lambda kv: (-kv[1], kv[0]))
+        s["pattern_present"] = cnt * 2 >= len(ops)
+        s["values"] = {"busiest_close_time": when, "payments_in_busiest_ledger": cnt, "payments": len(ops), "share_percent": _pct(cnt, len(ops)),
+                       "distinct_ledger_close_times": len(closes)}
+        s["text"] = (f"{cnt} of {len(ops)} payments ({_pct(cnt, len(ops))}) had the same ledger close time, {when}; {len(closes)} distinct close time(s) occurred. "
+                     + ("Payments were bunched into one ledger." if s["pattern_present"] else "Payments were spread over several ledgers."))
+    out["signals"].append(s)
+
+    # 8. regularity of the time between payments: present when the spread of the gaps is at most 25% of their mean
+    s = _signal("payment_regularity", "payment_regularity", "Regularity of the time between payments")
+    s["evidence"] = ["observations.operations"]
+    if not ops_ok:
+        complete_ops(s)
+    elif n < MIN_PAYMENTS:
+        s.update(status="too_few_payments", text=few)
+    else:
+        times = sorted(int(datetime.fromisoformat(o["created_at"]).timestamp()) for o in ops)
+        gaps = [b - a for a, b in zip(times, times[1:])]
+        k, total, sq = len(gaps), sum(gaps), sum(g * g for g in gaps)
+        if total == 0:
+            s.update(status="not_determinable", text="All counted payments share one ledger close time, so there are no gaps to describe.")
+        else:
+            cv_max = Decimal(THRESHOLDS["gap_cv_max"])
+            # variance = (k*sq - total^2) / k^2, mean^2 = total^2 / k^2; present when variance <= cv_max^2 * mean^2 (exact, no square root)
+            s["pattern_present"] = Decimal(k * sq - total * total) <= cv_max * cv_max * Decimal(total * total)
+            mean = (Decimal(total) / Decimal(k)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            s["values"] = {"gaps": k, "mean_gap_seconds": format(mean, "f"), "shortest_gap_seconds": min(gaps), "longest_gap_seconds": max(gaps)}
+            s["text"] = (f"{k} gaps between consecutive payments averaged {format(mean, 'f')} seconds (shortest {min(gaps)}, longest {max(gaps)}). "
+                         + ("The gaps were close to even." if s["pattern_present"] else "The gaps varied widely."))
+    out["signals"].append(s)
+
+    # 9. new and returning payers within the collected period (history before the period is unknown)
+    s = _signal("payer_turnover", "payer_turnover", "New and returning payers")
+    s["evidence"] = ["observations.operations"]
+    if not ops_ok:
+        complete_ops(s)
+    else:
+        per_payer = Counter(o["payer"] for o in ops)
+        if n < MIN_PAYMENTS or len(per_payer) < int(THRESHOLDS["min_payers_for_turnover"]):
+            s.update(status="too_few_payments", text=f"{len(per_payer)} payer address(es) and {n} payment(s) were counted; at least {THRESHOLDS['min_payers_for_turnover']} payer addresses "
+                                                     f"and {MIN_PAYMENTS} payments are needed before this is described.")
+        else:
+            once = sum(1 for c in per_payer.values() if c == 1)
+            seen: set[str] = set()
+            days: dict[str, dict[str, set[str]]] = {}
+            for o in sorted(ops, key=lambda o: o["created_at"]):
+                d = days.setdefault(o["created_at"][:10], {"new": set(), "returning": set()})
+                (d["returning"] if o["payer"] in seen else d["new"]).add(o["payer"])
+                seen.add(o["payer"])
+            by_day, cum = [], 0
+            for day in sorted(days):
+                cum += len(days[day]["new"])
+                by_day.append({"day": day, "new_payers": len(days[day]["new"]), "returning_payers": len(days[day]["returning"] - days[day]["new"]), "cumulative_payers": cum})
+            s["pattern_present"] = once * 100 >= int(Decimal(THRESHOLDS["payers_paid_once_share"]) * 100) * len(per_payer)
+            s["values"] = {"payers": len(per_payer), "paid_once": once, "share_percent": _pct(once, len(per_payer)), "by_day": by_day}
+            s["text"] = (f"{once} of {len(per_payer)} payer addresses ({_pct(once, len(per_payer))}) paid only once in the period. New means new to the collected period; earlier history is unknown. "
+                         + ("Most payer addresses paid once." if s["pattern_present"] else "Many payer addresses paid more than once."))
+    out["signals"].append(s)
+
+    # 10. payer concentration: HHI on the 0-10,000 scale and the top-3 share, from the complete edge list only
+    s = _signal("payer_concentration", "payer_concentration", "How concentrated the payers are")
+    s["evidence"] = ["relationships.edges", "relationships.edges_truncated"]
+    edges = rel.get("edges") or []
+    vols = sorted((e["volume_stroops"] for e in edges), reverse=True)
+    total = sum(vols)
+    if not edges or rel.get("edges_truncated") or total <= 0:
+        s.update(status="not_determinable", text="The complete list of payer addresses and their volumes is not available, so concentration cannot be described.")
+    elif n < MIN_PAYMENTS:
+        s.update(status="too_few_payments", text=few)
+    else:
+        sq = sum(v * v for v in vols)
+        hhi = 10000 * sq // (total * total)
+        s["pattern_present"] = 10000 * sq >= int(THRESHOLDS["hhi_min"]) * total * total
+        top3 = sum(vols[:3])
+        s["values"] = {"payers": len(vols), "top_payer_share_percent": _pct(vols[0], total), "top3_share_percent": _pct(top3, total), "hhi": hhi}
+        s["text"] = (f"The largest payer address supplied {_pct(vols[0], total)} of the volume and the three largest {_pct(top3, total)}; the concentration index (HHI, 0-10,000) is {hhi}. "
+                     + ("Volume was concentrated in few payer addresses." if s["pattern_present"] else "Volume was spread over many payer addresses."))
+    out["signals"].append(s)
+
+    # 11. network fee paid by the target itself, over the transactions that were looked up
+    s = _signal("fee_paid_by_target", "fee_paid_by_target", "Fees paid by the target itself")
+    s["evidence"] = ["relationships.fee_payers"]
+    fee = rel.get("fee_payers") or []
+    looked = sum(f["transaction_count"] for f in fee)
+    if not target:
+        s.update(status="not_determinable", text="The target address was not given, so fee payers cannot be compared with it.")
+    elif looked < int(THRESHOLDS["min_transactions_for_fee"]):
+        s.update(status="too_few_payments", text=f"Only {looked} transaction(s) were looked up for their fee payer; at least {THRESHOLDS['min_transactions_for_fee']} are needed before this is described.")
+    else:
+        mine = sum(f["transaction_count"] for f in fee if f["fee_account"] == target)
+        s["pattern_present"] = mine * 2 >= looked
+        s["values"] = {"transactions_looked_up": looked, "fee_paid_by_target": mine, "share_percent": _pct(mine, looked)}
+        s["text"] = (f"The target address paid the network fee of {mine} of {looked} looked-up transactions ({_pct(mine, looked)}). Paying fees is a normal Stellar feature. "
+                     + ("Most looked-up transactions had their fee paid by the target." if s["pattern_present"] else "Most looked-up transactions had their fee paid by another account."))
     out["signals"].append(s)
     return out

@@ -14,6 +14,7 @@ from app.core.validation import build_validation
 from app.core.decision import DecisionError, build_decision
 from app.core.findings import generate_findings
 from app.core.flow import build_flow
+from app.core.normalization import build_normalization
 from app.core.signals import build_signals
 from app.core.player import build_player
 from app.core.questions import generate_questions
@@ -226,7 +227,7 @@ def get_findings(analysis_id: str, request: Request):
         raise HTTPException(status_code=404, detail="analysis not found")
     if rec.status not in TERMINAL:
         raise HTTPException(status_code=409, detail=f"analysis is {rec.status.value}; findings need a finished analysis")
-    return {"analysis_id": rec.id, **generate_findings(rec.result)}
+    return {"analysis_id": rec.id, **generate_findings(rec.result, rec.request.get("target"))}
 
 
 @router.get("/{analysis_id}/signals")
@@ -237,7 +238,18 @@ def get_signals(analysis_id: str, request: Request):
         raise HTTPException(status_code=404, detail="analysis not found")
     if rec.status not in TERMINAL:
         raise HTTPException(status_code=409, detail=f"analysis is {rec.status.value}; signals need a finished analysis")
-    return {"analysis_id": rec.id, **build_signals(rec.result)}
+    return {"analysis_id": rec.id, **build_signals(rec.result, rec.request.get("target"))}
+
+
+@router.get("/{analysis_id}/normalization")
+def get_normalization(analysis_id: str, request: Request):
+    """NORM-01: estimated cost per 1 XLM of volume and per payer address, from the stored estimate and observations."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    if rec.status not in TERMINAL:
+        raise HTTPException(status_code=409, detail=f"analysis is {rec.status.value}; normalization needs a finished analysis")
+    return {"analysis_id": rec.id, **build_normalization(rec.result)}
 
 
 @router.get("/{analysis_id}/flow")

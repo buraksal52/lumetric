@@ -9,6 +9,8 @@ import { DecisionCard } from "./DecisionCard";
 import { DataQualityPanel } from "./DataQualityPanel";
 import { FindingsPanel } from "./FindingsPanel";
 import { SignalsPanel } from "./SignalsPanel";
+import { SignalStrip } from "./SignalStrip";
+import { NormalizationPanel } from "./NormalizationPanel";
 import { FlowGraph } from "./FlowGraph";
 import { FollowUpQuestions } from "./FollowUpQuestions";
 import { Help } from "./Help";
@@ -117,6 +119,7 @@ export function Report({ id }: { id: string }) {
       {done && result && (
         <main className="page">
           {!failedRun && <>
+            {activity && <SignalStrip id={rec.id} onJump={jump} />}
             <Reveal id="decision" className="panel"><h2>Reward against the estimate</h2><Asks>Is the reward large compared with the cost of imitating this activity?</Asks><DecisionCard id={rec.id} initial={result.decision} /></Reveal>
             <Reveal id="findings" className="panel"><h2>Key findings</h2><Asks>What stands out in the observed payments?</Asks><FindingsPanel id={rec.id} /></Reveal>
             <Reveal id="confidence" className="panel"><h2>How well the estimate is supported</h2><Asks>How far can the estimate be relied on?</Asks><ConfidencePanel id={rec.id} /></Reveal>
@@ -126,6 +129,7 @@ export function Report({ id }: { id: string }) {
             <DataQualityPanel result={result} />
           </Detail>
           {!failedRun && sc && <Detail id="cost" title="What imitating it would cost" asks="What does the estimate consist of, and how sensitive is it to the assumptions?" help="estimated_total" open>
+            <NormalizationPanel id={rec.id} />
             <SensitivityPanel id={rec.id} scenario={sc} />
             <NetworkParametersPanel p={result.network_parameters} />
             {result.scenario && <TestnetValidationPanel id={rec.id} />}

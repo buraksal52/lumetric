@@ -92,8 +92,9 @@ export type Summary = {
   id: string; created_at: string; status: Status; network: string; target: string; start: string; end: string;
   asset: string; scenario_status: string | null; estimated_total_stroops: number | null; error: string | null;
 };
-export type GlossaryEntry = { label: string; measures: string; calculated: string; read: string; not_mean: string };
-export type Glossary = { version: string; entries: Record<string, GlossaryEntry> };
+export type GlossaryGroup = "observed" | "assumed" | "decision";
+export type GlossaryEntry = { label: string; group: GlossaryGroup; short: string; why: string; measures: string; calculated: string; read: string; not_mean: string };
+export type Glossary = { version: string; groups: Record<GlossaryGroup, string>; entries: Record<string, GlossaryEntry> };
 export type Decision = {
   version: string; band: "within_policy" | "caution" | "outside_policy" | "cannot_decide"; summary: string; reasons: string[]; limits: string[];
   policy: { acceptable_ratio: string; caution_ratio: string; kind: string; note: string };
@@ -101,9 +102,9 @@ export type Decision = {
   estimate_stroops: number | null; reward_xlm_stroops: number | null; ratio: string | null; ratio_percent: string | null;
   net_margin_stroops: number | null; net_margin_statement?: string; supported_reward_ceiling_stroops: number | null;
 };
-export type Finding = { id: string; glossary: string; flagged: boolean; text: string; values: Record<string, string | number>; evidence: string[] };
+export type Finding = { id: string; glossary: string; flagged: boolean; category: string; visible_by_default: boolean; text: string; values: Record<string, string | number>; evidence: string[] };
 export type Findings = {
-  version: string; coverage: string | null; coverage_note: string | null; findings: Finding[]; limits: string[];
+  version: string; coverage: string | null; coverage_note: string | null; categories: string[]; default_limit: number; findings: Finding[]; limits: string[];
   thresholds: Record<string, string>;
 };
 export type Signal = {
@@ -113,6 +114,8 @@ export type Signal = {
 export type Signals = {
   version: string; coverage: string | null; coverage_note: string | null; signals: Signal[]; limits: string[]; thresholds: Record<string, string>;
 };
+export type NormalizationItem = { id: string; label: string; unit: string; value: string | null; status: "ok" | "not_determinable"; reason: string | null };
+export type Normalization = { version: string; estimate_stroops: number | null; scenario_note: string | null; items: NormalizationItem[]; limits: string[] };
 export type Confidence = {
   version: string; label: "High" | "Medium" | "Low"; statement: string;
   reasons: { code: string; caps_at: string; text: string }[];
@@ -181,6 +184,7 @@ export const api = {
   decision: (id: string, body: DecisionBody) => post<Decision>(`/analyses/${encodeURIComponent(id)}/decision`, body),
   findings: (id: string) => request<Findings>(`/analyses/${encodeURIComponent(id)}/findings`),
   signals: (id: string) => request<Signals>(`/analyses/${encodeURIComponent(id)}/signals`),
+  normalization: (id: string) => request<Normalization>(`/analyses/${encodeURIComponent(id)}/normalization`),
   validation: (id: string) => request<TestnetValidation>(`/analyses/${encodeURIComponent(id)}/validation`),
   confidence: (id: string) => request<Confidence>(`/analyses/${encodeURIComponent(id)}/confidence`),
   profiles: (id: string) => request<Profiles>(`/analyses/${encodeURIComponent(id)}/profiles`),
