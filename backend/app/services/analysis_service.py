@@ -6,6 +6,7 @@ from typing import Callable
 
 from app.core.activity import compute_activity
 from app.core.collector import collect_payments
+from app.core.outgoing import build_outgoing
 from app.core.coverage import build_coverage_report
 from app.core.relationships import build_relationships
 from app.core.scenarios.controlled_target import Observations
@@ -71,6 +72,7 @@ def run_analysis(analysis_id: str, create: AnalysisCreate, repo: Repository, fet
         repo.set_status(analysis_id, AnalysisStatus.ANALYZING)
         activity = compute_activity(col.payments, req.period, req.asset, req.target)
         rel = build_relationships(col.payments, req.target, fetch, base_url)
+        outgoing = build_outgoing(col, req.target, activity.volume_stroops, col.quality.coverage)
         obs = Observations.from_activity(activity)
         costs, net_params = _network_parameters(create, fetch, base_url)
         scenario = evaluate_scenario(obs, create.scenario, costs, col.quality.coverage)
@@ -91,8 +93,9 @@ def run_analysis(analysis_id: str, create: AnalysisCreate, repo: Repository, fet
                                              "amount_stroops": p.amount_stroops, "source_url": p.source_url}
                                             for p in col.payments]},
             "data_quality": col.quality.model_dump(mode="json"),
-            "coverage_report": build_coverage_report(col.quality, rel, {"base_url": base_url, "collected_at": collected_at}),
+            "coverage_report": build_coverage_report(col.quality, rel, {"base_url": base_url, "collected_at": collected_at}, outgoing),
             "relationships": rel.model_dump(mode="json"),
+            "outgoing": outgoing,
             "scenario": scenario.model_dump(mode="json"),
             "network_parameters": net_params,
             "incomplete_reasons": reasons,

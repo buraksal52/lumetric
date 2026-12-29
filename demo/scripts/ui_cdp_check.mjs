@@ -73,6 +73,9 @@ try {
   const strip = await js("document.querySelector('.signal-strip')?.innerText ?? ''");
   check("signal strip shows neutral states only", strip.includes("Signals at a glance") && /present|not seen|cannot be determined/i.test(strip) && !/suspicious|fake|sybil|wash|scam|cheat|fraud/i.test(strip), strip.slice(0, 200));
   check("signal strip chips use no filled colour class", (await js("document.querySelectorAll('.signal-chip.red, .signal-chip.green, .signal-chip.warn, .signal-chip.bad').length")) === 0);
+  const og = await js("document.querySelector('.outgoing')?.textContent ?? ''");
+  check("outgoing panel: observed payments sent by the target, with the assumed-steps note", og.includes("Payments sent by the target (observed)") && ((og.includes("Returned share") && og.includes("Net remaining volume") && og.includes("assumptions")) || og.includes("unknown, not zero")), og.slice(0, 200));
+  check("outgoing panel wording has no accusation", !/suspicious|fake|sybil|wash|scam|cheat|fraud/i.test(og));
   check("findings are grouped by category headings", (await js("document.querySelectorAll('#findings h3').length")) >= 1);
   check("findings: at least three items, flag rule shown, no accusation wording", (await js("document.querySelectorAll('#findings .findings li').length")) >= 3 && ftext.includes("Flagged at: largest payer") && !/suspicious|fake|sybil|wash|scam|cheat/i.test(ftext));
   // MODEL-08: example attacker profiles (inside the cost detail) and the account-acquisition parameter in the what-if form

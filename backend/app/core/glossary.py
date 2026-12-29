@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-GLOSSARY_VERSION = "2.2"
+GLOSSARY_VERSION = "2.3"
 
 FIELDS = ("label", "group", "short", "why", "measures", "calculated", "read", "not_mean")
 DETAIL_FIELDS = ("measures", "calculated", "read", "not_mean")
@@ -104,6 +104,28 @@ _DETAILS: dict[str, dict[str, str]] = {
         "Taken from the transaction records already looked up for fees: none, always the same, unique per transaction, or mixed. The memo text is not stored.",
         "It is one more descriptive fact about how the payments were submitted.",
         "A memo is normal, for example on exchange deposits. It does not show intent, and it covers only the transactions that were looked up.",
+    ),
+    "outgoing_payments": _e(
+        "Payments sent by the target",
+        "Classic payments that the target address sent to other accounts in the period, in the requested asset.",
+        "Taken from the same payment feed as the incoming payments; failed transactions and other assets are excluded and counted.",
+        "It shows how much money left the target by plain payments in the period.",
+        "Path payments, claimable balances, account merges and contract transfers are not counted. A partial collection may miss some, "
+        "so no total is stated then. It does not show why money was sent.",
+    ),
+    "returned_share": _e(
+        "Returned share",
+        "The part of the counted incoming volume that the target sent back to the addresses that paid it, within the same period.",
+        "Payments sent by the target to observed payer addresses divided by the counted incoming volume, rounded half-up to four decimals; shown only when the collection is complete and the incoming volume is above zero.",
+        "A share of 0 means no return was observed in the period; a share near 1 means most of the incoming volume went back.",
+        "Money moving back has ordinary explanations such as refunds or cashback. Payments returned after the period are not included. It says nothing about intent.",
+    ),
+    "net_remaining_volume": _e(
+        "Net remaining volume",
+        "The counted incoming volume minus what was sent back to the paying addresses in the same period.",
+        "Incoming volume in stroops minus the returned amount in stroops; shown only when the collection is complete.",
+        "It is the part of the counted volume that was not sent back to the same addresses in the period.",
+        "It can be negative if more was returned than received in the period. It is not a balance and not a profit or loss.",
     ),
     "fee_payer": _e(
         "Fee payer",
@@ -450,6 +472,12 @@ _PLAIN: dict[str, tuple[str, str, str]] = {
                         "It helps compare the amount paid with the account's starting amount; it is not the current balance."),
     "memo_use": ("observed", "Whether the transactions carry a memo and whether the memos repeat.",
                  "Memos are ordinary, for example on exchange deposits; the pattern is one more fact about how the payments were sent."),
+    "outgoing_payments": ("observed", "Plain payments the target sent out in the period.",
+                          "Together with the incoming payments it shows whether money stayed or moved on; it is one more observed fact."),
+    "returned_share": ("observed", "The part of the incoming volume that went back to the paying addresses in the same period.",
+                       "It helps tell activity that stayed with the target from activity that came back; returns have ordinary explanations."),
+    "net_remaining_volume": ("observed", "The incoming volume left after subtracting what was sent back to the payers.",
+                             "It shows how much of the counted volume was not returned in the period; it is not a balance."),
     "fee_payer": ("observed", "The account that paid the network fee of a transaction.",
                   "One account paying the fees for many senders is useful context; paying someone else's fee is a normal Stellar feature."),
     "fee_bump_sponsorship": ("observed", "A way for one account to pay the network fee of another account's transaction.",

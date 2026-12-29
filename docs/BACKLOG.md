@@ -860,7 +860,7 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 
 ### DATA-09 — Outgoing payments: design
 
-- Status: BLOCKED
+- Status: DONE
 - Priority: P1
 - Sprint: S19.1
 - Dependencies: DATA-02, DATA-08
@@ -868,18 +868,18 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 - Acceptance criteria: The design states the paging and page limits, the behaviour at a limit (partial with a reason, never complete), how incoming and outgoing coverage are reported separately, the effect on stored analyses, and the effect on METHODOLOGY, ARCHITECTURE, README and the glossary. The user approves before implementation starts.
 - Verification: No code. Verification is the user's approval recorded in the Notes.
 - Result: Design written in `docs/DESIGN_OUTGOING_PAYMENTS.md` (2026-12-29): key finding, the existing feed walk already fetches the target's outgoing payments (today counted as `not_to_target`), so no new request is needed; shared page budget, partial-never-complete at a limit, separate outgoing coverage block, definitions of returned share and net remaining volume, effect on stored analyses, documents to update. Nothing implemented.
-- Notes / blocker: BLOCKED on the user's approval of the three decisions listed at the end of the design document; DATA-10 must not start before it. Previous note: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
+- Notes / blocker: Approved by the user on 2026-12-29 (all three decisions); status BLOCKED was until then. Earlier: BLOCKED on the user's approval of the three decisions listed at the end of the design document; DATA-10 must not start before it. Previous note: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
 
 ### DATA-10 — Outgoing payments: implementation
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S19.2
 - Dependencies: DATA-09
 - Description: Implement the approved design: payments from the target to its payers, the returned share (to payers divided by from payers), and the net remaining volume; the return-loops signal uses them. Update METHODOLOGY, ARCHITECTURE, README and the glossary; observed edges and assumed scenario steps are visibly separate in the UI.
 - Acceptance criteria: Coverage complete means what the approved design says and is documented; a reached limit gives partial with a reason; return_loops is not_determinable only when outgoing data is missing or truncated; integer arithmetic; wording describes money movement, not intent.
 - Verification: Offline fixture tests: no outgoing payments, full return, partial return, truncated outgoing data, mixed assets; coverage tests; the evidence hash and version; browser check of the flow view with observed and assumed items; a live read-only Testnet or public-network check, or the blocker recorded.
-- Result: —
+- Result: Implemented as approved in `docs/DESIGN_OUTGOING_PAYMENTS.md`: `collector.py` keeps the target's outgoing classic payments from the same walk (no extra request; they no longer count as `not_to_target`), `core/outgoing.py` (returned to payers, other outgoing, returned share rounded half-up to 4 decimals, net remaining, null when the collection is partial or the incoming volume is 0), `result.outgoing`, a separate `coverage_report.outgoing` block, evidence 1.4, signals 1.3 (`return_loops` determinable only with complete outgoing data; present when at least 1 stroop went back, my policy choice), glossary 2.3 (outgoing_payments, returned_share, net_remaining_volume), an observed 'Payments sent by the target' panel apart from the assumed plan steps; METHODOLOGY, ARCHITECTURE and README updated. Verification: backend 307 passed (new `tests/test_outgoing.py`: no outgoing, full, partial, other, over-return, rounding, partial coverage, zero volume, signal; collector test for outgoing exclusions and no extra request; evidence test); `npm test` 8 passed, `tsc` ok; live Testnet analysis of the demo target (2026-12-27 22:00–22:50 UTC): 3 payments in (100,000,000 stroops), outgoing 3 payments / 100,000,000 stroops to 2 payers, share 1.0000, net 0, matching the recorded EXP-02 returns (33,333,334 + 33,333,333 + 33,333,333); two other Testnet analyses with no returns gave 0 / 0.0000; headless Chrome `ui_cdp_check.mjs` outgoing-panel checks passed on the demo analysis and on an older stored record (shows 'unknown, not zero').
 - Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
 
 ## Update log

@@ -13,7 +13,7 @@ from app.core.relationships import RelationshipReport, Status
 from app.schemas.analysis import DataQuality
 
 COMPLETE_MEANS = ("Complete = the walk reached the start of the requested period (or the end of the feed) with no source error "
-                  "and no page cap, and the requested period had ended at collection time. Only classic payment operations to the target are collected; other activity is not covered.")
+                  "and no page cap, and the requested period had ended at collection time. Only classic payment operations are collected, to the target and from the target (reported separately under outgoing); other activity is not covered.")
 
 
 def _ledger(rel: RelationshipReport | None) -> dict[str, Any]:
@@ -28,7 +28,8 @@ def _ledger(rel: RelationshipReport | None) -> dict[str, Any]:
                      "Range covers only the transactions that were looked up; others are unknown, so the range may be wider.")}
 
 
-def build_coverage_report(quality: DataQuality, rel: RelationshipReport | None, source: dict[str, Any] | None) -> dict[str, Any]:
+def build_coverage_report(quality: DataQuality, rel: RelationshipReport | None, source: dict[str, Any] | None,
+                          outgoing: dict[str, Any] | None = None) -> dict[str, Any]:
     d = quality.detail
     funders = list(rel.funders) if rel else []
     known_f = sum(1 for f in funders if f.status is Status.OBSERVED)
@@ -55,6 +56,9 @@ def build_coverage_report(quality: DataQuality, rel: RelationshipReport | None, 
                                                 "fee_known": rel.transactions_total - len(rel.transactions_fee_unknown) - rel.transactions_not_looked_up,
                                                 "fee_unknown": len(rel.transactions_fee_unknown),
                                                 "not_looked_up": rel.transactions_not_looked_up},
+        "outgoing": {"status": "not_collected", "note": "This analysis was made before payments sent by the target were collected; they are unknown, not zero."}
+                    if outgoing is None else {"status": outgoing["status"], "payments_counted": outgoing["payments_counted"],
+                                              "excluded": outgoing["excluded"], "scope": outgoing["scope"], "reason": outgoing["reason"]},
         "unknown_fields": list(quality.unknown_fields),
         "unsupported": list(quality.unsupported),
     }

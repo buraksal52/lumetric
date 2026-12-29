@@ -66,11 +66,19 @@ export type PlanComparison = {
   lowest_among_compared: { plan: string; cost_stroops: number; among: string[]; statement: string } | null;
   note_if_no_lowest: string | null; statement: string; observation_source: string;
 };
+export type Outgoing = {
+  version: string; scope: string; limits: string[]; status: "complete" | "partial"; reason: string | null;
+  payments_counted: number; excluded: Record<string, number>;
+  operations: { operation_id: string; transaction_hash: string; created_at: string; recipient: string; amount_stroops: number; source_url: string | null }[];
+  incoming_volume_stroops: number; outgoing_total_stroops: number | null; returned_to_payers_stroops: number | null; other_outgoing_stroops: number | null;
+  payers_with_return: number | null; returned_share: string | null; net_remaining_stroops: number | null; net_note: string | null;
+};
 export type Result = {
   source?: { base_url: string; collected_at: string };
   observations?: { activity: Activity; excluded: Record<string, number>; duplicates_dropped: number; operations: Operation[] };
   data_quality?: { coverage: "complete" | "partial" | "failed"; pages_fetched: number; records_seen: number; partial_reasons: string[]; unknown_fields: string[]; unsupported: string[] };
   relationships?: Relationships;
+  outgoing?: Outgoing;
   scenario?: Scenario;
   incomplete_reasons?: string[];
   decision?: Decision;

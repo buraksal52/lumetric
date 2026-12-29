@@ -202,6 +202,10 @@ Scenarios `sponsored_fee`, `new_account`, `third_party_target` (`core/scenarios/
 - Cost is compared with the reward directly, so the attestor must express cost in the reward token's smallest unit; the unit is a label, not a conversion.
 - Python: `backend/app/stellar/contract_client.py`; failures raise `ContractError`. Attestation is refused for evidence that is tampered, partial, failed or without an estimate. The server endpoint is not built. This is a trust-one-attestor design, not a safety proof.
 
+## 17. Outgoing payments (DATA-10)
+
+- `collect_payments` emits `outgoing` (payments sent by the target) from the same feed walk as the incoming payments: one request budget, one coverage status. `core/outgoing.py` derives returned amounts and the share; the result is `result.outgoing`, the coverage report has a separate `outgoing` block, and the evidence JSON carries `outgoing`. Design and decisions: `docs/DESIGN_OUTGOING_PAYMENTS.md`.
+
 ## 16. Explainability and comparison data (boundaries)
 
 Boundaries for the backlog items COV-01, TRACE-01, PLAY-01, PLANCMP-01/02 and EXP-01..03. BACKLOG.md holds status; METHODOLOGY sections 21–25 describe what was built. All of these items are built; the endpoints are `GET /analyses/{id}/flow`, `GET /analyses/{id}/plan`, `POST /analyses/{id}/plan-comparison` and `POST /campaigns/{id}/attest`, and the evidence carries `coverage_report`, `calculation_trace`, `scenario_player` and `plan_comparison`.

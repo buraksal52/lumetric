@@ -12,6 +12,7 @@ import { SignalsPanel } from "./SignalsPanel";
 import { SignalStrip } from "./SignalStrip";
 import { NormalizationPanel } from "./NormalizationPanel";
 import { FlowGraph } from "./FlowGraph";
+import { OutgoingPanel } from "./OutgoingPanel";
 import { FollowUpQuestions } from "./FollowUpQuestions";
 import { Help } from "./Help";
 import { PlanComparisonPanel } from "./PlanComparisonPanel";
@@ -138,6 +139,7 @@ export function Report({ id }: { id: string }) {
           {!failedRun && activity && <Detail id="flow" title="Where the money moved" asks="Do the payments come from many separate addresses or from a few linked ones?">
             <FlowGraph result={result} target={req.target} unit={unit} />
             {result.relationships && <RelationshipSummary rel={result.relationships} />}
+            <OutgoingPanel outgoing={result.outgoing} unit={unit} />
           </Detail>}
           {!failedRun && activity && <Detail id="signals" title="Structural signals" asks="Which structural patterns appear in the collected payments? (supporting information only)">
             <SignalsPanel id={rec.id} />

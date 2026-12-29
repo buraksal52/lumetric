@@ -50,7 +50,8 @@ def test_filters_period_status_asset_target_and_paginates():
     assert [p.operation_id for p in res.payments] == ["4", "9"]
     assert calls == ["u0", "u1"]                               # stopped at period start
     assert res.quality.coverage is Coverage.COMPLETE and res.quality.pages_fetched == 2
-    assert res.excluded == {"after_period": 1, "failed_transaction": 1, "other_asset": 1, "not_to_target": 1, "before_period": 1}
+    assert res.excluded == {"after_period": 1, "failed_transaction": 1, "other_asset": 1, "before_period": 1}
+    assert [o.operation_id for o in res.outgoing] == ["6"] and res.outgoing[0].recipient == P1   # DATA-10: no longer discarded
     assert res.quality.unsupported == ("path_payment_strict_receive: 1 operation(s) not counted",)
 
 
@@ -108,3 +109,19 @@ def test_empty_result_is_complete_not_error():
     fetch, _ = pager([[]])
     res = collect_payments(REQ, "u0", fetch)
     assert res.quality.coverage is Coverage.COMPLETE and res.payments == []
+
+
+def test_outgoing_payments_are_kept_with_their_own_exclusions():
+    Q = "GCGSAFWZ5N62GIIHIHICZQO663LPRSXDPMXAMN2KS4ONMXUYPIBWUTZY"
+    fetch, calls = pager([[
+        rec(9, "2026-12-03T09:00:00Z", to=P1, frm=T, amount="0.4000000"),
+        rec(8, "2026-12-03T08:00:00Z", to=Q, frm=T),
+        rec(7, "2026-12-03T07:00:00Z", to=P1, frm=T, ok=False),
+        rec(6, "2026-12-03T06:00:00Z", to=P1, frm=T, asset=("credit_alphanum4", "USDC", ISS)),
+        rec(5, "2026-12-03T05:00:00Z", to=T, frm=T),           # self-payment: stays an incoming record, never outgoing
+        rec(4, "2026-12-01T05:00:00Z", to=P1, frm=T),          # before the period
+        rec(3, "2026-12-01T04:00:00Z")]])
+    res = collect_payments(REQ, "u0", fetch)
+    assert [o.operation_id for o in res.outgoing] == ["8", "9"]
+    assert res.outgoing_excluded == {"failed_transaction": 1, "other_asset": 1}
+    assert [p.operation_id for p in res.payments] == ["5"] and len(calls) == 1      # same walk, no extra request

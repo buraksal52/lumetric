@@ -29,16 +29,35 @@ class CollectionResult:
     quality: DataQuality
     excluded: dict[str, int] = field(default_factory=dict)
     duplicates_dropped: int = 0
+    outgoing: list[PaymentOperation] = field(default_factory=list)   # DATA-10: payments sent BY the target (same walk)
+    outgoing_excluded: dict[str, int] = field(default_factory=dict)
 
 
 def _parse_time(s: str) -> datetime:
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def _take_outgoing(rec: dict, request: AnalysisRequest, out: dict[str, PaymentOperation], out_excluded: Counter) -> None:
+    """A successful in-period ``payment`` sent by the target to another account; kept only in the requested asset."""
+    try:
+        op = PaymentOperation.from_horizon(rec)
+    except (ValueError, KeyError):
+        out_excluded["invalid_record"] += 1
+        return
+    if op.asset != request.asset:
+        out_excluded["other_asset"] += 1
+    elif op.operation_id in out:
+        out_excluded["duplicate"] += 1
+    else:
+        out[op.operation_id] = op
+
+
 def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
                      max_pages: int = DEFAULT_MAX_PAGES, source: str = "horizon") -> CollectionResult:
     period = request.period
     payments: dict[str, PaymentOperation] = {}
+    outgoing: dict[str, PaymentOperation] = {}
+    out_excluded: Counter[str] = Counter()
     excluded: Counter[str] = Counter()
     unsupported: Counter[str] = Counter()
     dupes = pages = seen = 0
@@ -82,8 +101,14 @@ def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
             if not period.contains(created):
                 excluded["after_period"] += 1
                 continue
+            is_out = rec.get("from") == request.target and rec.get("to") != request.target
             if not rec.get("transaction_successful", False):
                 excluded["failed_transaction"] += 1
+                if is_out:
+                    out_excluded["failed_transaction"] += 1
+                continue
+            if is_out:
+                _take_outgoing(rec, request, outgoing, out_excluded)
                 continue
             if rec.get("to") != request.target:
                 excluded["not_to_target"] += 1
@@ -127,4 +152,5 @@ def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
                               max_pages=max_pages, errors=tuple(errors)),
     )
     ordered = sorted(payments.values(), key=lambda o: (o.created_at, o.operation_id))
-    return CollectionResult(ordered, quality, dict(excluded), dupes)
+    out_ordered = sorted(outgoing.values(), key=lambda o: (o.created_at, o.operation_id))
+    return CollectionResult(ordered, quality, dict(excluded), dupes, out_ordered, dict(out_excluded))

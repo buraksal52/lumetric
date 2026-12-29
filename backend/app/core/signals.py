@@ -14,7 +14,7 @@ from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-SIGNALS_VERSION = "1.2"
+SIGNALS_VERSION = "1.3"
 MIN_PAYMENTS = 5
 STROOPS_PER_UNIT = 10_000_000
 THRESHOLDS = {"round_amount_share": "0.8", "busiest_hour_share": "0.5", "min_payments": str(MIN_PAYMENTS),
@@ -24,6 +24,7 @@ THRESHOLDS = {"round_amount_share": "0.8", "busiest_hour_share": "0.5", "min_pay
               "gap_cv_max": "0.25",                                                   # variation of the time between payments
               "payers_paid_once_share": "0.8", "min_payers_for_turnover": "5",
               "hhi_min": "2500",                                                      # 0-10000 scale
+              "return_min_stroops": "1",                                              # any observed return makes the pattern present (DATA-10)
               "target_fee_share": "0.5", "min_transactions_for_fee": "3"}
 THRESHOLD_NOTE = ("Descriptive thresholds for saying a pattern is present; they are policy choices, not scientific limits. "
                   "A present pattern is supporting information, not a conclusion about any account.")
@@ -32,6 +33,10 @@ LIMITS = [
     "An address is not necessarily a person; a shared creator, round amounts or a busy hour have many ordinary explanations.",
     "Signals describe only the payments collected for this period, within the stated coverage.",
 ]
+
+
+def _share_pct(share: str) -> str:
+    return f"{(Decimal(share) * 100).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)}%"
 
 
 def _pct(part: int, whole: int) -> str:
@@ -95,15 +100,27 @@ def build_signals(result: dict[str, Any] | None, target: str | None = None) -> d
                      + ("Most payments had round amounts." if s["pattern_present"] else "Round amounts were not the common case."))
     out["signals"].append(s)
 
-    # 3. return loops: only payments TO the target are collected, so a loop can be seen only as a self-payment
-    s = _signal("return_loops", "self_payments", "Return flows")
-    s["evidence"] = ["observations.activity.self_payments", "relationships.notes"]
+    # 3. return loops (DATA-10): payments sent back out by the target to the addresses that paid it
+    s = _signal("return_loops", "returned_share", "Return flows")
+    s["evidence"] = ["outgoing", "observations.activity.self_payments"]
     sp = act.get("self_payments", 0)
-    s["values"] = {"self_payments": sp, "payment_count": n, "outgoing_payments_collected": False}
-    s["pattern_present"] = False
-    s["status"] = "not_determinable"
-    s["text"] = (f"Only payments to the target are collected, so money sent back out or onward cannot be observed; a return loop cannot be established. "
-                 f"{sp} of {n} counted payments were sent from the target address itself.")
+    og = res.get("outgoing")
+    s["values"] = {"self_payments": sp, "payment_count": n, "outgoing_payments_collected": bool(og and og.get("status") == "complete")}
+    if not og or og.get("status") != "complete" or og.get("returned_to_payers_stroops") is None:
+        why = ("this analysis was made before payments sent by the target were collected" if not og
+               else "the collection was not complete, so payments sent by the target may be missing")
+        s.update(status="not_determinable", pattern_present=False,
+                 text=f"Whether money was sent back to the paying addresses cannot be established: {why}. "
+                      f"{sp} of {n} counted payments were sent from the target address itself.")
+    else:
+        ret = og["returned_to_payers_stroops"]
+        s["values"].update(returned_to_payers_stroops=ret, other_outgoing_stroops=og["other_outgoing_stroops"],
+                           payers_with_return=og["payers_with_return"], returned_share=og["returned_share"],
+                           incoming_volume_stroops=og["incoming_volume_stroops"])
+        s["pattern_present"] = ret >= int(THRESHOLDS["return_min_stroops"])
+        s["text"] = (f"{og['payers_with_return']} paying address(es) received {ret} stroops back from the target in this period"
+                     + (f" ({_share_pct(og['returned_share'])} of the counted incoming volume)" if og.get("returned_share") is not None else "")
+                     + f"; {og['other_outgoing_stroops']} stroops went to other addresses. This describes money movement only.")
     out["signals"].append(s)
 
     # 4. time of day (UTC hour of the payment)
