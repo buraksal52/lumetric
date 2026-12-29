@@ -296,14 +296,14 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 
 ### DEMO-01 — Core demo and delivery
 
-- Status: DEFERRED
+- Status: DONE
 - Priority: P0
 - Sprint: S5.4
 - Dependencies: UI-05, REPORT-01
 - Description: Prepare real Testnet input, evidence, limitations, setup, and reporting demo; present Soroban separately if available.
 - Acceptance criteria: Clean setup instructions and verifiable transaction references exist; unsupported capabilities are explicit.
 - Verification: Clean-environment check or record the blocker.
-- Result: —
+- Result: Closed on 2026-12-29 through its two successors, both DONE with their own evidence: DEMO-BE (backend demo: `docs/DEMO.md`, saved records in `demo/records/`, real Testnet input, evidence hash recomputed, operation links opened on Horizon, clean-environment setup run in a fresh Python 3.12 venv) and DEMO-UI (dashboard demo). Acceptance criteria (clean setup instructions, verifiable transaction references, explicit unsupported capabilities) are met by those records; the Soroban flow is presented separately under CONTRACT-03. No work was done under the DEMO-01 id itself, and the limits written in DEMO.md apply (controlled Testnet target, same machine, Python 3.11 untried, Mainnet unverified).
 - Notes / blocker: SPLIT on 2026-12-28 (documentation task): replaced by DEMO-BE (backend demo, no UI dependency) and DEMO-UI (dashboard demo). This record is kept for history and is not DONE; no demo work was performed under it. Previous note, kept: Depends on UI-05 (Sprint 4), which another team member is doing on a different track; not started here.
 
 ### DEMO-BE — Backend demo and delivery
