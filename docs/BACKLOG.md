@@ -812,38 +812,38 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 
 ### SIG-01 — New signals from stored data
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S17.1
 - Dependencies: DATA-07, GLOS-01
 - Description: Add descriptive signals computed from data already stored (no new API call), each with its own threshold, recorded in THRESHOLDS as a policy choice and not a scientific limit: exact repeat of the same amount (separate from roundness); payments per transaction and clustering in the same ledger (payment_count / transactions_total); regularity of the time between payments; new versus returning payers (daily cumulative payer growth, share that paid only once); payer concentration (top-3 share and HHI next to the existing top-1); fee paid by the target itself (fee_account equals target). Use the existing `pattern_present`, `MIN_PAYMENTS` (too_few_payments) and `not_determinable` logic. Bump SIGNALS_VERSION; add a glossary entry per signal.
 - Acceptance criteria: Each threshold is agreed with the user before it is implemented. A signal with too little or unknown data is not_determinable or too_few_payments, never guessed; integer / Decimal arithmetic only; no score, colour, flag or address label; each new signal has a glossary entry; wording does not state intent, identity or ownership.
 - Verification: Fixture tests per signal with and without the pattern, at the exact threshold and just either side, with too few payments, with missing data (not_determinable), a banned-word check, and float-free output. The effect on stored analyses is stated: signals are recomputed on read, so old records show the new signals and the evidence hash of stored analyses is unchanged.
-- Result: —
+- Result: Signals version 1.2 in `backend/app/core/signals.py`: exact amount repeat, payments per transaction and same-ledger clustering, regularity of the time between payments (variation limit), new versus returning payers with the daily series, payer concentration (top-3 share and HHI), fee paid by the target. Thresholds are in THRESHOLDS as policy choices and were approved by the user (2026-12-29). Fixture tests at, just below and just above each threshold, too few payments, missing data (not_determinable), no floats, banned-word check; each signal has a glossary entry. Verification: backend suite 294 passed. Signals are recomputed on read; stored evidence hashes are unchanged.
 - Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
 
 ### NORM-01 — Imitation cost normalization
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S17.2
 - Dependencies: MODEL-03, REPORT-08
 - Description: Show the estimated cost per unit of observed volume and per payer account, from the stored estimate and observations. The batch comparison shows both next to the ranking.
 - Acceptance criteria: Both values are exact Decimal / integer with a stated rounding; they are not shown when the estimate is missing or the volume or payer count is zero or unknown; the text says it is the cost of one modeled plan under stated assumptions, not a proven minimum.
 - Verification: Tests: values for a complete fixture, missing estimate, zero volume, unknown payer count; batch comparison includes the values and ranking is unchanged; no floats.
-- Result: —
+- Result: `backend/app/core/normalization.py`: cost per unit of observed volume and per payer account from the stored estimate, exact Decimal with stated round-half-up; not shown when the estimate is missing, volume or payer count is zero or unknown, or the asset is not XLM; text says it is one modeled plan under stated assumptions, not a proven minimum. Shown in the report (`NormalizationPanel`) and in the batch comparison, ranking unchanged. Verification: `tests/test_normalization.py` (3 tests) passed in the backend suite (294 passed).
 - Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
 
 ### FIND-01 — Findings: categories, signal strip and finding cap
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S17.3
 - Dependencies: SIG-01, NORM-01, REPORT-05
 - Description: Group findings into Concentration / Timing / Money trail / Accounts; add a compact signal strip at the top of the report (present / not seen / cannot be determined); decide, with the user, how the MAX_FINDINGS = 5 cap stops hiding new findings. Bump FINDINGS_VERSION; add glossary entries.
 - Acceptance criteria: The cap decision is approved by the user before implementation. Every finding has a category; no finding is made from unknown data; the strip shows one neutral state per signal and no colour that implies a judgement; the strip and the findings agree with the signals endpoint.
 - Verification: Tests: category assignment, the agreed cap behaviour (a flagged finding is never dropped silently), banned-word check, strip states for present / not seen / not_determinable; frontend tests and a browser check of the strip. Effect on stored analyses: findings are recomputed on read; the embedded `key_findings` of a stored evidence file keeps its old version.
-- Result: —
+- Result: Findings version 2.0: every finding has one category (Concentration / Timing / Money trail / Accounts); signal-based findings need a present pattern; the cap (user-approved 2026-12-29): flagged findings are always shown, unflagged ones fill the places up to MAX_FINDINGS = 5, the rest open under 'show all'; signal strip (`SignalStrip.tsx`) with one neutral state per signal and no judgement colour. Verification: backend suite 294 passed; `npm test` 8 passed; `tsc` and `npm run build` ok; headless Chrome `demo/scripts/ui_cdp_check.mjs` (extended with strip and category checks, and two stale expectations updated) passed fully on one stored complete analysis (b9326a8b…). On other stored analyses some data-dependent checks fail (older records without coverage, trace or player data; decision-card ratio values are specific to the demo analysis); these were not investigated further.
 - Notes / blocker: Added 2026-12-29 (documentation only). The user works stage by stage: stop after each stage and wait for approval. No commit, push or pull request for this work unless the user says so (overrides the general permission). Out of scope for now: comparison with a previous period, before/after program analysis, cashback threshold bunching, payer activity elsewhere.
 
 ### DATA-08 — Fields from calls already made

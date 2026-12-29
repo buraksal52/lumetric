@@ -38,7 +38,7 @@ try {
   check("order: decision card, findings, confidence, then details", layout.order.every((v, i, a) => i === 0 || v > a[i - 1]), JSON.stringify(layout.order));
   const openIds = Object.entries(layout.open).filter(([, v]) => v).map(([k]) => k).sort().join(",");
   check("only the decision-relevant details start open", openIds === "cost,data-quality" && Object.keys(layout.open).length >= 8, openIds);
-  check("every panel states the question it informs", layout.asks.length === 3 + Object.keys(layout.open).length && layout.asks.every((a) => /Helps answer: .*\?$/.test(a)), JSON.stringify(layout.asks.filter((a) => !/\?$/.test(a))));
+  check("every panel states the question it informs", layout.asks.length === 3 + Object.keys(layout.open).length && layout.asks.every((a) => /Helps answer: .*\?( \([^)]*\))?$/.test(a)), JSON.stringify(layout.asks.filter((a) => !/\?$/.test(a))));
   check("the duplicate client-side grant panel is gone", layout.grant === false);
   await js("document.querySelectorAll('section.fold details').forEach((d) => (d.open = true))");
   await sleep(600);
@@ -68,7 +68,12 @@ try {
   t = await text();
   // REPORT-05: key findings
   const ftext = await js("document.getElementById('findings')?.innerText ?? ''");
-  check("key findings panel lists neutral findings with their evidence", ftext.includes("Key findings") && ftext.includes("Based on: ") && ftext.includes("not necessarily a person") && ftext.includes("Findings version 1.0"), ftext.slice(0, 200));
+  check("key findings panel lists neutral findings with their evidence", ftext.includes("Key findings") && ftext.includes("Based on: ") && ftext.includes("not necessarily a person") && ftext.includes("Findings version 2.0"), ftext.slice(0, 200));
+  // FIND-01: signal strip, categories
+  const strip = await js("document.querySelector('.signal-strip')?.innerText ?? ''");
+  check("signal strip shows neutral states only", strip.includes("Signals at a glance") && /present|not seen|cannot be determined/i.test(strip) && !/suspicious|fake|sybil|wash|scam|cheat|fraud/i.test(strip), strip.slice(0, 200));
+  check("signal strip chips use no filled colour class", (await js("document.querySelectorAll('.signal-chip.red, .signal-chip.green, .signal-chip.warn, .signal-chip.bad').length")) === 0);
+  check("findings are grouped by category headings", (await js("document.querySelectorAll('#findings h3').length")) >= 1);
   check("findings: at least three items, flag rule shown, no accusation wording", (await js("document.querySelectorAll('#findings .findings li').length")) >= 3 && ftext.includes("Flagged at: largest payer") && !/suspicious|fake|sybil|wash|scam|cheat/i.test(ftext));
   // MODEL-08: example attacker profiles (inside the cost detail) and the account-acquisition parameter in the what-if form
   const costText = await js("document.getElementById('cost')?.innerText ?? ''");
