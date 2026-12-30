@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Result } from "../api/client";
+import { count, plain } from "../copy";
 import { short, units } from "../format";
 
 const SHOWN = 10;
@@ -25,6 +26,7 @@ export function FlowGraph({ result, target, unit }: { result: Result; target: st
         <span className="key assumed">Assumed scenario step (not observed)</span>
         <label className="check"><input type="checkbox" checked={assumed} onChange={(e) => setAssumed(e.target.checked)} /> Show assumed steps</label>
       </div>
+      <p className="hint swipe">Scroll the diagram sideways to see all of it.</p>
       <div className="scroll">
         <svg className="flow" viewBox={`0 0 860 ${H}`} role="group" aria-label="Payments from payer addresses to the target">
           {edges.map((e, i) => {
@@ -33,7 +35,7 @@ export function FlowGraph({ result, target, unit }: { result: Result; target: st
             const d = `M170 ${y} C 400 ${y}, 480 ${ty}, 690 ${ty}`;
             return (
               <g key={e.source} className={`edge ${on ? "on" : ""}`} tabIndex={0} role="button" aria-pressed={on}
-                aria-label={`${e.source}: ${e.payment_count} payments, ${units(e.volume_stroops)} ${unit}`}
+                aria-label={`${e.source}: ${count(e.payment_count, "payment")}, ${units(e.volume_stroops)} ${unit}`}
                 onClick={() => setSelected(e.source)} onKeyDown={(k) => (k.key === "Enter" || k.key === " ") && (k.preventDefault(), setSelected(e.source))}>
                 <path d={d} className="hit" />
                 <path d={d} className="trail" style={{ strokeWidth: 3 + (e.volume_stroops / max) * 5 }} />
@@ -54,8 +56,8 @@ export function FlowGraph({ result, target, unit }: { result: Result; target: st
         <p className="note warn">Showing the {edges.length} largest of {rel.edges_total} payer addresses.</p>
       )}
       <div className="detail">
-        <h4>Observed: <span className="mono break">{edge.source}</span></h4>
-        <p>{edge.payment_count} payment(s), {units(edge.volume_stroops)} {unit}. Source records:</p>
+        <h3>Observed: <span className="mono break">{edge.source}</span></h3>
+        <p>{count(edge.payment_count, "payment")}, {units(edge.volume_stroops)} {unit}. Source records:</p>
         <div className="chips">
           {edge.source_urls.map((u, i) => <a key={u} className="chip" href={u} target="_blank" rel="noreferrer">operation {i + 1} ↗</a>)}
           {!edge.source_urls.length && <span className="hint">No source link was recorded.</span>}
@@ -63,12 +65,12 @@ export function FlowGraph({ result, target, unit }: { result: Result; target: st
         {edge.refs_truncated && <p className="hint">Only the first {edge.operation_ids.length} references are listed.</p>}
       </div>
       {assumed && steps.length > 0 && <>
-        <h4>Assumed plan steps</h4>
+        <h3>Assumed plan steps</h3>
         <ol className="steps">
           {steps.map((s) => (
             <li key={s.kind}>
-              <span className="tag assumed">assumed</span> {s.description}
-              <span className="mono"> · {s.operation_count} operation(s){s.amount_stroops !== null && ` · ${units(s.amount_stroops)} ${unit}`}</span>
+              Assumed: {plain(s.description)}
+              <span className="mono"> · {count(s.operation_count, "operation")}{s.amount_stroops !== null && ` · ${units(s.amount_stroops)} ${unit}`}</span>
             </li>
           ))}
         </ol>

@@ -19,7 +19,7 @@ function Nav({ landing = false }: { landing?: boolean }) {
       </a>
       <a href="#/history">History</a>
       <a href="#/glossary">Glossary</a>
-      {!landing && <a className="btn primary" href="#/">New analysis <span aria-hidden>»</span></a>}
+      {!landing && <a className="btn primary" href="#/">New analysis <span className="arrow" aria-hidden>»</span></a>}
     </nav>
   );
 }
@@ -58,14 +58,17 @@ function Home() {
 export function App() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
-    const on = () => { setHash(location.hash); window.scrollTo(0, 0); };
+    // Switching a tab inside one report keeps the scroll position; a new page starts at the top.
+    const page = (h: string) => /^#\/analysis\/[\w-]+/.exec(h)?.[0] ?? h;
+    let last = location.hash;
+    const on = () => { setHash(location.hash); if (page(last) !== page(location.hash)) window.scrollTo(0, 0); last = location.hash; };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
   const share = /^#\/share\/([\w-]+)/.exec(hash);
   if (share) return <ShareView key={share[1]} id={share[1]} />;
-  const report = /^#\/analysis\/([\w-]+)/.exec(hash);
-  if (report) return <><div className="topbar"><Nav /></div><Report key={report[1]} id={report[1]} /></>;
+  const report = /^#\/analysis\/([\w-]+)(?:\/([\w-]+))?/.exec(hash);
+  if (report) return <><div className="topbar"><Nav /></div><Report key={report[1]} id={report[1]} part={report[2]} /></>;
   const gloss = /^#\/glossary(?:\/([\w-]+))?$/.exec(hash);
   if (gloss) return <><div className="topbar"><Nav /></div><main className="page"><GlossaryPage key={gloss[1] ?? ""} focus={gloss[1]} /></main></>;
   if (hash === "#/history") return <><div className="topbar"><Nav /></div><main className="page"><div className="section-head"><h2>Analysis history</h2><p>Each entry is its own snapshot. Nothing is merged or recalculated.</p></div><AnalysisHistory /></main></>;

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, type Player } from "../api/client";
 import { clampStep } from "../player";
-import { units, words } from "../format";
+import { label as words, plain, xlm } from "../copy";
+import { units } from "../format";
 
 /** PLAY-UI: step through the hypothetical plan. No observed transactions appear here. */
 export function PlayerPanel({ id }: { id: string }) {
@@ -19,20 +20,20 @@ export function PlayerView({ p, i, setI }: { p: Player; i: number; setI: (n: num
   const k = clampStep(i, p.step_count), s = p.steps[k];
   return (
     <>
-      <p className="note warn">{p.notice}</p>
+      <p className="note warn">{plain(p.notice)}</p>
       <div className="chips">
         <button className="btn secondary" onClick={() => setI(k - 1)} disabled={k === 0}>← Previous</button>
         <span className="mono">Step {s.index} of {p.step_count}</span>
         <button className="btn secondary" onClick={() => setI(k + 1)} disabled={k === p.step_count - 1}>Next →</button>
       </div>
-      <div className="box assumed">
-        <h4>{words(s.kind)} <span className="tag">hypothetical · {words(s.basis)}</span></h4>
-        <p>{s.description}</p>
+      <div>
+        <h3>{words(s.kind)} (hypothetical, {words(s.basis)})</h3>
+        <p>{plain(s.description)}</p>
         <ul className="list">
           <li>Operations in this step: {s.operation_count}</li>
           <li>Amount moved: {s.amount_stroops === null ? "not applicable" : `${units(s.amount_stroops)} (${s.amount_asset ?? "scenario asset"})`}</li>
           <li>Operations so far: {s.cumulative_operations} of {p.totals.operations}</li>
-          <li>Fees so far: {s.cumulative_fee_stroops === null ? "unknown" : `${s.cumulative_fee_stroops} stroops`} <small>({s.cumulative_fee_note})</small></li>
+          <li>Fees so far: {s.cumulative_fee_stroops === null ? "unknown" : xlm(s.cumulative_fee_stroops)} <small>({plain(s.cumulative_fee_note)})</small></li>
           <li>Opportunity cost for this step: not calculated (it is one whole-plan component)</li>
         </ul>
       </div>

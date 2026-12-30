@@ -32,11 +32,11 @@ try {
   await sleep(300);
   check("submit", await js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.id==='run');if(!b||b.disabled)return false;b.click();return true})()`));
   let ok = false;
-  for (let i = 0; i < 60 && !ok; i++) { await sleep(500); ok = (await js("location.hash")).startsWith("#/analysis/") && (await text()).includes("What the collection reached"); }
+  for (let i = 0; i < 60 && !ok; i++) { await sleep(500); ok = (await js("location.hash")).startsWith("#/analysis/") && (await text()).includes("Questions to ask"); }
   const hash = await js("location.hash");
   check("report reached after submit", ok, hash);
   const rep = await text();
-  check("report shows the typed target and a result", rep.includes(target.slice(0, 8)) && /Scenario estimate/i.test(rep));
+  check("report shows the typed target and a result", rep.includes(target.slice(0, 8)) && /would cost about|No cost estimate/i.test(rep));
   console.log("analysis:", hash);
 
   await phone(true);

@@ -1,16 +1,56 @@
 import { useState, type FormEvent } from "react";
 import { api, type Scenario, type Sensitivity } from "../api/client";
-import { units, words } from "../format";
-import { Help } from "./Help";
+import { count, label, plain, shift } from "../copy";
+import { toStroops, units } from "../format";
+import { Fold, Term } from "./report/ui";
 
 const PARAMS = [
-  { name: "base_fee_stroops_per_operation", label: "Fee per operation (stroops)", integer: true },
-  { name: "annual_opportunity_rate", label: "Annual rate (fraction, 0.05 = 5%)" },
-  { name: "lock_days", label: "Funds locked (days)" },
-  { name: "other_nonrecoverable_stroops", label: "Other expenditure (stroops)", integer: true },
-  { name: "external_service_stroops", label: "Other external services (stroops)", integer: true },
-  { name: "account_acquisition_stroops_per_account", label: "Cost per payer account (stroops)", integer: true },
-];
+  { name: "base_fee_stroops_per_operation", label: "Fee per operation (XLM)", unit: "xlm" },
+  { name: "annual_opportunity_rate", label: "Annual rate (%)", unit: "percent" },
+  { name: "lock_days", label: "Days the funds are locked", unit: "plain" },
+  { name: "other_nonrecoverable_stroops", label: "Other spending (XLM)", unit: "xlm" },
+  { name: "external_service_stroops", label: "External services (XLM)", unit: "xlm" },
+  { name: "account_acquisition_stroops_per_account", label: "Cost per new payer account (XLM)", unit: "xlm" },
+] as const;
+
+const shown = (value: unknown, unit: string) =>
+  value == null || value === "None" ? "not set" : unit === "xlm" ? units(Number(value)) : unit === "percent" ? shift(String(value), 2) + "%" : String(value);
+
+/** The cost components: what each comes to, with the formulas and limits behind a closed group. */
+export function CostBreakdown({ scenario, unit }: { scenario: Scenario; unit: string }) {
+  // A component nobody provided a value for reads "Not included", not zero.
+  const omitted = (c: Scenario["costs"]["components"][number]) =>
+    c.basis === "assumed" && c.name !== "capital_opportunity_cost" && c.amount_stroops === 0;
+  return (
+    <>
+      <dl className="rows">
+        {scenario.costs.components.map((c) => (
+          <div key={c.name}>
+            <dt><Term k={c.name}>{cap(label(c.name))}</Term></dt>
+            <dd>{omitted(c) ? "Not included" : c.amount_stroops === null ? "Unknown" : `${units(c.amount_stroops)} XLM`}</dd>
+          </div>
+        ))}
+        <div className="sum"><dt>Estimated total</dt><dd>{scenario.estimated_total_stroops === null ? "Not reported" : `${units(scenario.estimated_total_stroops)} XLM`}</dd></div>
+      </dl>
+      <div className="folds">
+        <Fold summary="How this is calculated">
+          <p>{plain(scenario.statement)}</p>
+          <p>Status: {label(scenario.status)}. {count(scenario.plan.total_operations, "operation")}; {units(scenario.plan.locked_capital_stroops)} {unit} locked for a while (it comes back, so it is not a cost).</p>
+          <ul className="list">
+            {scenario.costs.components.map((c) => <li key={c.name}><b>{cap(label(c.name))}:</b> {plain(c.formula)}.{c.note && ` ${plain(c.note)}`}</li>)}
+          </ul>
+          <ul className="list">
+            {scenario.warnings.map((w) => <li key={w}>{plain(w)}</li>)}
+            {scenario.plan.feasibility.map((f) => <li key={f.item}>{plain(f.item)} ({label(f.status)}): {plain(f.note)}</li>)}
+            {scenario.plan.limitations.map((l) => <li key={l}>{plain(l)}</li>)}
+          </ul>
+        </Fold>
+      </div>
+    </>
+  );
+}
+
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export function SensitivityPanel({ id, scenario }: { id: string; scenario: Scenario }) {
   const current: Record<string, unknown> = { ...scenario.cost_parameters, lock_days: (scenario.plan as unknown as { parameters: { lock_days: string | null } }).parameters.lock_days };
@@ -25,64 +65,43 @@ export function SensitivityPanel({ id, scenario }: { id: string; scenario: Scena
     for (const p of PARAMS) {
       const v = draft[p.name]?.trim();
       if (!v) continue;
-      if (!(p.integer ? /^\d+$/ : /^\d+(\.\d+)?$/).test(v)) return setError(`${p.label}: enter a ${p.integer ? "whole" : "positive"} number.`);
-      changes[p.name] = p.integer ? Number(v) : v;
+      if (p.unit === "xlm") {
+        const stroops = toStroops(v);
+        if (stroops === null) return setError(`${p.label}: enter an amount with at most 7 decimals.`);
+        changes[p.name] = Number(stroops);
+      } else {
+        if (!/^\d+(\.\d+)?$/.test(v)) return setError(`${p.label}: enter a positive number.`);
+        changes[p.name] = p.unit === "percent" ? shift(v, -2) : v;
+      }
     }
     if (!Object.keys(changes).length) return setError("Change at least one value first.");
     try { setOut(await api.sensitivity(id, changes)); } catch (err) { setOut(null); setError((err as Error).message); }
   }
 
-  const max = Math.max(...scenario.costs.components.map((c) => c.amount_stroops ?? 0), 1);
+  const total = (n: number | null) => (n === null ? "not reported" : `${units(n)} XLM`);
   return (
     <>
-      <p className="note">{scenario.statement}</p>
-      <p>
-        Scenario <span className="mono">{scenario.scenario} v{scenario.scenario_version}</span> · status{" "}
-        <span className={`badge ${scenario.status === "complete" ? "complete" : "partial"}`}>{words(scenario.status)}</span><Help k="result_status" /> ·{" "}
-        {scenario.plan.total_operations} operations · {units(scenario.plan.locked_capital_stroops)} locked in the scenario asset (recoverable, not a cost)
-      </p>
-      {scenario.missing_inputs.length > 0 && <p className="note warn">No total: missing {scenario.missing_inputs.map(words).join(", ")}. Enter values below to see what they would imply.</p>}
-      <div className="breakdown">
-        {scenario.costs.components.map((c) => (
-          <div key={c.name} className="cost">
-            <span>{words(c.name)} <span className="tag">{words(c.basis)}</span><Help k={c.name} optional /></span>
-            <span className="track"><i style={{ width: `${((c.amount_stroops ?? 0) / max) * 100}%` }} /></span>
-            <b className="mono">{c.amount_stroops === null ? "unknown" : `${units(c.amount_stroops)} XLM`}</b>
-            <small>{c.formula}{c.note && ` — ${c.note}`}</small>
-          </div>
-        ))}
-        <div className="cost total"><span>Estimated total<Help k="estimated_total" /></span><span /><b className="mono">{scenario.estimated_total_stroops === null ? "not reported" : `${units(scenario.estimated_total_stroops)} XLM`}</b></div>
-      </div>
-
-      <h4>What if a parameter were different?<Help k="sensitivity_delta" /></h4>
       <form className="grid" onSubmit={recalc} noValidate>
         {PARAMS.map((p) => (
           <label key={p.name}>{p.label}
-            <input inputMode="decimal" value={draft[p.name] ?? ""} placeholder={current[p.name] == null ? "not set" : `now ${current[p.name]}`}
+            <input inputMode="decimal" value={draft[p.name] ?? ""} placeholder={current[p.name] == null ? "not set" : `now ${shown(current[p.name], p.unit)}`}
               onChange={(e) => setDraft({ ...draft, [p.name]: e.target.value })} />
           </label>
         ))}
-        <button className="btn primary">Recalculate <span aria-hidden>»</span></button>
+        <button className="btn primary">Recalculate</button>
       </form>
       {error && <p className="note error" role="alert">{error}</p>}
       {out && (
         <div className="result-flash" key={JSON.stringify(out.changed)}>
-          <p className="big">
-            {out.original_total_stroops === null ? "not reported" : units(out.original_total_stroops)} → <b>{out.new.estimated_total_stroops === null ? "not reported" : `${units(out.new.estimated_total_stroops)} XLM`}</b>
-            {out.delta_stroops !== null && <span className="mono"> ({out.delta_stroops >= 0 ? "+" : ""}{units(out.delta_stroops)})</span>}
-          </p>
-          <ul className="list">{out.changed.map((c) => <li key={c.name}>{words(c.name)}: {c.before === "None" ? "not set" : c.before} → {c.after}</li>)}{out.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+          <p className="big">{total(out.original_total_stroops)} → <b>{total(out.new.estimated_total_stroops)}</b>
+            {out.delta_stroops !== null && ` (${out.delta_stroops >= 0 ? "+" : ""}${units(out.delta_stroops)})`}</p>
+          <ul className="list">
+            {out.changed.map((c) => { const u = PARAMS.find((p) => p.name === c.name)?.unit ?? "plain"; return <li key={c.name}>{cap(label(c.name))}: {shown(c.before, u)} → {shown(c.after, u)}</li>; })}
+            {out.notes.map((n) => <li key={n}>{plain(n)}</li>)}
+          </ul>
           <p className="hint">The saved analysis is unchanged.</p>
         </div>
       )}
-      <details>
-        <summary>Warnings, feasibility and limitations</summary>
-        <ul className="list">
-          {scenario.warnings.map((w) => <li key={w}>{w}</li>)}
-          {scenario.plan.feasibility.map((f) => <li key={f.item}><span className="tag">{words(f.status)}</span> {f.item}: {f.note}</li>)}
-          {scenario.plan.limitations.map((l) => <li key={l}>{l}</li>)}
-        </ul>
-      </details>
     </>
   );
 }

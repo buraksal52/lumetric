@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Activity } from "../api/client";
+import { count } from "../copy";
 import { units } from "../format";
 
 const SERIES = [
@@ -30,8 +31,8 @@ export function ActivityTimeline({ activity, unit, partial }: { activity: Activi
           </button>
         ))}
       </div>
-      <div className="axis mono"><span>{days[0]?.day}</span><span>{days.length} UTC day(s)</span><span>{days[days.length - 1]?.day}</span></div>
-      <p className="hint">Daily payer counts cannot be added up: the whole period has {activity.distinct_payers} distinct payer address(es). A spike on its own is not evidence of wrongdoing.</p>
+      <div className="axis mono"><span>{days[0]?.day}</span><span>{count(days.length, "UTC day")}</span><span>{days[days.length - 1]?.day}</span></div>
+      <p className="hint">Daily payer counts cannot be added up: the whole period has {count(activity.distinct_payers, "distinct payer address", "distinct payer addresses")}. A spike on its own is not evidence of wrongdoing.</p>
     </>
   );
 }
