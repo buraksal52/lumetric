@@ -1,6 +1,6 @@
 # Lumetric — Roadmap
 
-Status: Phases 0–13 are complete per `BACKLOG.md`; of the Sprint 15 ideas only Monte Carlo ranges (MODEL-10) remain deferred. This status line can lag; `BACKLOG.md` is authoritative.
+Status: Phases 0–13 and the later Sprints 16–19 (plain-language glossary, more signals, payer account fields, outgoing payments) are complete per `BACKLOG.md`; of the Sprint 15 ideas only Monte Carlo ranges (MODEL-10) remain deferred. This status line can lag; `BACKLOG.md` is authoritative.
 
 ## Product direction
 

@@ -6,7 +6,7 @@ Lumetric is designed as a decision-support system for grant, cashback, and incen
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** All planned work through Sprint 14 is recorded as done in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; only Monte Carlo ranges (Sprint 15) remain deferred (see [Intentionally not done](#intentionally-not-done)). Verified on Stellar Testnet with live runs, a Testnet scenario experiment (two executed plans), and a Testnet contract flow. Public-network (Mainnet) analysis is read-only and was run on a small set of addresses only (`demo/records/data06_mainnet.json`); the contract and attestation flow is Testnet-only, and nothing is claimed about Mainnet performance, fee surges or large-scale use. Discovery evidence is in [docs/DISCOVERY.md](docs/DISCOVERY.md).
+**Status:** All planned work through Sprint 19 is recorded as done in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; only Monte Carlo ranges (Sprint 15) remain deferred (see [Intentionally not done](#intentionally-not-done)). Verified on Stellar Testnet with live runs, a Testnet scenario experiment (two executed plans), and a Testnet contract flow. Public-network (Mainnet) analysis is read-only and was run on a small set of addresses only (`demo/records/data06_mainnet.json`); the contract and attestation flow is Testnet-only, and nothing is claimed about Mainnet performance, fee surges or large-scale use. Discovery evidence is in [docs/DISCOVERY.md](docs/DISCOVERY.md).
 
 ## Why?
 
@@ -83,7 +83,7 @@ demo/        discovery, experiment and demo scripts (demo/scripts/), recorded ou
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
 
-Backend (verified: `pytest` 280 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
+Backend (verified: `pytest` 307 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
 
 ```bash
 cd backend

@@ -1,6 +1,6 @@
 # Design: payments sent by the target (DATA-09)
 
-Status: **proposal, awaiting the user's approval.** Nothing in this document is implemented. DATA-10 starts only after approval.
+Status: **approved by the user on 2026-12-29 and implemented under DATA-10.** The text below is the design as proposed; [BACKLOG.md](BACKLOG.md) records what was built and verified.
 
 ## Purpose
 
@@ -45,7 +45,7 @@ Existing records have no outgoing data. They load with `outgoing = unknown`, `re
 - Multiple assets: only the requested asset is summed; other-asset outgoing payments are counted as excluded, not converted.
 - Unproven on Mainnet-scale accounts; the first verification target is Testnet with the existing controlled two-target demo (known returns), plus offline fixtures: no outgoing, full return, partial return, truncated feed, mixed assets.
 
-## Decisions needed from the user
+## Decisions approved by the user (2026-12-29)
 
 1. Approve using the **same walk and the same page budget** (no new request), accepting that a busy account may be `partial` for both directions.
 2. Approve the definitions of **returned share** (observed payers only, requested asset, same period) and **net remaining volume** (may be negative).
