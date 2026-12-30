@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { api, type Decision } from "../api/client";
 import { percent, plain, shift, times, xlm } from "../copy";
-import { units } from "../format";
+import { toStroops, units } from "../format";
 import { Fold, Term } from "./report/ui";
 
 const BAND_LABEL: Record<Decision["band"], string> = {
@@ -9,7 +9,9 @@ const BAND_LABEL: Record<Decision["band"], string> = {
 };
 
 /** REPORT-04: reward against the estimate. The thresholds are an editable example policy, not a scientific limit. */
-export function DecisionCard({ id, initial }: { id: string; initial?: Decision }) {
+export function DecisionCard({ id, initial, scenarioStroops = null, onReward }: {
+  id: string; initial?: Decision; scenarioStroops?: number | null; onReward?: (r: { stroops: number; label: string } | null) => void;
+}) {
   const [reward, setReward] = useState(initial?.inputs.reward_amount ?? "");
   const [unit, setUnit] = useState(initial?.inputs.reward_unit ?? "XLM");
   const [rate, setRate] = useState(initial?.inputs.xlm_per_unit ?? "");
@@ -19,6 +21,12 @@ export function DecisionCard({ id, initial }: { id: string; initial?: Decision }
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const other = unit.trim().toUpperCase() !== "XLM";
+  // The reward joins the drawing when it can be put on the XLM scale: an XLM amount, or one the card could convert.
+  useEffect(() => {
+    if (!onReward) return;
+    const inXlm = out && (out.inputs.reward_unit.toUpperCase() === "XLM" ? Number(toStroops(out.inputs.reward_amount) ?? 0n) : out.reward_xlm_stroops);
+    onReward(out && inXlm ? { stroops: inXlm, label: `${out.inputs.reward_amount} ${out.inputs.reward_unit}` } : null);
+  }, [out]);
 
   async function run(e: FormEvent) {
     e.preventDefault();
@@ -49,8 +57,10 @@ export function DecisionCard({ id, initial }: { id: string; initial?: Decision }
       </form>
       {error && <p className="note error" role="alert">{error}</p>}
       <div className="decision" aria-live="polite">
-        {out && x && <p className="verdict">{out.inputs.reward_amount} {out.inputs.reward_unit} is about <strong>{x} times</strong> the estimated cost. <span className="band-word">{BAND_LABEL[out.band]}</span> under the example policy.</p>}
-        {out && out.band === "cannot_decide" && (
+        {out && scenarioStroops !== null && out.inputs.reward_unit.toUpperCase() === "XLM" && toStroops(out.inputs.reward_amount)
+          ? <p className="verdict">{out.inputs.reward_amount} XLM is about <strong>{times(Number(toStroops(out.inputs.reward_amount)), scenarioStroops) ?? "—"} times</strong> the cost in your scenario. The policy band applies to the saved estimate only.</p>
+          : out && x && <p className="verdict">{out.inputs.reward_amount} {out.inputs.reward_unit} is about <strong>{x} times</strong> the estimated cost. <span className="band-word">{BAND_LABEL[out.band]}</span> under the example policy.</p>}
+        {scenarioStroops === null && out && out.band === "cannot_decide" && (
           <div className="verdict">
             <p><strong>Cannot compare {out.inputs.reward_amount} {out.inputs.reward_unit} with the estimate.</strong> {plain(out.reasons[0] ?? "The inputs are incomplete.")}</p>
             {out.reasons.length > 1 && <ul className="list">{out.reasons.slice(1).map((r) => <li key={r}>{plain(r)}</li>)}</ul>}

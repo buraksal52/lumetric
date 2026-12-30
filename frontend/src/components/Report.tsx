@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { api, isTerminal, type Analysis } from "../api/client";
 import { routePart, TABS, type Tab } from "../copy";
 import { Cost } from "./report/Cost";
@@ -48,6 +48,20 @@ export function Report({ id, part }: { id: string; part?: string }) {
   const done = !!rec && isTerminal(rec.status);
   useSection(section, done);
 
+  // The underline is one element that slides to the selected tab.
+  const list = useRef<HTMLDivElement>(null);
+  const [line, setLine] = useState({ left: 0, width: 0 });
+  useLayoutEffect(() => {
+    const measure = () => {
+      const t = list.current?.querySelector<HTMLElement>("[aria-selected=true]");
+      if (t) setLine({ left: t.offsetLeft, width: t.offsetWidth });
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [tab, done]);
+
   async function download() {
     try {
       const blob = new Blob([JSON.stringify(await api.evidence(id), null, 2)], { type: "application/json" });
@@ -87,11 +101,12 @@ export function Report({ id, part }: { id: string; part?: string }) {
       {!done && <ol className="progress" aria-label="Progress">{STAGES.map((s, i) => <li key={s} className={i < stage ? "past" : i === stage ? "now" : ""}>{s}</li>)}</ol>}
       {done && (
         <>
-          <div className="tabs" role="tablist" aria-label="Result sections" onKeyDown={keys}>
+          <div ref={list} className="tabs" role="tablist" aria-label="Result sections" onKeyDown={keys}>
             {TABS.map((t) => (
               <button key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={t.id === tab} aria-controls={`panel-${t.id}`}
                 tabIndex={t.id === tab ? 0 : -1} onClick={() => go(t.id)}>{t.label}</button>
             ))}
+            <span className="tab-line" aria-hidden="true" style={{ transform: `translateX(${line.left}px)`, width: line.width }} />
           </div>
           {/* A visited tab stays mounted, so what was typed or compared there is not lost. */}
           {TABS.filter((t) => seen.has(t.id)).map((t) => (

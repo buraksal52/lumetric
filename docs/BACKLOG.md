@@ -894,6 +894,18 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 - Result: Implemented in `frontend/src/components/report/`, `frontend/src/copy.ts` and `frontend/src/report.css`; tab and old section names are kept in the URL (`#/analysis/{id}/{tab or section}`). `tsc` ok, `npm test` 12 passed, `npm run build` ok, headless Chrome `ui_cdp_check.mjs` passed on the four cases at 1440x900 and 390px (the complete case is a live Testnet analysis; incomplete is that record altered to partial coverage; no-estimate and zero-payment are live Testnet runs), screenshots reviewed. No linter is configured in the project. Backend unchanged.
 - Notes / blocker: Display choices, not calculation changes: a result with fewer than 10 payments is called a small sample; the old signal strip is folded into the merged list in Payments. Not checked: real devices, Firefox, Safari, a failed analysis in the browser. Outdated by the new layout and not updated: `ui_states_check.mjs`, `ui_mainnet_check.mjs`, `demo02_record.mjs`, the dashboard walkthrough and screenshots in `docs/DEMO.md` / `demo/screens/`.
 
+### UI-08 — Result page visual identity (drawings from the analysis data)
+
+- Status: DONE
+- Priority: P2
+- Sprint: none (direct user request, 2026-12-30)
+- Dependencies: UI-07
+- Description: A to-scale circle drawing beside the answer, a what-if control inside the assumption sentence, small drawings for three finding kinds, an address mark, a plainer nav and buttons, and short motion that respects reduced motion. Tabs, order and analysis logic unchanged.
+- Acceptance criteria: Circle areas proportional to amounts (unit tested, extreme ratios); readable without animation; answer, drawing and reward check visible at 1440x900; 1, 5 and 500 payments, no estimate and no payments handled; keyboard and touch; no horizontal scroll at 390px; AA contrast; the what-if choice does not alter the saved analysis or evidence.
+- Verification: `tests/scale.test.ts`, type check, tests, build, `demo/scripts/ui_cdp_check.mjs` on six cases, screenshot review.
+- Result: `frontend/src/scale.ts`, `components/report/{ToScale,Assumption,drawings}.tsx`, `components/AddressMark.tsx`. `tsc` ok, `npm test` 17 passed, `npm run build` ok, headless Chrome checks passed on the six cases (1 and 500 payments are synthetic copies of a real Testnet record), evidence hash unchanged after a what-if choice. No linter is configured. Backend unchanged.
+- Notes / blocker: A reward in another unit with a hand-entered rate is not drawn, matching the card, which refuses to compare it. A non-XLM asset without a conversion rate draws the payments only (not exercised in the browser). Not checked: real devices, Firefox, Safari.
+
 ## Update log
 
 - Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.
@@ -909,3 +921,4 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 - 2026-12-29 (Sprint 15, subset the user asked for): REPORT-08 and DATA-07 completed with fixture tests (backend suite 280 passed; frontend type-check, build and 6 tests ok). MODEL-10 (Monte Carlo) stays DEFERRED; DEMO-01 stays DEFERRED as superseded. Not claimed: browser check of the signals panel, live-data runs of the batch ranking or signals, a dashboard view for the batch ranking.
 - 2026-12-29 (documentation only; no product code changed): Sprints 16–19 added (GLOS-01, GLOS-02; SIG-01, NORM-01, FIND-01; DATA-08; DATA-09, DATA-10), all TODO. They follow the user's staged request; each stage ends with a report and waits for approval.
 - 2026-12-30: UI-07 (result page restructure) completed with browser checks on four result cases.
+- 2026-12-30: UI-08 (result page visual identity) completed with unit and browser checks.

@@ -30,3 +30,25 @@ export function Reveal({ children, className = "", id }: { children: ReactNode; 
   }, []);
   return <section id={id} ref={ref} className={`reveal ${seen ? "in" : ""} ${className}`}>{children}</section>;
 }
+
+/** Moves a number from its previous value to the new one; the first value shows at once. */
+export function useTween(value: number, ms = 300) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = performance.now(), a = from.current;
+    if (a === value) return;
+    if (reducedMotion()) { from.current = value; return setShown(value); }
+    let frame = 0;
+    const tick = (t: number) => {
+      const k = Math.max(0, Math.min(1, (t - start) / ms));
+      const v = k === 1 ? value : Math.round(a + (value - a) * (1 - (1 - k) ** 3));
+      from.current = v;
+      setShown(v);
+      if (k < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, ms]);
+  return shown;
+}

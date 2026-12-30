@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type Comparison, type Summary } from "../api/client";
 import { assetLabel, day, short, stamp, units, words } from "../format";
+import { AddressMark } from "./AddressMark";
 
 export function AnalysisHistory() {
   const [rows, setRows] = useState<Summary[] | null>(null);
@@ -40,11 +41,11 @@ export function AnalysisHistory() {
               {shown!.map((r) => (
                 <tr key={r.id} className={picked.includes(r.id) ? "picked" : ""}>
                   <td><input type="checkbox" checked={picked.includes(r.id)} onChange={() => toggle(r.id)} aria-label={`Select analysis of ${r.target}`} /></td>
-                  <td><a href={`#/analysis/${r.id}`} className="mono" title={r.target}>{short(r.target)}</a></td>
+                  <td><span className="addr-cell"><AddressMark address={r.target} size={20} /><a href={`#/analysis/${r.id}`} className="mono" title={r.target}>{short(r.target)}</a></span></td>
                   <td>{day(r.start)} → {day(r.end)}</td>
                   <td>{assetLabel(r.asset)}</td>
                   <td><span className={`badge ${r.status}`}>{r.status}</span></td>
-                  <td className="r mono">{units(r.estimated_total_stroops)}</td>
+                  <td className="r">{units(r.estimated_total_stroops)}</td>
                   <td>{stamp(r.created_at)}</td>
                 </tr>
               ))}
@@ -63,7 +64,7 @@ export function AnalysisHistory() {
           <table>
             <thead><tr><th>Metric</th><th className="r">{day(cmp.left.start)} → {day(cmp.left.end)}</th><th className="r">{day(cmp.right.start)} → {day(cmp.right.end)}</th><th className="r">Difference</th></tr></thead>
             <tbody>{Object.entries(cmp.metrics).map(([k, m]) => (
-              <tr key={k}><td>{words(k.replace("_stroops", ""))}</td><td className="r mono">{value(k, m.left)}</td><td className="r mono">{value(k, m.right)}</td><td className="r mono">{m.delta === null ? "n/a" : value(k, m.delta)}</td></tr>
+              <tr key={k}><td>{words(k.replace("_stroops", ""))}</td><td className="r">{value(k, m.left)}</td><td className="r">{value(k, m.right)}</td><td className="r">{m.delta === null ? "n/a" : value(k, m.delta)}</td></tr>
             ))}</tbody>
           </table>
           {cmp.parameter_differences.length > 0 && <>

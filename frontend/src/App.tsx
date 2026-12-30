@@ -17,9 +17,11 @@ function Nav({ landing = false }: { landing?: boolean }) {
         <svg viewBox="0 0 24 24" aria-hidden="true">{[4, 12, 20].map((y) => <g key={y}><circle cx="6" cy={y} r="2.6" /><circle cx="18" cy={y} r="2.6" /></g>)}<circle cx="12" cy="12" r="2.6" /></svg>
         Lumetric
       </a>
-      <a href="#/history">History</a>
-      <a href="#/glossary">Glossary</a>
-      {!landing && <a className="btn primary" href="#/">New analysis <span className="arrow" aria-hidden>»</span></a>}
+      <span className="links">
+        <a href="#/history">History</a>
+        <a href="#/glossary">Glossary</a>
+        {!landing && <a className="btn primary" href="#/">New analysis</a>}
+      </span>
     </nav>
   );
 }

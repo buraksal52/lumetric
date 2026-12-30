@@ -1,23 +1,36 @@
 import { useState } from "react";
-import { api, type Analysis } from "../../api/client";
-import { confidenceReason, count, label, mergeChecks, plain, roundXlm, addresses, xlm } from "../../copy";
+import { api, type Analysis, type Result } from "../../api/client";
+import { confidenceReason, count, label, mergeChecks, plain, roundXlm, addresses } from "../../copy";
 import { assetLabel, units } from "../../format";
 import { DecisionCard } from "../DecisionCard";
+import { useTween } from "../motion";
+import { Assumption, type Scenario } from "./Assumption";
+import { FindingDrawing } from "./drawings";
+import { ToScale, type Reward } from "./ToScale";
 import { Fold, Loading, Section, useChecks, useLoad } from "./ui";
 
 /** Below this many payments the page says the sample is small. A display choice, not part of any calculation. */
 const SMALL_SAMPLE = 10;
 
-function Answer({ rec, unit }: { rec: Analysis; unit: string }) {
+export function ConfidenceDots({ level }: { level: "High" | "Medium" | "Low" }) {
+  const n = level === "High" ? 3 : level === "Medium" ? 2 : 1;
+  return (
+    <span className="cdots">
+      <svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true">{[0, 1, 2].map((i) => <circle key={i} cx={5 + i * 12} cy="5" r="4" className={i < n ? "full" : ""} />)}</svg>
+      {level} confidence
+    </span>
+  );
+}
+
+function Answer({ rec, unit, scenario, onScenario, reward }: {
+  rec: Analysis; unit: string; scenario: Scenario | null; onScenario: (s: Scenario | null) => void; reward: Reward | null;
+}) {
   const confidence = useLoad(() => api.confidence(rec.id), rec.id).data;
   const act = rec.result?.observations?.activity, sc = rec.result?.scenario, q = rec.result?.data_quality;
   const partial = !!q && q.coverage !== "complete";
-  const estimate = sc?.estimated_total_stroops ?? null;
+  const estimate = scenario?.total ?? sc?.estimated_total_stroops ?? null;
+  const tweened = useTween(estimate ?? 0);
   const assumed = (confidence as { factors?: { assumed_parameters?: string[] } } | null)?.factors?.assumed_parameters?.length ?? 0;
-  const perAccount = sc?.cost_parameters.account_acquisition_stroops_per_account;
-  const assumption = sc?.scenario === "controlled_target"
-    ? (perAccount ? `Includes ${xlm(perAccount)} for each new payer account.` : "Assumes the payer accounts already exist.")
-    : sc?.assumptions[0]?.statement;
 
   let headline;
   if (act && act.payment_count === 0) {
@@ -33,34 +46,43 @@ function Answer({ rec, unit }: { rec: Analysis; unit: string }) {
   } else {
     headline = (
       <>
-        <h2 className="answer">Imitating this activity would cost about <em>{roundXlm(estimate)}</em></h2>
-        {assumption && <p className="assumption">{plain(assumption)}</p>}
+        <h2 className="answer">Imitating this activity would cost about <em>{roundXlm(tweened)}</em></h2>
+        {sc?.scenario === "controlled_target"
+          ? <Assumption rec={rec} scenario={scenario} onScenario={onScenario} />
+          : sc?.assumptions[0] && <p className="assumption">{plain(sc.assumptions[0].statement)}</p>}
       </>
     );
   }
 
   return (
     <section id="answer" className="sec answer-sec">
-      {headline}
-      {act && act.payment_count > 0 && (
-        <p>{count(act.payment_count, "payment")}, {unit === "XLM" ? roundXlm(act.volume_stroops) : `${units(act.volume_stroops)} ${unit}`}, from {addresses(act.distinct_payers)}{partial && " (at least; collection was incomplete)"}.
-          {act.payment_count < SMALL_SAMPLE && <strong> The sample is small, so patterns may be chance.</strong>}</p>
-      )}
-      {confidence && act?.payment_count !== 0 && (
-        <p className="conf-line"><span className="badge2">{confidence.label} confidence</span> {confidenceReason(confidence, assumed)} <a href={`#/analysis/${rec.id}/confidence`}>See evidence</a></p>
-      )}
+      <div className="answer-grid">
+        <div>
+          {headline}
+          {act && act.payment_count > 0 && (
+            <p>{count(act.payment_count, "payment")}, {unit === "XLM" ? roundXlm(act.volume_stroops) : `${units(act.volume_stroops)} ${unit}`}, from {addresses(act.distinct_payers)}{partial && " (at least; collection was incomplete)"}.
+              {act.payment_count < SMALL_SAMPLE && <strong> The sample is small, so patterns may be chance.</strong>}</p>
+          )}
+          {confidence && act?.payment_count !== 0 && (
+            <p className="conf-line"><ConfidenceDots level={confidence.label} /> {confidenceReason(confidence, assumed)} <a href={`#/analysis/${rec.id}/confidence`}>See evidence</a></p>
+          )}
+        </div>
+        {rec.result && rec.status !== "failed" && <ToScale rec={rec} cost={estimate} reward={reward} />}
+      </div>
     </section>
   );
 }
 
-function CloserLook({ id, empty }: { id: string; empty: boolean }) {
+function CloserLook({ id, result }: { id: string; result: Result }) {
+  const empty = result.observations?.activity.payment_count === 0;
   const { findings, signals } = useChecks(id);
   const items = mergeChecks(findings.data, signals.data).filter((i) => i.flagged);
   return (
     <Section title="Worth a closer look">
       {empty ? <p>There are no payments to check.</p> : !findings.data || !signals.data ? <Loading error={findings.error || signals.error} what="findings" /> : items.length === 0
         ? <p>No check was flagged. That does not show the activity is genuine.</p>
-        : <ul className="plainlist">{items.slice(0, 3).map((i) => <li key={i.key}><h3>{i.title}</h3><p>{i.sentence}</p></li>)}</ul>}
+        : <ul className="plainlist">{items.slice(0, 3).map((i) => (
+          <li key={i.key} className="look"><div><h3>{i.title}</h3><p>{i.sentence}</p></div><FindingDrawing kind={i.key} result={result} /></li>))}</ul>}
       <p><a href={`#/analysis/${id}/findings`}>See all in Payments{items.length > 3 ? ` (${items.length} flagged)` : ""}</a></p>
     </Section>
   );
@@ -90,13 +112,15 @@ function Questions({ id }: { id: string }) {
 export function Overview({ rec }: { rec: Analysis }) {
   const req = rec.request;
   const unit = assetLabel(req.asset.type === "native" ? "native" : `${req.asset.code}:${req.asset.issuer}`);
+  const [scenario, setScenario] = useState<Scenario | null>(null);
+  const [reward, setReward] = useState<Reward | null>(null);
   return (
     <>
-      <Answer rec={rec} unit={unit} />
+      <Answer rec={rec} unit={unit} scenario={scenario} onScenario={setScenario} reward={reward} />
       {rec.status !== "failed" && rec.result && (
         <>
-          <Section id="decision" title="Check a reward" help="decision_band"><DecisionCard id={rec.id} initial={rec.result.decision} /></Section>
-          <CloserLook id={rec.id} empty={rec.result.observations?.activity.payment_count === 0} />
+          <Section id="decision" title="Check a reward" help="decision_band"><DecisionCard id={rec.id} initial={rec.result.decision} scenarioStroops={scenario?.total ?? null} onReward={setReward} /></Section>
+          <CloserLook id={rec.id} result={rec.result} />
           <Questions id={rec.id} />
           <p className="closing">This is an estimate for one method. It does not show that the activity is fake.</p>
         </>

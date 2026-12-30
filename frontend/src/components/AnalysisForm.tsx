@@ -91,7 +91,7 @@ export function AnalysisForm({ form }: { form: AnalysisFormState }) {
 
       {failure?.from === "form" && <p className="note error" role="alert"><b>The analysis did not start.</b> {failure.message}</p>}
       <button id="run" className="btn primary" disabled={busy} aria-busy={busy}>
-        {busy ? <><i className="spinner" aria-hidden="true" /> Analyzing…</> : <>Run analysis <span aria-hidden>»</span></>}
+        {busy ? <><i className="spinner" aria-hidden="true" /> Analyzing…</> : <>Run analysis</>}
       </button>
     </form>
   );

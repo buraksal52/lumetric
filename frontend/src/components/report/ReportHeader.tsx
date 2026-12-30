@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Analysis } from "../../api/client";
 import { label, longDate, plain } from "../../copy";
 import { assetLabel } from "../../format";
+import { AddressMark } from "../AddressMark";
 
 /** What is incomplete about this result, in words; empty when nothing is. */
 export function missingItems(rec: Analysis): string[] {
@@ -36,14 +37,17 @@ export function ReportHeader({ rec, onDownload }: { rec: Analysis; onDownload: (
     return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", close); };
   }, []);
 
-  const copy = () => navigator.clipboard.writeText(req.target).then(() => setCopied("Copied"), () => setCopied("Copying was blocked"));
+  const copy = () => navigator.clipboard.writeText(req.target).then(() => (setCopied("Copied"), setTimeout(() => setCopied(""), 2000)), () => setCopied("Copying was blocked"));
 
   return (
     <header className="rhead">
       <div className="rhead-row">
-        <h1 className="mono" aria-label={`Address ${req.target}`}>{req.target.slice(0, 6)}…{req.target.slice(-6)}</h1>
-        <button type="button" className="quiet" onClick={copy}>{copied || "Copy address"}</button>
-        <button type="button" className="quiet" aria-expanded={full} onClick={() => setFull(!full)}>{full ? "Hide full address" : "Full address"}</button>
+        <AddressMark address={req.target} size={34} />
+        <h1><button type="button" className="addr mono" aria-expanded={full} aria-label={`${full ? "Hide" : "Show"} the full address ${req.target}`} onClick={() => setFull(!full)}>{req.target.slice(0, 6)}…{req.target.slice(-6)}</button></h1>
+        <button type="button" className="icon-btn" aria-label="Copy address" title="Copy address" onClick={copy}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9" height="10" rx="1.5" /><path d="M3 12V3.5A1.5 1.5 0 0 1 4.5 2H11" /></svg>
+        </button>
+        <span className="copied" role="status">{copied}</span>
         {done && (
           <div className="rhead-actions">
             <a className="btn secondary" href={`#/share/${rec.id}`}>Share</a>

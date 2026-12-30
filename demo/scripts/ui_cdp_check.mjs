@@ -1,6 +1,6 @@
 // Headless-Chrome check of the result page (UI-07) against a running backend + Vite dev server, via the Chrome DevTools Protocol
 // (no extra packages; needs Node >= 22). Usage: node demo/scripts/ui_cdp_check.mjs IDS_FILE [BASE_URL] [SCREENSHOT_DIR]
-// IDS_FILE has one "case analysis-id" pair per line for the cases: complete, partial, noestimate, zero.
+// IDS_FILE has one "case analysis-id" pair per line for the cases: complete, partial, noestimate, zero, one, many.
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,7 +30,7 @@ try {
     if (!shots) return;
     await size(width, width < 500 ? 844 : 900); await js("scrollTo(0,0)");
     const h = await js("document.documentElement.scrollHeight");
-    await size(width, Math.min(h, 7000)); await sleep(400);
+    await size(width, Math.min(h, 7000)); await sleep(1400);
     const r = await send("Page.captureScreenshot", { format: "png" });
     writeFileSync(join(shots, name), Buffer.from(r.result.data, "base64"));
     await size(width, width < 500 ? 844 : 900);
@@ -44,7 +44,7 @@ try {
     const bad=[];for(const e of document.querySelectorAll('.report *, nav *')){if(!e.offsetParent||e.disabled||![...e.childNodes].some((c)=>c.nodeType===3&&c.textContent.trim()))continue;
     const s=getComputedStyle(e),a=lum(s.color),b=lum(bg(e)),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),large=parseFloat(s.fontSize)>=24||(parseFloat(s.fontSize)>=18.66&&+s.fontWeight>=700);
     if(r<(large?3:4.5))bad.push(e.textContent.slice(0,30)+' '+r.toFixed(2))}return bad})()`;
-  const EXPECT = { complete: "would cost about", partial: "Incomplete.", noestimate: "No cost estimate yet", zero: "No payments to imitate were found" };
+  const EXPECT = { complete: "would cost about", partial: "Incomplete.", noestimate: "No cost estimate yet", zero: "No payments to imitate were found", one: "would cost about", many: "would cost about" };
 
   for (const [name, id] of Object.entries(ids)) {
     console.log(`\n== ${name}`);
@@ -58,6 +58,11 @@ try {
           check(`${name}: page says "${EXPECT[name]}"`, (await js("document.body.innerText")).includes(EXPECT[name]));
           const m = await js("({answer: document.querySelector('.answer').getBoundingClientRect().bottom, reward: document.querySelector('.reward')?.getBoundingClientRect().bottom ?? 0, h: document.documentElement.scrollHeight, size: parseFloat(getComputedStyle(document.querySelector('.answer')).fontSize)})");
           check(`${at}: answer and reward check above the fold`, m.answer < 900 && m.reward < 900, JSON.stringify(m));
+          const v = await js("(()=>{const f=document.querySelector('.toscale');if(!f)return null;return {bottom:f.getBoundingClientRect().bottom,circles:f.querySelectorAll('.pay').length,cost:!!f.querySelector('.cost-dot'),text:f.textContent}})()");
+          const want = { complete: 5, partial: 5, noestimate: 5, zero: 0, one: 1, many: 60 }[name];
+          check(`${at}: visual above the fold with ${want} payment circles`, !!v && v.bottom < 900 && v.circles === want, JSON.stringify(v));
+          check(`${at}: cost circle only when there is an estimate`, v.cost === !["noestimate", "zero"].includes(name), JSON.stringify(v));
+          if (name === "zero") check("zero: plain message", v.text.includes("No payments to draw"));
           check(`${at}: about two screens (${m.h}px)`, m.h <= 2000, String(m.h));
         }
         await shot(`${name}-${device}-${tab}.png`, width);
@@ -72,6 +77,53 @@ try {
       check(`${device}: tabs on one row`, await js("new Set([...document.querySelectorAll('[role=tab]')].map((t) => t.offsetTop)).size === 1"));
     }
   }
+
+  console.log("\n== visual identity");
+  await size(1440, 900);
+  const geometry = () => js("(()=>{const r=(s)=>[...document.querySelectorAll(s)].map((c)=>c.r.baseVal.value);return {pay:r('.toscale .pay'),cost:r('.toscale .cost-dot')[0]??null,reward:r('.toscale .reward-ring')[0]??null,head:document.querySelector('.answer').textContent,yours:!!document.querySelector('.yours')}})()");
+  const press = async (k, code) => { for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: code, text: type === "keyDown" && k === "Enter" ? "\r" : undefined }); await sleep(250); };
+  const evidence = async () => (await (await fetch(`${base}/api/analyses/${ids.complete}/evidence`)).json()).integrity.hash;
+  await open(`analysis/${ids.complete}`);
+  await js("document.querySelector('.toscale .pay[tabindex=\"0\"]').focus()"); await sleep(200);
+  const first = await js("document.querySelector('.readout2').textContent");
+  check("payment focus shows amount, time and payer", /XLM · \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC · from G/.test(first), first);
+  await press("ArrowRight", 39);
+  check("arrow keys move between payments", (await js("document.querySelector('.readout2').textContent")) !== first);
+  const box = await js("(()=>{const r=document.querySelector('.toscale .pay').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+  await js("document.activeElement.blur()");
+  for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: box.x, y: box.y, button: "left", clickCount: 1 });
+  await sleep(200);
+  check("tap on a payment shows its details", /from G/.test(await js("document.querySelector('.readout2').textContent")));
+  const hashBefore = await evidence(), before = await geometry();
+  await js("document.querySelector('.live-btn').focus()"); await press("Enter", 13);
+  check("menu opens by keyboard with four choices", (await js("[...document.querySelectorAll('[role=menuitemradio]')].map((b)=>b.textContent).join()")) === "already exist,cost 1 XLM each,cost 10 XLM each,custom");
+  await press("ArrowDown", 40); await press("Enter", 13); await sleep(1200);
+  const after = await geometry();
+  check("a choice updates headline and blue circle together", after.head.includes("3.06 XLM") && after.cost > before.cost && after.yours, JSON.stringify([before.head, after.head, before.cost, after.cost]));
+  const k2 = after.pay[0] ** 2 / before.pay[0] ** 2, cost2 = (after.cost ** 2 / before.cost ** 2) / k2;
+  check("blue circle area follows the new cost", Math.abs(cost2 / (30552490 / 552490) - 1) < 0.01, String(cost2));
+  await js("[...document.querySelectorAll('.yours button')][0].click()"); await sleep(800);
+  const reset = await geometry();
+  check("reset returns to the saved estimate", reset.head.includes("0.055 XLM") && !reset.yours, reset.head);
+  check("what-if does not change the evidence file", (await evidence()) === hashBefore);
+  await js("document.querySelector('.live-btn').click()"); await sleep(200); await press("Escape", 27);
+  check("Escape closes the menu and returns focus", await js("!document.querySelector('[role=menu]') && document.activeElement.className === 'live-btn'"));
+  const reward = (v) => js(`(()=>{const set=(i,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,v);i.dispatchEvent(new Event('input',{bubbles:true}))};const i=document.querySelectorAll('.reward input');set(i[0],${JSON.stringify(v)});set(i[1],'XLM');})()`);
+  await reward("500"); await sleep(200); await js("document.querySelector('.reward button').click()"); await sleep(1500);
+  const rw = await geometry();
+  check("reward appears as an outlined circle on the same scale", rw.reward !== null && Math.abs((rw.reward ** 2 / rw.pay[0] ** 2) / (before.pay.length && 5000000000 / (before.pay[0] ** 2 / before.pay[0] ** 2)) ) > 0 && Math.abs((rw.reward ** 2 / rw.cost ** 2) / (5000000000 / 552490) - 1) < 0.01, JSON.stringify(rw));
+  check("the drawing rescales to fit the reward", rw.pay[0] < before.pay[0]);
+  await shot("reward-desktop.png", 1440);
+  await size(390, 844); await open(`analysis/${ids.complete}`); await shot("reward-mobile.png", 390);
+  check("mobile: visual sits below the answer, no sideways scroll", await js("document.querySelector('.toscale').getBoundingClientRect().top > document.querySelector('.answer').getBoundingClientRect().bottom && document.documentElement.scrollWidth <= innerWidth"));
+  await size(1440, 900);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await js("localStorage.clear()"); await open(`analysis/${ids.complete}`);
+  check("reduced motion: final state at once", await js("[...document.querySelectorAll('.toscale .pay, .toscale .cost-dot, .drawing .d')].every((c)=>getComputedStyle(c).opacity!=='0' && getComputedStyle(c).animationName==='none')"));
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  check("only the three finding types have drawings", (await js("document.querySelectorAll('.look .drawing').length")) === 3);
+  await open("history"); check("History shows the address mark", await js("document.querySelectorAll('tbody .mark').length > 0"));
+  await shot("history-desktop.png", 1440);
 
   console.log("\n== behaviour");
   await size(1440, 900);

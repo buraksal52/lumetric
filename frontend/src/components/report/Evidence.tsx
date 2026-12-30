@@ -4,6 +4,7 @@ import { stamp } from "../../format";
 import { CoveragePanel } from "../CoveragePanel";
 import { TestnetValidationPanel } from "../TestnetValidationPanel";
 import { TracePanel } from "../TracePanel";
+import { ConfidenceDots } from "./Overview";
 import { Fold, Loading, Section, useLoad } from "./ui";
 
 function ConfidenceDetails({ id }: { id: string }) {
@@ -11,7 +12,7 @@ function ConfidenceDetails({ id }: { id: string }) {
   if (!c) return <Loading error={error} what="confidence" />;
   return (
     <>
-      <p><span className="badge2">{c.label} confidence</span></p>
+      <p><ConfidenceDots level={c.label} /></p>
       {c.reasons.length > 0
         ? <ul className="list">{c.reasons.map((r) => (
           <li key={r.code}>{r.code === "feasibility_not_validated"
