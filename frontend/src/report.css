@@ -207,3 +207,6 @@
 .vcard .badge.label { display: inline-block; margin: 0 0 8px; }
 .costbar-table tbody th { font: 400 15px var(--sans); color: var(--text); }
 .twocol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; } @media (max-width: 760px) { .twocol { grid-template-columns: minmax(0, 1fr); } }
+
+/* a long error text (for example a URL) must not widen the page */
+.report .incomplete, .report .answer-sec p { overflow-wrap: anywhere; }

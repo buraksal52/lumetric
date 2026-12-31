@@ -37,7 +37,7 @@ def direct_creations(entries: Iterable[dict[str, Any]], what: str) -> dict[str, 
 
 def all_inputs(count: int, what: str) -> dict[str, Any]:
     return {"basis": "all_inputs", "what": what, "total": count, "shown": 0, "items": [],
-            "note": f"Computed from all {count} counted payment(s); no subset of them is singled out, so none is listed here. The full list is in the evidence file."}
+            "note": f"Computed from all {count} counted {'payment' if count == 1 else 'payments'}; no subset of them is singled out, so none is listed here. The full list is in the evidence file."}
 
 
 def none(note: str) -> dict[str, Any]:

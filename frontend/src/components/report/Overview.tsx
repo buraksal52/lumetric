@@ -67,7 +67,7 @@ function Answer({ rec, unit, scenario, onScenario, reward }: {
             <p>{count(act.payment_count, "payment")}, {unit === "XLM" ? roundXlm(act.volume_stroops) : `${units(act.volume_stroops)} ${unit}`}, from {addresses(act.distinct_payers)}{partial && " (at least; collection was incomplete)"}.
               {act.payment_count < SMALL_SAMPLE && <strong> The sample is small, so patterns may be chance.</strong>}</p>
           )}
-          {confidence && act?.payment_count !== 0 && (
+          {confidence && act?.payment_count !== 0 && rec.status !== "failed" && (
             <p className="conf-line"><SupportDots level={confidence.label} name={supportOf(confidence)} /> <span className="rule-note">(rule-based, not a probability or a guarantee)</span> {confidenceReason(confidence, assumed)} <a href={`#/analysis/${rec.id}/confidence`}>How this is set</a></p>
           )}
         </div>

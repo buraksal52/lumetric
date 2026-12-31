@@ -1,5 +1,5 @@
 import record from "../../data/soroban_testnet.json";
-import { short } from "../../format";
+import { short, units } from "../../format";
 import { Fold, Section } from "./ui";
 
 /**
@@ -19,7 +19,7 @@ export function SorobanExplainer() {
         <p><b>Scope.</b> Testnet only. Mainnet analysis in this tool is read-only and never reaches a contract. This page has no button that sends anything.</p>
         <h3>A recorded Testnet run</h3>
         <p className="badge label">Recorded {record.recorded_on}. The links below are to the public network records; the page does not re-check them when it opens.</p>
-        <p>Contract <span className="mono break">{record.contract_id}</span>. The estimate for the target {short(record.analysis_target)} over {record.analysis_period[0].replace("T", " ").replace("Z", " UTC")} to {record.analysis_period[1].replace("T", " ").replace("Z", " UTC")} (cost {record.attested_cost_stroops} stroops) was attested and then claimed by a throwaway beneficiary. A second attestation, an attestation with a wrong policy hash and a second claim were refused in simulation and left no transaction.</p>
+        <p>Contract <span className="mono break">{record.contract_id}</span>. The estimate for the target {short(record.analysis_target)} over {record.analysis_period[0].replace("T", " ").replace("Z", " UTC")} to {record.analysis_period[1].replace("T", " ").replace("Z", " UTC")} (cost {units(record.attested_cost_stroops)} XLM) was attested and then claimed by a throwaway beneficiary. A second attestation, an attestation with a wrong policy hash and a second claim were refused in simulation and left no transaction.</p>
         <ul className="list">
           {record.transactions.map((t) => (
             <li key={t.hash} className="break">{t.step.replace("_", " ")}, ledger {t.ledger}, {t.created_at.replace("T", " ").replace("Z", " UTC")}, {t.successful ? "successful" : "failed"}: <a href={`${record.horizon}/transactions/${t.hash}`} target="_blank" rel="noreferrer">{t.hash}</a></li>

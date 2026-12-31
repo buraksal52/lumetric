@@ -28,7 +28,7 @@ export function Covers({ rec }: { rec: Analysis }) {
           <h3>Not covered</h3>
           <ul className="list">
             <li>Other kinds of operations, such as path payments, account merges or claimable balances, are not counted.</li>
-            {excluded.map(([k, n]) => <li key={k}>{n} record(s) left out: {label(k)}</li>)}
+            {excluded.map(([k, n]) => <li key={k}>{count(n, "record")} left out: {label(k)}</li>)}
             <li>Activity outside the period and other assets.</li>
           </ul>
         </div>
