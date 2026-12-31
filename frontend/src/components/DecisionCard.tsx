@@ -9,8 +9,9 @@ const BAND_LABEL: Record<Decision["band"], string> = {
 };
 
 /** REPORT-04: reward against the estimate. The thresholds are an editable example policy, not a scientific limit. */
-export function DecisionCard({ id, initial, scenarioStroops = null, onReward }: {
+export function DecisionCard({ id, initial, scenarioStroops = null, onReward, onBand }: {
   id: string; initial?: Decision; scenarioStroops?: number | null; onReward?: (r: { stroops: number; label: string } | null) => void;
+  onBand?: (b: Decision["band"] | null) => void;
 }) {
   const [reward, setReward] = useState(initial?.inputs.reward_amount ?? "");
   const [unit, setUnit] = useState(initial?.inputs.reward_unit ?? "XLM");
@@ -27,6 +28,8 @@ export function DecisionCard({ id, initial, scenarioStroops = null, onReward }: 
     const inXlm = out && (out.inputs.reward_unit.toUpperCase() === "XLM" ? Number(toStroops(out.inputs.reward_amount) ?? 0n) : out.reward_xlm_stroops);
     onReward(out && inXlm ? { stroops: inXlm, label: `${out.inputs.reward_amount} ${out.inputs.reward_unit}` } : null);
   }, [out]);
+
+  useEffect(() => { onBand?.(out?.band ?? null); }, [out]);
 
   async function run(e: FormEvent) {
     e.preventDefault();

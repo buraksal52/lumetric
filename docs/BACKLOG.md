@@ -964,14 +964,14 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 
 ### HACK-06 — Next steps after the decision card and the Soroban explanation
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S20.6
 - Dependencies: HACK-02, HACK-05
 - Description: See S20.6 in SPRINTS.md. There is no campaign or attestation view in the dashboard today.
-- Acceptance criteria: See S20.6.
-- Verification: See S20.6.
-- Result: —
+- Acceptance criteria: Trust model and Testnet/Mainnet status explicit; recorded transactions labelled as recorded; nothing says the contract or links were checked live unless they were.
+- Verification: Headless Chrome at 1440 and 390 px; read-only Horizon read of the three recorded transactions inside the browser script; live Testnet run to obtain full hashes.
+- Result: `report/NextSteps.tsx` (Overview, after the reward check), `report/SorobanExplainer.tsx` (Evidence tab), `DecisionCard` reports its band, `demo/records/soroban_testnet.json` plus the page copy and `tests/soroban_record.test.ts`. Live Testnet run 2026-12-31 against the existing contract with a throwaway creator, attestor and beneficiary (friendbot): create campaign `b3fa3387…d6ff`, attest through `POST /campaigns/{id}/attest` (200, cost 10,132), claim `282b5726…85f5`, duplicate attest, wrong policy and second claim refused at simulation, attestor secret absent from responses; full hashes in the record file. Run 2026-12-31: backend `pytest` 352 passed (unchanged); frontend `tsc` ok, `npm test` 20 passed, build ok; `demo/scripts/ui_a6_check.mjs` 23 checks passed (it reads the three transactions from Horizon); A1, A2, A3 and A5 browser checks still pass.
 - Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
 
 ### HACK-07 — Demo resilience and delivery
@@ -1008,3 +1008,4 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 - 2026-12-31 (S20.3 done): HACK-03 completed (layered flow view). The user then asked to continue through the remaining stages without waiting for approval at each one and allowed commits; stage commits are local, one push at the end.
 - 2026-12-31 (S20.4 done): HACK-04 completed (side-by-side endpoint and page).
 - 2026-12-31 (S20.5 done): HACK-05 completed (assumption lab bars, validation card, sampled range under Advanced).
+- 2026-12-31 (S20.6 done): HACK-06 completed (next steps, Soroban explanation, a new recorded Testnet run with full hashes). Found and fixed a stale model version string in the live contract scripts.

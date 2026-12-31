@@ -29,7 +29,7 @@ REWARD = 5000
 
 args = [scval.to_uint64(campaign), scval.to_address(creator.public_key), scval.to_address(target), scval.to_address(beneficiary.public_key),
         scval.to_address(native), scval.to_int128(REWARD), scval.to_uint64(ps), scval.to_uint64(pe), scval.to_uint64(int(time.time()) + 3600),
-        scval.to_address(attestor.public_key), scval.to_bytes(POLICY), scval.to_string("controlled_target@0.1.0"), scval.to_symbol(COST_UNIT)]
+        scval.to_address(attestor.public_key), scval.to_bytes(POLICY), scval.to_string("controlled_target@0.2.0"), scval.to_symbol(COST_UNIT)]
 print("create campaign   ", gate.invoke(creator, "create_campaign", args))
 
 c = TestClient(create_app(repo=InMemoryRepository()))
@@ -47,7 +47,7 @@ r = c.post(f"/campaigns/{campaign}/attest", json=req)
 print("attest no token   ", r.status_code)
 r = c.post(f"/campaigns/{campaign}/attest", json=req, headers={"Authorization": f"Bearer {TOKEN}"})
 print("attest authorized ", r.status_code, r.json().get("tx_hash"), r.json().get("cost_stroops"))
-assert r.status_code == 200
+assert r.status_code == 200, r.text
 r2 = c.post(f"/campaigns/{campaign}/attest", json=req, headers={"Authorization": f"Bearer {TOKEN}"})
 print("attest duplicate  ", r2.status_code, r2.json()["detail"]["stage"])
 assert r2.status_code == 502

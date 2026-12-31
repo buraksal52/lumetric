@@ -4,6 +4,7 @@ import { stamp } from "../../format";
 import { CoveragePanel } from "../CoveragePanel";
 import { TestnetValidationPanel } from "../TestnetValidationPanel";
 import { TracePanel } from "../TracePanel";
+import { SorobanExplainer } from "./SorobanExplainer";
 import { SupportDots } from "./Overview";
 import { Fold, Loading, Section, useLoad } from "./ui";
 
@@ -80,6 +81,7 @@ export function Evidence({ rec, onDownload }: { rec: Analysis; onDownload: () =>
         {sc && rec.status !== "failed" && <Fold id="trace" summary={<h2>How the total is built</h2>}><TracePanel id={rec.id} /></Fold>}
       </section>
       {rec.request.network === "public" && <p>This analysis only read public Mainnet data. The contract and attestation flow never run on Mainnet.</p>}
+      <SorobanExplainer />
       <p><button type="button" className="btn secondary" onClick={onDownload}>Download evidence (JSON)</button></p>
       <p className="hint">Analysis {rec.id}, created {stamp(rec.created_at)}. This report supports a decision; it is not a fraud verdict.</p>
     </>

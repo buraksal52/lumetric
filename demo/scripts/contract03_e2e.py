@@ -46,13 +46,13 @@ def create(cid_num, reward, deadline, ps, pe):
     args = [scval.to_uint64(cid_num), scval.to_address(creator.public_key), scval.to_address(creator.public_key),
             scval.to_address(beneficiary.public_key), scval.to_address(native), scval.to_int128(reward),
             scval.to_uint64(ps), scval.to_uint64(pe), scval.to_uint64(deadline), scval.to_address(attestor.public_key),
-            scval.to_bytes(b"\x07" * 32), scval.to_string("controlled_target@0.1.0"), scval.to_symbol(COST_UNIT)]
+            scval.to_bytes(b"\x07" * 32), scval.to_string("controlled_target@0.2.0"), scval.to_symbol(COST_UNIT)]
     return gate.invoke(creator, "create_campaign", args)
 
 
 def att(cid_num, cost, ps, pe, expires, unit=COST_UNIT):
     return {"campaign_id": cid_num, "target": creator.public_key, "period_start": ps, "period_end": pe,
-            "model_version": "controlled_target@0.1.0", "policy_hash": b"\x07" * 32, "cost": cost, "unit": unit,
+            "model_version": "controlled_target@0.2.0", "policy_hash": b"\x07" * 32, "cost": cost, "unit": unit,
             "evidence_hash": b"\x09" * 32, "expires_at": expires}
 
 

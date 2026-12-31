@@ -1,6 +1,7 @@
 import { Covers } from "./Covers";
+import { NextSteps } from "./NextSteps";
 import { useState } from "react";
-import { api, type Analysis, type Result } from "../../api/client";
+import { api, type Analysis, type Decision, type Result } from "../../api/client";
 import { confidenceReason, count, label, mergeChecks, plain, roundXlm, addresses, supportOf } from "../../copy";
 import { assetLabel, units } from "../../format";
 import { DecisionCard } from "../DecisionCard";
@@ -117,12 +118,14 @@ export function Overview({ rec }: { rec: Analysis }) {
   const unit = assetLabel(req.asset.type === "native" ? "native" : `${req.asset.code}:${req.asset.issuer}`);
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [reward, setReward] = useState<Reward | null>(null);
+  const [band, setBand] = useState<Decision["band"] | null>(rec.result?.decision?.band ?? null);
   return (
     <>
       <Answer rec={rec} unit={unit} scenario={scenario} onScenario={setScenario} reward={reward} />
       {rec.status !== "failed" && rec.result && (
         <>
-          <Section id="decision" title="Check a reward" help="decision_band"><DecisionCard id={rec.id} initial={rec.result.decision} scenarioStroops={scenario?.total ?? null} onReward={setReward} /></Section>
+          <Section id="decision" title="Check a reward" help="decision_band"><DecisionCard id={rec.id} initial={rec.result.decision} scenarioStroops={scenario?.total ?? null} onReward={setReward} onBand={setBand} /></Section>
+          <NextSteps id={rec.id} band={band} />
           <CloserLook id={rec.id} result={rec.result} />
           <Covers rec={rec} />
           <Questions id={rec.id} />
