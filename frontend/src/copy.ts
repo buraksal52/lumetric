@@ -259,7 +259,7 @@ export const TABS: { id: Tab; label: string }[] = [
 export const SECTIONS: Record<string, Tab> = {
   decision: "overview", questions: "overview",
   findings: "payments", signals: "payments", flow: "payments", timeline: "payments",
-  cost: "cost", "what-if": "cost", plans: "cost", player: "cost", profiles: "cost", sources: "cost",
+  cost: "cost", "what-if": "cost", plans: "cost", player: "cost", profiles: "cost", range: "cost", sources: "cost",
   "data-quality": "evidence", confidence: "evidence", coverage: "evidence", trace: "evidence", validation: "evidence",
 };
 /** `#/analysis/{id}/{tab or section}` → which tab to show and which section to scroll to. */

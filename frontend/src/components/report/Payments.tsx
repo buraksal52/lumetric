@@ -3,6 +3,7 @@ import { mergeChecks, plain, type Item } from "../../copy";
 import { assetLabel } from "../../format";
 import { ActivityTimeline } from "../ActivityTimeline";
 import { FlowGraph } from "../FlowGraph";
+import { ContractTransfersPanel } from "../ContractTransfersPanel";
 import { OutgoingPanel } from "../OutgoingPanel";
 import { RelationshipSummary } from "../RelationshipSummary";
 import { Fold, Loading, Section, useChecks } from "./ui";
@@ -56,6 +57,7 @@ export function Payments({ rec }: { rec: Analysis }) {
         <FlowGraph result={result} target={req.target} unit={unit} />
         {result.relationships && <Fold summary="Who created the payer accounts and paid their fees"><RelationshipSummary rel={result.relationships} /></Fold>}
         <OutgoingPanel outgoing={result.outgoing} unit={unit} />
+        <ContractTransfersPanel data={result.contract_transfers} unit={unit} />
       </Section>
       <Section id="timeline" title="Day by day" help="daily_series">
         {activity.payment_count === 0

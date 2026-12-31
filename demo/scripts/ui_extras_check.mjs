@@ -23,14 +23,16 @@ try {
   const fails = [];
   const check = (name, ok, extra = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : " " + extra}`); if (!ok) fails.push(name); };
   await send("Runtime.enable"); await send("Page.enable");
-  await send("Page.navigate", { url: `${base}/#/analysis/${id}` });
-  for (let i = 0; i < 40; i++) { await sleep(500); if ((await text()).includes("What the collection reached")) break; }
-  await sleep(2000);
-  await js("document.querySelectorAll('section.fold details').forEach((d) => (d.open = true))");
-  await sleep(1500);
-  let t = await text();
-  check("cost range panel is shown with editable bounds", t.includes("Cost range (Monte Carlo)") && (await js("document.querySelectorAll('input[aria-label$=\" low\"]').length")) >= 3);
-  const run = async () => { await js("[...document.querySelectorAll('button')].find((b) => b.textContent === 'Show range').click()"); await sleep(2500); return text(); };
+  const openTab = async (tab, ready) => {
+    await send("Page.navigate", { url: `${base}/#/analysis/${id}/${tab}` });
+    for (let i = 0; i < 40; i++) { await sleep(500); if ((await js("document.querySelector('[role=tabpanel]:not([hidden])')?.innerText ?? ''")).includes(ready)) break; }
+    for (let i = 0; i < 2; i++) { await js("[...document.querySelectorAll('[role=tabpanel]:not([hidden]) details')].filter((d) => !d.open).forEach((d) => (d.open = true))"); await sleep(700); }
+  };
+  const visible = () => js("document.querySelector('[role=tabpanel]:not([hidden])').innerText");
+  await openTab("cost", "What it would cost");
+  let t = await visible();
+  check("cost range panel is shown with editable bounds", t.includes("Cost range (Monte Carlo)") && (await js("[...document.querySelectorAll('input')].filter((i) => i.getAttribute('aria-label')?.endsWith(' low')).length")) >= 3);
+  const run = async () => { await js("[...document.querySelectorAll('button')].find((b) => b.textContent === 'Show range').click()"); await sleep(2500); return visible(); };
   await js("(() => { const i = document.querySelector('input[aria-label=\"Seed\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '42'); i.dispatchEvent(new Event('input', { bubbles: true })); })()");
   const cell = () => js("[...document.querySelectorAll('table')].find((t) => t.innerText.toLowerCase().includes('lowest sample'))?.innerText ?? ''");
   t = await run(); const first = await cell();
@@ -40,7 +42,10 @@ try {
   await run(); check("another seed gives another table", (await cell()) !== first);
   await js("(() => { const i = document.querySelector('input[aria-label=\"Samples\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '0'); i.dispatchEvent(new Event('input', { bubbles: true })); })()");
   t = await run(); check("invalid sample count is refused with a message", t.includes("Samples must be a whole number"));
+  await openTab("payments", "Where the money moved");
+  t = await visible();
   check("contract transfers panel says they are not payments", t.includes("Contract transfers (observed, not counted as payments)") && t.includes("Transfers to the target"));
+  check("signals appear in 'What stands out' with the no-verdict hint and a too-little-data group, and no verdict wording", t.includes("What stands out") && t.includes("does not by itself show common control") && t.includes("Too little data to tell") && !/\bfraud(ulent)?\b.*detected|suspicious address/i.test(t));
   let pick = "";
   const ids = (process.env.BATCH_IDS ?? "").split(",").filter(Boolean);
   if (ids.length >= 2) {
@@ -56,18 +61,14 @@ try {
     check("ranking table with rank 1 and 2 and the limits", t.includes("Ranking by reward against estimate") && /\b1\b[\s\S]*\b2\b/.test(t) && t.includes("not a fraud verdict"), t.slice(t.indexOf("Ranking"), t.indexOf("Ranking") + 600));
     check("compare button stays tied to exactly two rows", !(await js("[...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('Compare')).disabled")));
   } else console.log("skip batch ranking (no BATCH_IDS)");
-  // DATA-07 in the browser: the signals panel on real stored data, and phone width for the new panels
-  await send("Page.navigate", { url: `${base}/#/analysis/${id}` });
-  for (let i = 0; i < 40; i++) { await sleep(500); if ((await text()).includes("What the collection reached")) break; }
-  await sleep(1500);
-  await js("document.querySelectorAll('section.fold details').forEach((d) => (d.open = true))");
-  await sleep(1500);
-  t = await text();
-  check("signals panel shows the four signals and no verdict wording", /payer clusters/i.test(t) && /amount roundness|round amounts/i.test(t) && /return/i.test(t) && /hour/i.test(t) && !/\bfraud(ulent)?\b.*detected|suspicious address/i.test(t));
+  // phone width for the new panels
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 800, deviceScaleFactor: 2, mobile: true });
-  await sleep(1200);
-  const overflow = await js("(() => { const w = document.documentElement.clientWidth; return [...document.querySelectorAll('.page *')].filter((e) => { const r = e.getBoundingClientRect(); if (r.width === 0 || r.right <= w + 1) return false; let p = e.parentElement; while (p) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') return false; p = p.parentElement; } return true; }).slice(0, 5).map((e) => e.tagName + '.' + e.className); })()");
-  check("report with the new panels has no horizontal overflow at 390 px", overflow.length === 0, JSON.stringify(overflow));
+  await openTab("cost", "What it would cost");
+  const overflow = await js("(() => { const w = document.documentElement.clientWidth; return [...document.querySelectorAll('[role=tabpanel]:not([hidden]) *')].filter((e) => { const r = e.getBoundingClientRect(); if (r.width === 0 || r.right <= w + 1) return false; let p = e.parentElement; while (p) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') return false; p = p.parentElement; } return true; }).slice(0, 5).map((e) => e.tagName + '.' + e.className); })()");
+  check("cost tab with the range panel has no horizontal overflow at 390 px", overflow.length === 0, JSON.stringify(overflow));
+  await openTab("payments", "Where the money moved");
+  const o3 = await js("(() => { const w = document.documentElement.clientWidth; return [...document.querySelectorAll('[role=tabpanel]:not([hidden]) *')].filter((e) => { const r = e.getBoundingClientRect(); if (r.width === 0 || r.right <= w + 1) return false; let p = e.parentElement; while (p) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') return false; p = p.parentElement; } return true; }).slice(0, 5).map((e) => e.tagName + '.' + e.className); })()");
+  check("payments tab with the contract-transfers panel has no horizontal overflow at 390 px", o3.length === 0, JSON.stringify(o3));
   if (ids.length >= 2) {
     await send("Page.navigate", { url: `${base}/#/history` }); await sleep(2000);
     await js(pick); await sleep(300);

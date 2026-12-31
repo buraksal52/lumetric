@@ -5,6 +5,7 @@ import { NetworkParametersPanel } from "../NetworkParametersPanel";
 import { NormalizationPanel } from "../NormalizationPanel";
 import { PlanComparisonPanel } from "../PlanComparisonPanel";
 import { PlayerPanel } from "../PlayerPanel";
+import { MonteCarloPanel } from "../MonteCarloPanel";
 import { ProfilesPanel } from "../ProfilesPanel";
 import { CostBreakdown, SensitivityPanel } from "../SensitivityPanel";
 import { Fold, Section } from "./ui";
@@ -33,6 +34,7 @@ export function Cost({ rec }: { rec: Analysis }) {
         <SensitivityPanel id={rec.id} scenario={sc} />
       </Section>
       <Section id="profiles" title="Example profiles" help="example_profiles"><ProfilesPanel id={rec.id} /></Section>
+      <Section id="range" title="How wide the estimate could be"><MonteCarloPanel id={rec.id} /></Section>
       <section className="sec folds">
         {act && (
           <Fold id="plans" summary={<h2>Compare other plans</h2>}>
