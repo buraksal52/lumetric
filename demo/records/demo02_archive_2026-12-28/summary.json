@@ -1,0 +1,105 @@
+{
+ "note": "Synthetic Testnet data created by this script; not observations of any real target.",
+ "setup_transaction_B": "0c60a41f6d5d27e3d4a7c49efa9c3e8c71ed7e8ff4c6166aa0d78ecf2b3771b7",
+ "synthetic": true,
+ "targets": {
+  "A": {
+   "analysis_id": "a0ff6dc4-f704-43e5-820a-40a53576d4d9",
+   "estimated_total_stroops": 138586,
+   "evidence_hash": "1639d86d3cb46d9a5a4fc4726b596b96bc4e956e25348017c25733d67e355fab",
+   "findings": [
+    "activity_overview",
+    "top_payer_share",
+    "self_payment_share"
+   ],
+   "payers": 4,
+   "payments": 4,
+   "status": "complete",
+   "target": "GAH65LN5QOANYNQKZCZODN56VIYEXZDLHKG52MCVLA67D73OF3B6FX3O",
+   "top_payer_share": null,
+   "volume_stroops": 1000000000
+  },
+  "B": {
+   "analysis_id": "1e01c80a-78f8-4b42-9db5-8bb347d56900",
+   "estimated_total_stroops": 35247,
+   "evidence_hash": "7fee642f3b789d1e0bd2282b06d97bfc79bebd0c63081e263cf864da24aae00f",
+   "findings": [
+    "top_payer_share",
+    "activity_overview",
+    "self_payment_share"
+   ],
+   "payers": 1,
+   "payments": 4,
+   "status": "complete",
+   "target": "GCU6KNNJTEV3IDTA7F5A6BA3OOI2NMXMC2H4UXDTMLZ5LMRCRPJARK6D",
+   "top_payer_share": null,
+   "volume_stroops": 1000000000
+  }
+ },
+ "transactions": {
+  "A": [
+   {
+    "fee_bump": false,
+    "fee_source": "GDEV3SKCCTMJYX2Z5VNQEB7MJ5F7B5MHRMVYEM3U2IIWRG22J47NPOHH",
+    "hash": "3d92d2eb96e33615935a205300c0131400574535f8b380917b7cc5a97e01f213",
+    "ledger": 6489908,
+    "source": "GDEV3SKCCTMJYX2Z5VNQEB7MJ5F7B5MHRMVYEM3U2IIWRG22J47NPOHH"
+   },
+   {
+    "fee_bump": false,
+    "fee_source": "GBQ4ZBC7Z6LQ6HDD3RNO24JJZUUCKTX6OCMGBPI2MSOCIBWLWTDFAFZ3",
+    "hash": "19bbd19084452e7f216a25d938b3d6f61094a7294ec7dbcfbd6ee7e5d9cb5460",
+    "ledger": 6489909,
+    "source": "GBQ4ZBC7Z6LQ6HDD3RNO24JJZUUCKTX6OCMGBPI2MSOCIBWLWTDFAFZ3"
+   },
+   {
+    "fee_bump": false,
+    "fee_source": "GB67G6HNMHMFFIFF7YLZL2NZ3LFHSJDCBI5U6MY2UQPLJKEFYSHNJ62T",
+    "hash": "13d1d660cb0c75432ab78d169e34fe44f06e2c515bbe754188e8be1d85a1d3cf",
+    "ledger": 6489910,
+    "source": "GB67G6HNMHMFFIFF7YLZL2NZ3LFHSJDCBI5U6MY2UQPLJKEFYSHNJ62T"
+   },
+   {
+    "fee_bump": false,
+    "fee_source": "GBGWKJLPR66JQJZ5AZLB3EZQH6SKUWYZ2RUAC4JFRJW2PPLIKPNFTEUR",
+    "hash": "eb385c4ec0954263c53c862728a08a0c1abe764d1e2b694ed309529d9a701dd3",
+    "ledger": 6489911,
+    "source": "GBGWKJLPR66JQJZ5AZLB3EZQH6SKUWYZ2RUAC4JFRJW2PPLIKPNFTEUR"
+   }
+  ],
+  "B": [
+   {
+    "fee_bump": true,
+    "fee_source": "GAKC3IOHWOZLPK3E2MGG7775LBMT5S36A2LW6U5VYDOGFYRT6ZXH7JST",
+    "hash": "f6f4a5a00772ea87926f172a0a056be47e6bf5d88da2855e4114d35872be6e5c",
+    "ledger": 6489912,
+    "source": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S"
+   },
+   {
+    "fee_bump": true,
+    "fee_source": "GAKC3IOHWOZLPK3E2MGG7775LBMT5S36A2LW6U5VYDOGFYRT6ZXH7JST",
+    "hash": "76ab8c4df406727fdf97f032b55a2cee66b2234d7d7bb2e91fe514c836303d6f",
+    "ledger": 6489913,
+    "source": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S"
+   },
+   {
+    "fee_bump": true,
+    "fee_source": "GAKC3IOHWOZLPK3E2MGG7775LBMT5S36A2LW6U5VYDOGFYRT6ZXH7JST",
+    "hash": "fa4b1efa91a2d0d5acc15a6442a58e3e40406d2790275767c116098333e97c70",
+    "ledger": 6489914,
+    "source": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S"
+   },
+   {
+    "fee_bump": true,
+    "fee_source": "GAKC3IOHWOZLPK3E2MGG7775LBMT5S36A2LW6U5VYDOGFYRT6ZXH7JST",
+    "hash": "3226133862c2fd9e8f8e16c0e29f4998e9e33266b5a7930f13ae0b2d64949c31",
+    "ledger": 6489915,
+    "source": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S"
+   }
+  ]
+ },
+ "window": [
+  "2026-12-28T15:51:17Z",
+  "2026-12-28T15:54:03Z"
+ ]
+}

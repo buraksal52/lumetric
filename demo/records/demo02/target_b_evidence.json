@@ -1,8 +1,8 @@
 {
  "analysis": {
-  "created_at": "2026-12-28T15:54:08.237193+00:00",
+  "created_at": "2026-12-31T11:18:54.190625+00:00",
   "error": null,
-  "id": "1e01c80a-78f8-4b42-9db5-8bb347d56900",
+  "id": "9b478fce-734d-4f70-8e3d-1cb99a1f0d06",
   "status": "complete"
  },
  "calculation_trace": {
@@ -213,16 +213,35 @@
    "assumed_parameters_for_low": 4,
    "assumed_parameters_for_medium": 1
   },
-  "statement": "The label describes how well the estimate is supported by the data and the stated parameters. It is not the probability of fraud and not a verdict about the observed activity.",
-  "version": "1.1"
+  "statement": "Estimate support is a rule-based summary of how well the collected data and the stated parameters support the estimate (Strong, Moderate or Limited). It is not a probability of fraud, not a statistical confidence level or interval, not a guarantee that the estimate is accurate or that the plan would work, and not a verdict about the observed activity.",
+  "support": "Moderate",
+  "version": "1.2"
+ },
+ "contract_transfers": {
+  "counted_as_payments": false,
+  "from_target_total_stroops": 0,
+  "limits": [
+   "Not counted in the payment count, payers, volume or the estimate: whether such transfers should count as payments is a separate decision.",
+   "Custom token contracts, other contract events and operations without balance changes are not interpreted (counted below as 'not interpreted').",
+   "Transfers that do not appear in the target's payments feed are not seen."
+  ],
+  "not_interpreted_operations": 0,
+  "reason": null,
+  "scope": "Stellar Asset Contract (SAC) 'transfer' balance changes of the requested asset, in successful transactions inside the period, that involve the target and appear in the target's Horizon payments feed. They are shown next to the payments and are not counted in them.",
+  "status": "complete",
+  "to_target_total_stroops": 0,
+  "transfers": [],
+  "transfers_from_target": 0,
+  "transfers_to_target": 0,
+  "version": "1.0"
  },
  "coverage_report": {
-  "complete_means": "Complete = the walk reached the start of the requested period (or the end of the feed) with no source error and no page cap, and the requested period had ended at collection time. Only classic payment operations to the target are collected; other activity is not covered.",
+  "complete_means": "Complete = the walk reached the start of the requested period (or the end of the feed) with no source error and no page cap, and the requested period had ended at collection time. Only classic payment operations are collected, to the target and from the target (reported separately under outgoing); other activity is not covered.",
   "errors": [],
   "examined_window": {
-   "newest_record_at": "2026-12-28T15:53:56+00:00",
+   "newest_record_at": "2026-12-31T11:18:42+00:00",
    "note": "Records of any type seen in the feed; the feed is walked newest-first and stops at the period start.",
-   "oldest_record_at": "2026-12-28T15:53:16+00:00",
+   "oldest_record_at": "2026-12-31T11:18:02+00:00",
    "stop_reason": "feed_exhausted"
   },
   "fee_payers": {
@@ -238,8 +257,8 @@
    "unknown": 0
   },
   "ledger_range": {
-   "max": 6489915,
-   "min": 6489912,
+   "max": 6538452,
+   "min": 6538449,
    "note": "Range of the ledgers of all counted transactions.",
    "status": "from_looked_up_transactions",
    "transactions_total": 4,
@@ -252,6 +271,13 @@
     "max_transaction_lookups": 200
    }
   },
+  "outgoing": {
+   "excluded": {},
+   "payments_counted": 0,
+   "reason": null,
+   "scope": "Classic payment operations sent by the target in the requested asset and period. Path payments, claimable balances, account merges, contract transfers and payments returned after the period are not counted.",
+   "status": "complete"
+  },
   "pagination": {
    "max_pages": 50,
    "page_limit": 200,
@@ -261,12 +287,12 @@
   "period_ended_at_collection": true,
   "reasons": [],
   "requested_period": {
-   "end_exclusive": "2026-12-28T15:54:03+00:00",
-   "start": "2026-12-28T15:51:17+00:00"
+   "end_exclusive": "2026-12-31T11:18:49+00:00",
+   "start": "2026-12-31T11:16:03+00:00"
   },
   "source": {
    "base_url": "https://horizon-testnet.stellar.org",
-   "collected_at": "2026-12-28T15:54:08.253369+00:00",
+   "collected_at": "2026-12-31T11:18:54.206328+00:00",
    "name": "https://horizon-testnet.stellar.org"
   },
   "status": "complete",
@@ -279,179 +305,546 @@
   ]
  },
  "decision_card": null,
- "evidence_version": "1.2",
+ "evidence_version": "1.6",
  "glossary": {
   "entries": {
+   "account_age": {
+    "calculated": "Time of the payer's first counted payment minus the created_at of its create_account operation; unknown when the creation record was not found.",
+    "group": "observed",
+    "label": "Payer account age at first payment",
+    "measures": "How long before its first counted payment a payer account had been created, where the creation record could be read.",
+    "not_mean": "It describes timing only. It does not show who created the account or why, and an unknown age is not a short or a long one.",
+    "read": "A short gap means the account was created shortly before it paid; a long gap means it existed for some time before.",
+    "short": "How long a paying account existed before its first counted payment.",
+    "why": "It shows whether payers were long-standing accounts or created shortly before paying; on its own it is context, not a conclusion."
+   },
+   "amount_repeat": {
+    "calculated": "Count of the most common exact amount in stroops, divided by the counted payments; described from 5 payments, and present at 3 or more payments making up at least half.",
+    "group": "observed",
+    "label": "One exact amount repeated",
+    "measures": "The share of counted payments that had exactly the same amount as the most common amount.",
+    "not_mean": "Fixed prices, standard rewards and test payments produce identical amounts. It is not a verdict and says nothing about who paid.",
+    "read": "A high share means most payments were for one identical amount.",
+    "short": "How many payments had exactly the same amount.",
+    "why": "One identical amount can come from a fixed price or a standard reward; it is one more descriptive fact, not a conclusion."
+   },
+   "amount_roundness": {
+    "calculated": "Payments whose amount in stroops is divisible by 10,000,000, divided by the counted payments; described only from 5 payments.",
+    "group": "observed",
+    "label": "Round payment amounts",
+    "measures": "The share of counted payments whose amount is a whole number of units of the asset.",
+    "not_mean": "Round amounts have many ordinary explanations (fixed prices, rewards, tests). It is not a verdict and says nothing about who paid.",
+    "read": "A high share means most payments were round numbers.",
+    "short": "How many payments are a whole number of units, such as exactly 5 XLM.",
+    "why": "Round amounts are one more descriptive fact about the payments; they are not a conclusion about anyone."
+   },
+   "annual_rate": {
+    "calculated": "An input you enter as a decimal, for example 0.05 for 5%; applied as locked capital x rate x lock days / 365.",
+    "group": "assumed",
+    "label": "Annual rate",
+    "measures": "The yearly opportunity-cost rate applied to the money the plan locks.",
+    "not_mean": "It is your assumption, not a market rate the report observed, and the report never picks a default for you.",
+    "read": "A higher rate gives a higher capital cost.",
+    "short": "The yearly return you assume the plan's money could earn elsewhere.",
+    "why": "It turns locked money into a cost; a different rate gives a different estimate, so it is a choice to review."
+   },
+   "base_reserve": {
+    "calculated": "Read from the latest closed ledger when you ask for it, or entered by you; recorded with its origin.",
+    "group": "assumed",
+    "label": "Base reserve",
+    "measures": "The network setting for the XLM an account must keep locked: (2 + extra entries) x base reserve.",
+    "not_mean": "The network can change it. It is not a fee: it is locked money that is recovered only if the account is closed.",
+    "read": "A higher reserve means more money tied up for each new account.",
+    "short": "The amount of XLM an account must keep locked on Stellar.",
+    "why": "Creating payer accounts locks this amount, which adds to the cost of a plan that must open new accounts."
+   },
    "capital_opportunity_cost": {
     "calculated": "Locked capital multiplied by the annual rate you stated and the lock days, divided by 365; converted with your stated rate if the asset is not XLM.",
+    "group": "assumed",
     "label": "Capital opportunity cost (estimate component)",
     "measures": "The modeled cost of locking recoverable principal for the stated number of days.",
     "not_mean": "The principal itself is not counted as an expense. The rate is an assumption, not market data, and a manually entered conversion rate is not a verified price.",
-    "read": "A larger number reflects more capital locked, a higher assumed rate, or a longer lock."
+    "read": "A larger number reflects more capital locked, a higher assumed rate, or a longer lock.",
+    "short": "What it would cost to tie up the plan's money for the lock days, at the yearly rate you entered.",
+    "why": "It is often the biggest cost part for small plans, so the rate and the lock days you choose matter."
    },
    "confidence_level": {
-    "calculated": "Starts at High and is lowered by each factor that applies: partial or failed data collection, an incomplete scenario result, a missing estimate, assumed or not-provided parameters, a hand-entered conversion rate, or a plan whose feasibility was not validated.",
-    "label": "Confidence level",
-    "measures": "A High, Medium or Low label for how well the estimate is supported by the collected data and the stated parameters.",
-    "not_mean": "It is not the probability of fraud and not a verdict about the observed activity. High does not mean the estimate is a minimum or that the plan would succeed.",
-    "read": "Medium or Low lists the reasons that lowered it; read those reasons rather than the label alone."
+    "calculated": "A fixed set of rules: it starts at Strong and is lowered by each condition that applies: partial or failed data collection, an incomplete scenario result, a missing estimate, assumed or not-provided parameters, a hand-entered conversion rate, or a plan whose feasibility was not validated. The label is the lowest level any applicable rule allows.",
+    "group": "decision",
+    "label": "Estimate support",
+    "measures": "A Strong, Moderate or Limited label (stored as High, Medium or Low) for how well the estimate is supported by the collected data and the stated parameters.",
+    "not_mean": "It is not a probability of fraud, not a statistical confidence level or interval, not a guarantee that the estimate is accurate, and not a verdict about the observed activity. Strong does not mean the estimate is a minimum or that the plan would succeed.",
+    "read": "Moderate or Limited lists the reasons that lowered it; read those reasons rather than the label alone.",
+    "short": "A rule-based Strong, Moderate or Limited label for how well the data and inputs support the estimate.",
+    "why": "It shows how well the estimate is backed by data and stated inputs; it is a rule-based label, not a likelihood of misuse and not a statistical confidence level."
+   },
+   "cost_normalization": {
+    "calculated": "Per 1 XLM of volume: estimated total in stroops x 10,000,000 / volume in stroops, shown only for XLM volume. Per payer account: estimated total / payer addresses, rounded to whole stroops.",
+    "group": "assumed",
+    "label": "Estimated cost per unit of volume and per payer account",
+    "measures": "The modeled cost of the plan divided by the observed volume, and divided by the number of payer addresses.",
+    "not_mean": "It rests on the same assumptions as the estimated total and is not a proven minimum. It is not shown when the estimate, the volume or the payer count is missing or the volume is not in XLM.",
+    "read": "Use it to compare targets of different size: a higher value means the plan costs more for each unit of volume or each payer account.",
+    "short": "The estimated cost for each unit of volume and for each payer account.",
+    "why": "It lets you compare activity of different sizes on the same footing, under the same stated assumptions."
+   },
+   "coverage": {
+    "calculated": "Set by the collector from the pages read, the stop reason and any errors.",
+    "group": "observed",
+    "label": "Coverage (complete or partial)",
+    "measures": "Whether the collection reached the start of the period without a source error or page limit, and whether the period had ended.",
+    "not_mean": "Complete applies only to ordinary payments to the target. Other operation types, other assets and contract activity are not covered.",
+    "read": "Complete: the supported payments were all read. Partial: something stopped the collection and the reason is listed.",
+    "short": "Whether the report read all the supported payments of the period.",
+    "why": "Complete means the numbers can be read as the supported total; partial means they may be too low."
    },
    "daily_series": {
     "calculated": "The counted payments grouped by the UTC calendar day of their creation time.",
+    "group": "observed",
     "label": "Day-by-day series",
     "measures": "Payments, volume and distinct payers per UTC day within the period.",
     "not_mean": "Daily payer counts cannot be added up to the period total, because the same address can pay on several days. Days outside the collected window are missing, not zero.",
-    "read": "It shows how activity is spread over time, for example whether it is steady or concentrated in a few days."
+    "read": "It shows how activity is spread over time, for example whether it is steady or concentrated in a few days.",
+    "short": "The same figures split by day (UTC).",
+    "why": "It shows whether activity was steady or came in a few days, which a single total hides."
+   },
+   "data_kinds": {
+    "calculated": "Observed values come from linked network records; assumed values are your inputs or modeled steps; anything neither read nor entered is shown as unknown.",
+    "group": "decision",
+    "label": "Observed, assumed and unknown",
+    "measures": "The three kinds of statements in the report.",
+    "not_mean": "An unknown value is never filled in, estimated or treated as zero, and an assumption is never evidence that something happened.",
+    "read": "Check the linked records for observed values and the inputs for assumed ones.",
+    "short": "Observed means read from the network, assumed means a value you or the model chose, and unknown means the report could not find out and does not guess.",
+    "why": "It tells you which numbers are facts and which depend on choices; mixing them up is the main way to misread the report."
    },
    "data_quality": {
     "calculated": "Reported by the collector from the pages fetched, the records seen, the stop reason and any limits or errors.",
+    "group": "observed",
     "label": "Data quality and coverage",
     "measures": "How much of the requested period and of the supported payment records the collection reached.",
     "not_mean": "Complete is defined only for classic payments to the target from the named source. It does not cover other operation types, other sources, or records the source did not return.",
-    "read": "Complete means the collection reached the stated limits of the period for the supported payments."
+    "read": "Complete means the collection reached the stated limits of the period for the supported payments.",
+    "short": "How much of the period and of the payments the collection managed to read.",
+    "why": "If the collection is partial, the numbers above may be too low, so read this before them."
    },
    "decision_band": {
     "calculated": "Within policy when the ratio is at or above the acceptable ratio, caution when it is between the caution and acceptable ratios, outside policy when it is below the caution ratio. No band is shown when the inputs do not allow a decision.",
+    "group": "decision",
     "label": "Policy band",
     "measures": "Where the estimate-to-reward ratio falls against the example thresholds you can edit.",
     "not_mean": "The thresholds are an example policy, not a scientific limit. The band is decision support, not a fraud verdict, and \"cannot decide\" means the inputs were missing, partial or unverified, not that the result is fine.",
-    "read": "It is a quick reading of the ratio under a policy you can see and change."
+    "read": "It is a quick reading of the ratio under a policy you can see and change.",
+    "short": "A label (within policy, caution, outside policy) from comparing the ratio with example thresholds you can edit.",
+    "why": "It gives a quick reading of the ratio, but the thresholds are an example, so adjust them to your program."
    },
    "estimated_total": {
     "calculated": "The sum of the cost components of the plan. If a required input is missing, no total is reported.",
+    "group": "assumed",
     "label": "Estimated total",
     "measures": "The modeled non-recoverable cost of reproducing the selected metrics with one defined plan under stated assumptions.",
     "not_mean": "It is not a proven minimum, not the cheapest possible method, not a price anyone would charge, and not a verdict about the observed activity. A total built on partial data is marked as such.",
-    "read": "It is the cost of that plan under your parameters; changing a parameter changes the number."
+    "read": "It is the cost of that plan under your parameters; changing a parameter changes the number.",
+    "short": "The modeled cost of reproducing this activity with one defined plan.",
+    "why": "It is the number to compare with the reward; it is a cost under assumptions you can see, not the lowest possible cost."
    },
    "evidence_hash": {
     "calculated": "SHA-256 over the canonical JSON of the evidence without its integrity block.",
+    "group": "decision",
     "label": "Evidence hash",
     "measures": "A SHA-256 fingerprint of the evidence document.",
     "not_mean": "It detects changes to the file only. It does not show that the data are true or complete, and replay needs the raw source records.",
-    "read": "If the file is changed after download, recomputing the hash gives a different value."
+    "read": "If the file is changed after download, recomputing the hash gives a different value.",
+    "short": "A fingerprint of the saved report file.",
+    "why": "It lets someone check that the file they received is the one you reviewed; it does not show the data are true."
+   },
+   "example_policy": {
+    "calculated": "Defaults are 1 and 0.5 unless you edit them; they are recorded in the evidence.",
+    "group": "decision",
+    "label": "Example policy",
+    "measures": "The acceptable and caution ratios used to give the ratio a band.",
+    "not_mean": "The thresholds are an illustration, not a scientific limit and not advice on what reward is safe.",
+    "read": "At or above the acceptable ratio: within policy. Between the two: caution. Below the caution ratio: outside policy.",
+    "short": "Editable example thresholds that turn the ratio into a band.",
+    "why": "They show how the card works; set them to the level your program accepts."
    },
    "external_service": {
     "calculated": "The lump sum you entered, plus the number of payer accounts the plan must control multiplied by the price per account you entered. A part you left empty counts as zero and is disclosed as an assumption.",
+    "group": "assumed",
     "label": "External services and account acquisition (estimate component)",
     "measures": "Money that would be paid to outside services, as stated by you: a lump sum plus the price of obtaining the payer accounts.",
     "not_mean": "Zero here means not provided, not that such services or accounts are free. The values are your own figures, not market data.",
-    "read": "It lets you include what the model cannot observe, for example what an account costs."
+    "read": "It lets you include what the model cannot observe, for example what an account costs.",
+    "short": "Money paid to outside services and the price of getting the paying accounts, as you enter it.",
+    "why": "Account prices can make the estimate much larger; the report does not know real prices, so this is your assumption."
+   },
+   "fee_bump_sponsorship": {
+    "calculated": "Read from each looked-up transaction's fee account and fee-bump data.",
+    "group": "observed",
+    "label": "Fee-bump and sponsorship",
+    "measures": "Transactions whose fee was paid by a different account than the sender (fee-bump), counted separately.",
+    "not_mean": "It does not show that the accounts are controlled together, and reserve sponsorship is not covered.",
+    "read": "Many payer addresses with one fee payer is reported as an observation.",
+    "short": "A way for one account to pay the network fee of another account's transaction.",
+    "why": "It is normal and common, so a different fee payer is context, not a warning sign."
+   },
+   "fee_paid_by_target": {
+    "calculated": "Looked-up transactions whose fee account equals the target, divided by all looked-up transactions; described from 3 looked-up transactions.",
+    "group": "observed",
+    "label": "Fees paid by the target itself",
+    "measures": "How many looked-up transactions had their network fee paid by the target address.",
+    "not_mean": "Paying fees for incoming transactions can have ordinary reasons. Only transactions that were looked up are counted, and fee-bump accounts are read as recorded.",
+    "read": "A high share means the target itself covered the fees of the payments it received.",
+    "short": "How many transactions had their network fee paid by the target address itself.",
+    "why": "Who pays the fees is useful context for how the payments were made; it is a normal Stellar feature."
    },
    "fee_payer": {
     "calculated": "Taken from the transaction record of each looked-up transaction; fee-bump transactions are counted separately.",
+    "group": "observed",
     "label": "Fee payer",
     "measures": "The account that paid the network fee of a transaction that contains a counted payment, including fee-bump transactions.",
     "not_mean": "Transactions that were not looked up have an unknown fee payer. A fee payer different from the payer is a fact about who paid fees, not proof of any arrangement.",
-    "read": "It shows who covered the transaction fees of the observed payments."
+    "read": "It shows who covered the transaction fees of the observed payments.",
+    "short": "The account that paid the network fee of a transaction.",
+    "why": "One account paying the fees for many senders is useful context; paying someone else's fee is a normal Stellar feature."
    },
    "funder": {
     "calculated": "Looked up per payer account from its creation record; accounts whose creator could not be established are marked unknown.",
+    "group": "observed",
     "label": "Account creator (funder)",
     "measures": "The address that created a payer account, where the source could show it.",
     "not_mean": "Unknown means not established, not absent. A shared creator is a fact about account creation only; it does not show common ownership or intent.",
-    "read": "Several payer accounts created by the same address is an observed link between those accounts."
+    "read": "Several payer accounts created by the same address is an observed link between those accounts.",
+    "short": "The account that created a paying account, when the network records show it.",
+    "why": "Several paying accounts created by one account is worth a look, but it does not show they are controlled together."
    },
    "grant_ratio": {
     "calculated": "Estimated total in XLM divided by the reward in XLM; a reward in another unit needs the rate you enter.",
+    "group": "decision",
     "label": "Estimate-to-reward ratio",
     "measures": "The estimated total divided by the grant or incentive amount you enter.",
     "not_mean": "It is not a probability of fraud, not a certain profit, and not a safety score. A manually entered rate is not a verified market price.",
-    "read": "A ratio below 100% means the estimate is smaller than the reward under these assumptions; above 100% it is larger."
+    "read": "A ratio below 100% means the estimate is smaller than the reward under these assumptions; above 100% it is larger.",
+    "short": "The estimated cost divided by the reward you enter.",
+    "why": "It shows at a glance whether the reward is small or large next to the cost of imitating the activity."
+   },
+   "horizon": {
+    "calculated": "The report reads payment, account and transaction records from it and links each counted record.",
+    "group": "observed",
+    "label": "Horizon",
+    "measures": "The Stellar network's public API server that the observed data come from.",
+    "not_mean": "It is one source. It does not cover everything on the network, and the test network and the public network hold different records.",
+    "read": "A link in the evidence opens the same record on that server.",
+    "short": "The public Stellar data service the report reads its payments from.",
+    "why": "Every observed number comes from it, so you can open the linked records and check them yourself."
+   },
+   "lock_days": {
+    "calculated": "An input you enter; it multiplies the annual rate in the capital opportunity cost, divided by 365.",
+    "group": "assumed",
+    "label": "Lock days",
+    "measures": "The number of days the plan's recoverable money stays locked.",
+    "not_mean": "It is an assumption, not something observed. A real actor could lock money for less or more time.",
+    "read": "Compare estimates with a shorter and a longer lock to see how sensitive the result is.",
+    "short": "How many days the plan keeps its money tied up.",
+    "why": "The longer the lock, the higher the capital cost, so this input moves the estimate a lot."
+   },
+   "memo_use": {
+    "calculated": "Taken from the transaction records already looked up for fees: none, always the same, unique per transaction, or mixed. The memo text is not stored.",
+    "group": "observed",
+    "label": "Memo use",
+    "measures": "Whether the transactions behind the counted payments carry a memo, and whether the memos repeat.",
+    "not_mean": "A memo is normal, for example on exchange deposits. It does not show intent, and it covers only the transactions that were looked up.",
+    "read": "It is one more descriptive fact about how the payments were submitted.",
+    "short": "Whether the transactions carry a memo and whether the memos repeat.",
+    "why": "Memos are ordinary, for example on exchange deposits; the pattern is one more fact about how the payments were sent."
    },
    "net_margin": {
     "calculated": "Reward in XLM minus the estimated total in XLM; positive when the reward is larger than the estimate.",
+    "group": "decision",
     "label": "Net margin under assumptions",
     "measures": "The reward minus the estimated total, in the same unit.",
     "not_mean": "It is not a certain profit or loss: it uses one plan, your assumptions, and no costs the model does not know about.",
-    "read": "It shows, for this one plan and these assumptions, how the reward compares with the modeled cost."
+    "read": "It shows, for this one plan and these assumptions, how the reward compares with the modeled cost.",
+    "short": "The reward minus the estimated cost, under the stated assumptions.",
+    "why": "A positive number means the reward is larger than the modeled cost of imitating the activity; it does not mean anyone gained anything."
+   },
+   "net_remaining_volume": {
+    "calculated": "Incoming volume in stroops minus the returned amount in stroops; shown only when the collection is complete.",
+    "group": "observed",
+    "label": "Net remaining volume",
+    "measures": "The counted incoming volume minus what was sent back to the paying addresses in the same period.",
+    "not_mean": "It can be negative if more was returned than received in the period. It is not a balance and not a profit or loss.",
+    "read": "It is the part of the counted volume that was not sent back to the same addresses in the period.",
+    "short": "The incoming volume left after subtracting what was sent back to the payers.",
+    "why": "It shows how much of the counted volume was not returned in the period; it is not a balance."
    },
    "network_parameters": {
     "calculated": "Read from the latest closed ledger on Horizon with the exact URL, ledger and time recorded when you ask for it; a value you enter yourself is marked as entered by you and takes priority.",
+    "group": "assumed",
     "label": "Network parameters (base fee and reserve)",
     "measures": "The network's base fee per operation and base reserve, and where each number used in the estimate came from.",
     "not_mean": "The base fee is not the price you would pay during a fee surge, and a fetched value is not a forecast. If the fetch failed, nothing was substituted and the parameter counts as not provided.",
-    "read": "A fetched value is the network setting at that moment; the label says whether each number was fetched or entered."
+    "read": "A fetched value is the network setting at that moment; the label says whether each number was fetched or entered.",
+    "short": "The network's fee and reserve numbers used in the estimate, with where each came from.",
+    "why": "Costs depend on them, and the report shows whether each was read from the network or typed in."
+   },
+   "opening_balance": {
+    "calculated": "The starting_balance of the create_account operation, in stroops, and the payer's counted volume to the target (native asset only).",
+    "group": "observed",
+    "label": "Opening balance",
+    "measures": "The amount an account received when it was created, set beside what it later paid the target.",
+    "not_mean": "It is the value at account creation, not the current balance. The account may have received other funds since; it says nothing about intent or ownership.",
+    "read": "It shows how the amount paid compares with the amount the account started with.",
+    "short": "What a paying account started with when it was created, beside what it paid the target.",
+    "why": "It helps compare the amount paid with the account's starting amount; it is not the current balance."
    },
    "other_nonrecoverable": {
     "calculated": "The amount you entered; if you left it empty, zero is used and disclosed as an assumption.",
+    "group": "assumed",
     "label": "Other non-recoverable cost (estimate component)",
     "measures": "Any other money that would be spent and not returned, as stated by you.",
     "not_mean": "Zero here means not provided, not that the real cost is zero.",
-    "read": "It lets you add costs the model does not know about."
+    "read": "It lets you add costs the model does not know about.",
+    "short": "Any other money the plan would spend and not get back, as you enter it.",
+    "why": "It lets you add costs the report cannot know; left empty it counts as zero and the report says so."
+   },
+   "outgoing_payments": {
+    "calculated": "Taken from the same payment feed as the incoming payments; failed transactions and other assets are excluded and counted.",
+    "group": "observed",
+    "label": "Payments sent by the target",
+    "measures": "Classic payments that the target address sent to other accounts in the period, in the requested asset.",
+    "not_mean": "Path payments, claimable balances, account merges and contract transfers are not counted. A partial collection may miss some, so no total is stated then. It does not show why money was sent.",
+    "read": "It shows how much money left the target by plain payments in the period.",
+    "short": "Plain payments the target sent out in the period.",
+    "why": "Together with the incoming payments it shows whether money stayed or moved on; it is one more observed fact."
+   },
+   "payer_concentration": {
+    "calculated": "Each payer's share of the volume; the top-3 share; and the concentration index HHI = 10,000 x the sum of squared shares (0-10,000), from the complete list of payers only.",
+    "group": "observed",
+    "label": "Payer concentration",
+    "measures": "How much of the volume rests on a few payer addresses.",
+    "not_mean": "It is a descriptive index, not a limit. The 2,500 line used here is a policy choice. It does not show whether the payers are related.",
+    "read": "A higher index means the volume depends on fewer payer addresses; 10,000 means one payer.",
+    "short": "How much of the volume rests on the top few payer addresses, shown as a share and an index.",
+    "why": "It shows at a glance whether the activity depends on a few addresses or is widely spread."
+   },
+   "payer_turnover": {
+    "calculated": "Per payer, the counted payments in the period; per UTC day, payers seen for the first time in the collected period and payers seen before.",
+    "group": "observed",
+    "label": "New and returning payers",
+    "measures": "How many payer addresses paid once and how the number of different payers grew day by day.",
+    "not_mean": "New means new to the collected period only; earlier history is unknown and no history before the period is used. An address is not a person.",
+    "read": "A high share of one-time payers means most addresses appeared once; the daily series shows how quickly new addresses arrived.",
+    "short": "How many payer addresses paid only once, and how fast new payer addresses appeared.",
+    "why": "It shows whether the activity came from returning payers or from a stream of new addresses."
    },
    "payment_count": {
     "calculated": "Count of payment operations after exclusions and removal of duplicate records.",
+    "group": "observed",
     "label": "Payments",
     "measures": "The number of counted payment operations received by the target in the period.",
     "not_mean": "One operation is not one purchase or one person. Operations outside the supported types are not counted, and a partial collection can understate it.",
-    "read": "Compare it with the volume to see whether activity is many small payments or a few large ones."
+    "read": "Compare it with the volume to see whether activity is many small payments or a few large ones.",
+    "short": "How many separate payments arrived at the address in the period.",
+    "why": "Many small payments and a few large ones can add up to the same volume but cost different amounts to imitate."
+   },
+   "payment_regularity": {
+    "calculated": "Gaps in whole seconds between sorted ledger close times; present when the spread of the gaps is at most 25% of their mean (variation of 0.25 or less); described from 5 payments.",
+    "group": "observed",
+    "label": "Regularity of the time between payments",
+    "measures": "How even the gaps between consecutive counted payments are.",
+    "not_mean": "Schedules, batch jobs and ordinary users all create regular gaps. It is not a verdict and says nothing about who paid.",
+    "read": "Evenly spaced payments are described as close to even; uneven spacing as varied.",
+    "short": "Whether the time between payments is close to even or varies widely.",
+    "why": "Evenly spaced payments can come from a schedule or program; it is described, not judged."
+   },
+   "payments_per_transaction": {
+    "calculated": "Counted payments grouped by transaction hash; the payments in groups of two or more, divided by the counted payments.",
+    "group": "observed",
+    "label": "Payments sharing a transaction",
+    "measures": "How many counted payments were made together with another counted payment in one transaction.",
+    "not_mean": "Batching is an ordinary way to save fees and effort. It does not show common control of the paying accounts.",
+    "read": "A high share means payments were sent in batches rather than one at a time.",
+    "short": "How many payments were sent together with another payment in one transaction.",
+    "why": "Batched payments and one-at-a-time payments cost different amounts to imitate; batching is also an ordinary way to save fees."
+   },
+   "profiles": {
+    "calculated": "Low: 2% rate and free accounts. Base: 5% and 1 XLM per account. High: 15%, 10 XLM per account and double the fee. Each is an ordinary what-if run.",
+    "group": "assumed",
+    "label": "Low, base and high example profiles",
+    "measures": "Three named parameter sets applied to the same observations and plan.",
+    "not_mean": "They are examples, not data on real costs, and the true cost can lie outside them. The base profile is not the most likely case.",
+    "read": "Compare the three estimates to see how wide the spread is.",
+    "short": "Three example sets of assumptions (low, base, high) that show how far the estimate can move.",
+    "why": "They give a range instead of a single guess; they are examples, not market prices."
    },
    "result_status": {
     "calculated": "Derived from the data coverage and from which required inputs were provided.",
+    "group": "decision",
     "label": "Result status",
     "measures": "Whether the scenario result is complete, based on partial data, or missing inputs.",
     "not_mean": "Complete describes inputs and coverage of the supported payments only. It does not mean the estimate is correct, minimal, or that the activity is genuine or not.",
-    "read": "Complete means the stated inputs and the collected data were all present for this plan."
+    "read": "Complete means the stated inputs and the collected data were all present for this plan.",
+    "short": "Whether the estimate is complete, rests on partial data, or lacks inputs.",
+    "why": "A partial or missing result should not be used to decide on a reward."
+   },
+   "returned_share": {
+    "calculated": "Payments sent by the target to observed payer addresses divided by the counted incoming volume, rounded half-up to four decimals; shown only when the collection is complete and the incoming volume is above zero.",
+    "group": "observed",
+    "label": "Returned share",
+    "measures": "The part of the counted incoming volume that the target sent back to the addresses that paid it, within the same period.",
+    "not_mean": "Money moving back has ordinary explanations such as refunds or cashback. Payments returned after the period are not included. It says nothing about intent.",
+    "read": "A share of 0 means no return was observed in the period; a share near 1 means most of the incoming volume went back.",
+    "short": "The part of the incoming volume that went back to the paying addresses in the same period.",
+    "why": "It helps tell activity that stayed with the target from activity that came back; returns have ordinary explanations."
    },
    "reward_ceiling": {
     "calculated": "The estimated total divided by the acceptable ratio of the example policy.",
+    "group": "decision",
     "label": "Supported reward ceiling",
     "measures": "The highest reward for which the ratio stays at or above the policy's acceptable ratio.",
     "not_mean": "It is not a recommended or safe reward, and it moves with the estimate and with the policy you choose.",
-    "read": "A reward at or below this number keeps the ratio within the example policy for this estimate."
+    "read": "A reward at or below this number keeps the ratio within the example policy for this estimate.",
+    "short": "The largest reward for which the ratio still meets the acceptable ratio of the policy.",
+    "why": "It gives a reward size to compare with the amount you plan to pay out."
+   },
+   "same_ledger": {
+    "calculated": "An operation's time is the close time of its ledger; payments with identical times were recorded in one ledger. The most common close time, divided by the counted payments.",
+    "group": "observed",
+    "label": "Payments in the same ledger",
+    "measures": "How many counted payments were recorded at the same ledger close time.",
+    "not_mean": "It shows timing only. The ledger number itself is not stored; it says nothing about why the payments were close together.",
+    "read": "A high share means payments were bunched into one ledger, which closes about every five seconds.",
+    "short": "How many payments were recorded at the very same ledger close time.",
+    "why": "Payments bunched into one ledger arrive at once, which a timeline by day does not show."
+   },
+   "scenario_controlled_target": {
+    "calculated": "Operations and costs follow the plan steps listed in the report, with every assumption shown.",
+    "group": "assumed",
+    "label": "Scenario: controlled target",
+    "measures": "A defined imitation plan: fund the paying accounts, make the same number of payments for the same volume, then return the funds.",
+    "not_mean": "It is one plan, not the cheapest possible one and not a statement that anyone did this. It reproduces counts and volume only, not timing or identities.",
+    "read": "The estimate is the cost of this one plan.",
+    "short": "A plan where one actor owns the paying accounts and the target address, so the money can be moved back.",
+    "why": "It is the base case for the estimate, and its cost is mostly fees and the cost of tying up money."
+   },
+   "scenario_new_account": {
+    "calculated": "Locked reserve per account = (2 + extra entries) x base reserve; it is recovered only if the accounts are merged back at the end.",
+    "group": "assumed",
+    "label": "Scenario: new account",
+    "measures": "A plan that first creates each paying account and so locks the base reserve in each.",
+    "not_mean": "It assumes the target already exists and includes no price for obtaining accounts unless you enter one.",
+    "read": "The reserve is reported as a recoverable part and a non-recoverable part.",
+    "short": "The same plan, but the actor first has to create every paying account.",
+    "why": "Opening accounts locks money, so this case shows the cost when the accounts do not exist yet."
+   },
+   "scenario_sponsored_fee": {
+    "calculated": "Reports the cost borne by the actor, the fees borne by the sponsor, and the cost the actor would bear without a sponsor.",
+    "group": "assumed",
+    "label": "Scenario: sponsored fee",
+    "measures": "The controlled-target plan where another account (a sponsor) pays the network fees, for example through fee-bump transactions.",
+    "not_mean": "Whether a sponsor exists or agrees is your input, not a finding; no sponsor was contacted and nothing sponsored was run.",
+    "read": "Compare the actor's cost with and without the sponsor.",
+    "short": "The same plan, but another account pays the network fees.",
+    "why": "It shows how much of the cost could be shifted to a sponsor, so a low cost to the actor is not mistaken for a low cost overall."
+   },
+   "scenario_third_party_target": {
+    "calculated": "Unrecovered transfers = volume x (1 - the share you assume the target gives back); there are no return steps.",
+    "group": "assumed",
+    "label": "Scenario: third-party target",
+    "measures": "A plan that funds the paying accounts and pays a target the actor does not control.",
+    "not_mean": "The share given back is your assumption, zero if left empty. It does not model refunds, resale or any arrangement with the target's owner.",
+    "read": "A larger share given back lowers the cost.",
+    "short": "A plan where the actor does not own the target address, so the money sent there is not returned.",
+    "why": "It is the harder case for an imitator: the amount sent becomes a cost."
    },
    "self_payments": {
     "calculated": "Count of counted payments where the source address equals the target.",
+    "group": "observed",
     "label": "Self-payments",
     "measures": "The number of counted payments whose payer is the target address itself.",
     "not_mean": "It is a descriptive count only. A self-payment can have ordinary operational reasons, and the count says nothing about payments routed through other addresses.",
-    "read": "It shows how much of the counted activity starts at the target itself."
+    "read": "It shows how much of the counted activity starts at the target itself.",
+    "short": "How many of the payments were sent by the address itself.",
+    "why": "These payments involve no outside sender, so you may want to read them apart from the rest."
    },
    "sensitivity_delta": {
     "calculated": "The new estimated total minus the original estimated total, with the changed parameters listed.",
+    "group": "assumed",
     "label": "Change from the original estimate",
     "measures": "How much the estimated total changes when you change one or more parameters.",
     "not_mean": "It is the result of a what-if on the same observations. It is not a forecast and not a range of likely outcomes.",
-    "read": "It shows how strongly the estimate depends on the parameters you changed."
+    "read": "It shows how strongly the estimate depends on the parameters you changed.",
+    "short": "How much the estimate moves when you change an input.",
+    "why": "It shows which assumptions matter most before you rely on the estimate."
+   },
+   "stroop": {
+    "calculated": "1 XLM = 10,000,000 stroops; amounts are held as whole numbers of stroops.",
+    "group": "observed",
+    "label": "Stroop",
+    "measures": "A unit of the Stellar native asset XLM.",
+    "not_mean": "It is a unit, not a price: it says nothing about what XLM is worth in any currency.",
+    "read": "Divide a stroop figure by 10,000,000 to get XLM.",
+    "short": "The smallest unit of XLM: 10,000,000 stroops make 1 XLM.",
+    "why": "The report keeps money as whole stroops so nothing is rounded away; this tells you how to read the raw numbers."
    },
    "testnet_validation": {
     "calculated": "Checked against one recorded Testnet run: controlled_target, native asset, 100 stroops per operation, complete result.",
+    "group": "assumed",
     "label": "Testnet validation",
     "measures": "Whether this plan's transaction structure lies inside the conditions that were actually executed on Stellar Testnet, with the transaction references.",
     "not_mean": "It is one run on Testnet. It is not a minimum cost, does not cover other plans or issued assets, and says nothing about Mainnet fee surges.",
-    "read": "Validated means the fees and operation counts the model expected were what the network recorded for those conditions."
+    "read": "Validated means the fees and operation counts the model expected were what the network recorded for those conditions.",
+    "short": "Whether the plan looks like one that was actually run on the Stellar test network.",
+    "why": "A plan that was never run is only a calculation on paper; this tells you which case you have."
    },
    "top_payer_share": {
     "calculated": "Volume from the largest payer address divided by the total observed volume.",
+    "group": "observed",
     "label": "Top-payer share",
     "measures": "The share of the observed volume that came from the single largest payer address.",
     "not_mean": "It says nothing about whether the payer is related to the target, and it covers only the collected payments. The threshold for calling a share high is a policy choice, not a scientific limit.",
-    "read": "A high share means the volume depends on one address; a low share means it is spread across addresses."
+    "read": "A high share means the volume depends on one address; a low share means it is spread across addresses.",
+    "short": "The part of the volume that came from the single biggest sending address.",
+    "why": "A high share means the activity depends on one sender; a low share means it is spread out."
    },
    "transaction_fees": {
     "calculated": "Total operations of the plan multiplied by the base fee per operation you stated (inclusion fee only).",
+    "group": "assumed",
     "label": "Transaction fees (estimate component)",
     "measures": "The modeled network fees of the hypothetical plan.",
     "not_mean": "It does not model surge pricing, Soroban resource fees or failed attempts. It is a model result, not the fees observed on the target's real transactions.",
-    "read": "It is the fee part of the estimated total for one defined plan."
+    "read": "It is the fee part of the estimated total for one defined plan.",
+    "short": "The network fees the imitation plan would pay, at the fee per operation you entered.",
+    "why": "On Stellar fees are tiny, so this part rarely decides whether a reward is large compared with the cost."
    },
    "unique_payers": {
     "calculated": "Count of distinct payer addresses over the whole period (not the sum of the daily counts).",
+    "group": "observed",
     "label": "Payer addresses",
     "measures": "The number of distinct source addresses among the counted payments.",
     "not_mean": "It is a count of addresses, not of people or independent parties: one person can control many addresses and one address can be shared. It does not show who controls an address.",
-    "read": "A higher number means the payments came from more separate addresses."
+    "read": "A higher number means the payments came from more separate addresses.",
+    "short": "How many different sending addresses paid the address.",
+    "why": "More separate addresses means more accounts a plan would need, which raises the estimate. An address is not a person."
    },
    "volume": {
     "calculated": "Sum of the amounts of the counted payment operations, in stroops (1 XLM = 10,000,000 stroops), shown in the asset's unit.",
+    "group": "observed",
     "label": "Volume",
     "measures": "The sum of classic payment amounts received by the target address in the selected asset and period.",
     "not_mean": "It does not include other operation types, contract activity or other assets, and a partial collection can understate it. It is not revenue, not a count of customers, and not evidence that the volume is organic or artificial.",
-    "read": "A larger number means more value was received through counted payments in that period."
+    "read": "A larger number means more value was received through counted payments in that period.",
+    "short": "The total amount of the chosen asset that arrived at the address as ordinary payments in the period.",
+    "why": "It is the size of the activity you are asked to reward; the estimate is the cost of reproducing this amount."
    }
   },
-  "version": "1.5"
+  "groups": {
+   "assumed": "Assumed",
+   "decision": "Decision",
+   "observed": "Observed"
+  },
+  "version": "2.4"
  },
  "incomplete_reasons": [],
  "input": {
@@ -468,7 +861,7 @@
    "external_service_stroops": null,
    "other_nonrecoverable_stroops": null
   },
-  "end": "2026-12-28T15:54:03Z",
+  "end": "2026-12-31T11:18:49Z",
   "label": "SYNTHETIC DEMO DATA: throwaway Testnet accounts created for a demonstration; not a real project",
   "network": "testnet",
   "scenario": {
@@ -476,20 +869,28 @@
    "lock_days": "1",
    "payers_needing_trustline": null
   },
-  "start": "2026-12-28T15:51:17Z",
-  "target": "GCU6KNNJTEV3IDTA7F5A6BA3OOI2NMXMC2H4UXDTMLZ5LMRCRPJARK6D",
+  "start": "2026-12-31T11:16:03Z",
+  "target": "GAC6MRKUYL6USLU2WTH2JGR7P7WUGAZ4EWWFZ73V5VAJ3R6CX7KVNE2A",
   "use_network_parameters": false
  },
  "integrity": {
   "algorithm": "sha256",
   "canonicalization": "UTF-8 JSON; keys sorted; separators ',' and ':'; ensure_ascii=false; no NaN/Infinity; no floats; hash computed over the document without the 'integrity' block",
-  "hash": "7fee642f3b789d1e0bd2282b06d97bfc79bebd0c63081e263cf864da24aae00f"
+  "hash": "9f56ad19cca569ce6cdda51cd080dc77836ded25f8df9d7c54626374770aec0f"
  },
  "key_findings": {
+  "categories": [
+   "Concentration",
+   "Timing",
+   "Money trail",
+   "Accounts"
+  ],
   "coverage": "complete",
   "coverage_note": null,
+  "default_limit": 5,
   "findings": [
    {
+    "category": "Concentration",
     "evidence": [
      "relationships.edges",
      "observations.activity.volume_stroops",
@@ -498,15 +899,50 @@
     "flagged": true,
     "glossary": "top_payer_share",
     "id": "top_payer_share",
+    "refs": {
+     "basis": "direct",
+     "items": [
+      {
+       "id": "28082424621637633",
+       "kind": "operation",
+       "transaction_hash": "20eca1f853a85a9e676fc47bdb80f21c63a556b930d4d8cd3462868e26faf40b",
+       "url": "https://horizon-testnet.stellar.org/operations/28082424621637633"
+      },
+      {
+       "id": "28082428916596737",
+       "kind": "operation",
+       "transaction_hash": "c20aa039b5926c976c43f7a1efae71b9b596a32d32f039faf9ceee0a250a67e8",
+       "url": "https://horizon-testnet.stellar.org/operations/28082428916596737"
+      },
+      {
+       "id": "28082433211510785",
+       "kind": "operation",
+       "transaction_hash": "30e99766038e7dff8b9d0b824884734a175a5d6971bf2ea8654f302caf3a2c2c",
+       "url": "https://horizon-testnet.stellar.org/operations/28082433211510785"
+      },
+      {
+       "id": "28082437506486273",
+       "kind": "operation",
+       "transaction_hash": "81a53382e0981bce421e86db3257e1a72eb93824a4c2177028c6910c466e6d01",
+       "url": "https://horizon-testnet.stellar.org/operations/28082437506486273"
+      }
+     ],
+     "note": null,
+     "shown": 4,
+     "total": 4,
+     "what": "the counted payments of the largest payer address"
+    },
     "text": "The largest payer address supplied 100% of the observed volume (4 of 4 payments) among 1 payer address(es). An address is not necessarily a person.",
     "values": {
      "share_percent": "100%",
-     "top_payer": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
+     "top_payer": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
      "top_payer_volume_stroops": 1000000000,
      "volume_stroops": 1000000000
-    }
+    },
+    "visible_by_default": true
    },
    {
+    "category": "Money trail",
     "evidence": [
      "observations.activity.payment_count",
      "observations.activity.distinct_payers",
@@ -515,14 +951,49 @@
     "flagged": false,
     "glossary": "payment_count",
     "id": "activity_overview",
+    "refs": {
+     "basis": "direct",
+     "items": [
+      {
+       "id": "28082424621637633",
+       "kind": "operation",
+       "transaction_hash": "20eca1f853a85a9e676fc47bdb80f21c63a556b930d4d8cd3462868e26faf40b",
+       "url": "https://horizon-testnet.stellar.org/operations/28082424621637633"
+      },
+      {
+       "id": "28082428916596737",
+       "kind": "operation",
+       "transaction_hash": "c20aa039b5926c976c43f7a1efae71b9b596a32d32f039faf9ceee0a250a67e8",
+       "url": "https://horizon-testnet.stellar.org/operations/28082428916596737"
+      },
+      {
+       "id": "28082433211510785",
+       "kind": "operation",
+       "transaction_hash": "30e99766038e7dff8b9d0b824884734a175a5d6971bf2ea8654f302caf3a2c2c",
+       "url": "https://horizon-testnet.stellar.org/operations/28082433211510785"
+      },
+      {
+       "id": "28082437506486273",
+       "kind": "operation",
+       "transaction_hash": "81a53382e0981bce421e86db3257e1a72eb93824a4c2177028c6910c466e6d01",
+       "url": "https://horizon-testnet.stellar.org/operations/28082437506486273"
+      }
+     ],
+     "note": null,
+     "shown": 4,
+     "total": 4,
+     "what": "the counted payments"
+    },
     "text": "4 payment(s) from 1 payer address(es) were counted in the period, 1000000000 stroops in total.",
     "values": {
      "distinct_payers": 1,
      "payment_count": 4,
      "volume_stroops": 1000000000
-    }
+    },
+    "visible_by_default": true
    },
    {
+    "category": "Money trail",
     "evidence": [
      "observations.activity.self_payments",
      "observations.activity.payment_count"
@@ -530,12 +1001,21 @@
     "flagged": false,
     "glossary": "self_payments",
     "id": "self_payment_share",
+    "refs": {
+     "basis": "direct",
+     "items": [],
+     "note": "No stored record matched this rule, so there is nothing to link.",
+     "shown": 0,
+     "total": 0,
+     "what": "the counted payments sent from the target address itself"
+    },
     "text": "None of the 4 counted payments was sent from the target address itself.",
     "values": {
      "payment_count": 4,
      "self_payments": 0,
      "share_percent": "0%"
-    }
+    },
+    "visible_by_default": true
    }
   ],
   "limits": [
@@ -548,7 +1028,7 @@
    "high_top_payer_share": "0.5",
    "note": "Example thresholds for flagging a finding; they are policy choices, not scientific limits. A flagged finding is something to look at, not a conclusion."
   },
-  "version": "1.0"
+  "version": "2.1"
  },
  "limitations": [
   "Observations cover only classic payment operations collected from the named source within the stated coverage.",
@@ -579,7 +1059,7 @@
    },
    "daily": [
     {
-     "day": "2026-12-28",
+     "day": "2026-12-31",
      "distinct_payers": 1,
      "payment_count": 4,
      "volume_stroops": 1000000000
@@ -591,51 +1071,72 @@
    "volume_stroops": 1000000000
   },
   "operation_ids": [
-   "27873959793930241",
-   "27873964088901633",
-   "27873968383864833",
-   "27873972678832129"
+   "28082424621637633",
+   "28082428916596737",
+   "28082433211510785",
+   "28082437506486273"
   ],
   "operations": [
    {
     "amount_stroops": 250000000,
-    "created_at": "2026-12-28T15:53:41+00:00",
-    "operation_id": "27873959793930241",
-    "payer": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-    "source_url": "https://horizon-testnet.stellar.org/operations/27873959793930241",
-    "transaction_hash": "f6f4a5a00772ea87926f172a0a056be47e6bf5d88da2855e4114d35872be6e5c"
+    "created_at": "2026-12-31T11:18:27+00:00",
+    "operation_id": "28082424621637633",
+    "payer": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+    "source_url": "https://horizon-testnet.stellar.org/operations/28082424621637633",
+    "transaction_hash": "20eca1f853a85a9e676fc47bdb80f21c63a556b930d4d8cd3462868e26faf40b"
    },
    {
     "amount_stroops": 250000000,
-    "created_at": "2026-12-28T15:53:46+00:00",
-    "operation_id": "27873964088901633",
-    "payer": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-    "source_url": "https://horizon-testnet.stellar.org/operations/27873964088901633",
-    "transaction_hash": "76ab8c4df406727fdf97f032b55a2cee66b2234d7d7bb2e91fe514c836303d6f"
+    "created_at": "2026-12-31T11:18:32+00:00",
+    "operation_id": "28082428916596737",
+    "payer": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+    "source_url": "https://horizon-testnet.stellar.org/operations/28082428916596737",
+    "transaction_hash": "c20aa039b5926c976c43f7a1efae71b9b596a32d32f039faf9ceee0a250a67e8"
    },
    {
     "amount_stroops": 250000000,
-    "created_at": "2026-12-28T15:53:51+00:00",
-    "operation_id": "27873968383864833",
-    "payer": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-    "source_url": "https://horizon-testnet.stellar.org/operations/27873968383864833",
-    "transaction_hash": "fa4b1efa91a2d0d5acc15a6442a58e3e40406d2790275767c116098333e97c70"
+    "created_at": "2026-12-31T11:18:37+00:00",
+    "operation_id": "28082433211510785",
+    "payer": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+    "source_url": "https://horizon-testnet.stellar.org/operations/28082433211510785",
+    "transaction_hash": "30e99766038e7dff8b9d0b824884734a175a5d6971bf2ea8654f302caf3a2c2c"
    },
    {
     "amount_stroops": 250000000,
-    "created_at": "2026-12-28T15:53:56+00:00",
-    "operation_id": "27873972678832129",
-    "payer": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-    "source_url": "https://horizon-testnet.stellar.org/operations/27873972678832129",
-    "transaction_hash": "3226133862c2fd9e8f8e16c0e29f4998e9e33266b5a7930f13ae0b2d64949c31"
+    "created_at": "2026-12-31T11:18:42+00:00",
+    "operation_id": "28082437506486273",
+    "payer": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+    "source_url": "https://horizon-testnet.stellar.org/operations/28082437506486273",
+    "transaction_hash": "81a53382e0981bce421e86db3257e1a72eb93824a4c2177028c6910c466e6d01"
    }
   ],
   "transaction_hashes": [
-   "3226133862c2fd9e8f8e16c0e29f4998e9e33266b5a7930f13ae0b2d64949c31",
-   "76ab8c4df406727fdf97f032b55a2cee66b2234d7d7bb2e91fe514c836303d6f",
-   "f6f4a5a00772ea87926f172a0a056be47e6bf5d88da2855e4114d35872be6e5c",
-   "fa4b1efa91a2d0d5acc15a6442a58e3e40406d2790275767c116098333e97c70"
+   "20eca1f853a85a9e676fc47bdb80f21c63a556b930d4d8cd3462868e26faf40b",
+   "30e99766038e7dff8b9d0b824884734a175a5d6971bf2ea8654f302caf3a2c2c",
+   "81a53382e0981bce421e86db3257e1a72eb93824a4c2177028c6910c466e6d01",
+   "c20aa039b5926c976c43f7a1efae71b9b596a32d32f039faf9ceee0a250a67e8"
   ]
+ },
+ "outgoing": {
+  "excluded": {},
+  "incoming_volume_stroops": 1000000000,
+  "limits": [
+   "Money moving back to the addresses that paid has many ordinary explanations (refunds, cashback, exchange flows); the share is a description, not a conclusion about any account.",
+   "Only classic payments of the requested asset within the period are counted; other ways money can leave the target are not covered."
+  ],
+  "net_note": "Counted incoming volume minus what was sent back to the paying addresses in the same period; negative when more was returned than received in the period (for example earlier receipts).",
+  "net_remaining_stroops": 1000000000,
+  "operations": [],
+  "other_outgoing_stroops": 0,
+  "outgoing_total_stroops": 0,
+  "payers_with_return": 0,
+  "payments_counted": 0,
+  "reason": null,
+  "returned_share": "0.0000",
+  "returned_to_payers_stroops": 0,
+  "scope": "Classic payment operations sent by the target in the requested asset and period. Path payments, claimable balances, account merges, contract transfers and payments returned after the period are not counted.",
+  "status": "complete",
+  "version": "1.0"
  },
  "plan_comparison": null,
  "relationships": {
@@ -648,21 +1149,21 @@
     },
     "kind": "observed",
     "operation_ids": [
-     "27873959793930241",
-     "27873964088901633",
-     "27873968383864833",
-     "27873972678832129"
+     "28082424621637633",
+     "28082428916596737",
+     "28082433211510785",
+     "28082437506486273"
     ],
     "payment_count": 4,
     "refs_truncated": false,
-    "source": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
+    "source": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
     "source_urls": [
-     "https://horizon-testnet.stellar.org/operations/27873959793930241",
-     "https://horizon-testnet.stellar.org/operations/27873964088901633",
-     "https://horizon-testnet.stellar.org/operations/27873968383864833",
-     "https://horizon-testnet.stellar.org/operations/27873972678832129"
+     "https://horizon-testnet.stellar.org/operations/28082424621637633",
+     "https://horizon-testnet.stellar.org/operations/28082428916596737",
+     "https://horizon-testnet.stellar.org/operations/28082433211510785",
+     "https://horizon-testnet.stellar.org/operations/28082437506486273"
     ],
-    "target": "GCU6KNNJTEV3IDTA7F5A6BA3OOI2NMXMC2H4UXDTMLZ5LMRCRPJARK6D",
+    "target": "GAC6MRKUYL6USLU2WTH2JGR7P7WUGAZ4EWWFZ73V5VAJ3R6CX7KVNE2A",
     "volume_stroops": 1000000000
    }
   ],
@@ -670,32 +1171,44 @@
   "edges_truncated": false,
   "fee_payers": [
    {
-    "fee_account": "GAKC3IOHWOZLPK3E2MGG7775LBMT5S36A2LW6U5VYDOGFYRT6ZXH7JST",
+    "fee_account": "GC367EA7EYW7TS2HTFK5TROZFPZVK2KL3Q3GYIUNHSCQ7KNHE2ITJFJ2",
     "fee_bump_transactions": 4,
     "fee_charged_stroops": 800,
     "transaction_count": 4
    }
   ],
   "funder_groups": {
-   "GDSXYE2FE5JLFMUPPSZ2LGNLYPZPODASOXNBQV4C2ZWV5JRCLNH4H3EQ": 1
+   "GCKJB5FLP7VX5DDRSWJDVX6EP67OPFHO7XYDKVPQTDT4VLAIAYUCFGGK": 1
   },
   "funder_lookups_skipped": 0,
   "funders": [
    {
-    "account": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-    "funder": "GDSXYE2FE5JLFMUPPSZ2LGNLYPZPODASOXNBQV4C2ZWV5JRCLNH4H3EQ",
+    "account": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+    "account_created_at": "2026-12-31T11:18:02Z",
+    "age_at_first_payment_seconds": 25,
+    "first_payment_at": "2026-12-31T11:18:27+00:00",
+    "funder": "GCKJB5FLP7VX5DDRSWJDVX6EP67OPFHO7XYDKVPQTDT4VLAIAYUCFGGK",
+    "opening_balance_stroops": 10000000000,
+    "paid_to_target_stroops": 1000000000,
     "reason": "funder = source of create_account; with sponsorship the reserve payer may differ",
-    "source_url": "https://horizon-testnet.stellar.org/operations/27873938319089666",
+    "source_url": "https://horizon-testnet.stellar.org/operations/28082403146731522",
     "status": "observed"
    }
   ],
-  "ledger_max": 6489915,
-  "ledger_min": 6489912,
+  "ledger_max": 6538452,
+  "ledger_min": 6538449,
   "ledger_transactions": 4,
   "limits": {
    "max_edges": 100,
    "max_funder_lookups": 50,
    "max_transaction_lookups": 200
+  },
+  "memo_use": {
+   "distinct_memos": 0,
+   "reason": null,
+   "status": "none",
+   "transactions_considered": 4,
+   "transactions_with_memo": 0
   },
   "notes": [
    "Edges are observed payer->target payments only; no return or onward transfer is inferred.",
@@ -998,7 +1511,7 @@
  },
  "source": {
   "base_url": "https://horizon-testnet.stellar.org",
-  "collected_at": "2026-12-28T15:54:08.253369+00:00",
+  "collected_at": "2026-12-31T11:18:54.206328+00:00",
   "coverage": "complete",
   "kind": "Horizon /accounts/{id}/payments",
   "pages_fetched": 2,
@@ -1212,10 +1725,10 @@
   "fee_charged_stroops"
  ],
  "versions": {
-  "confidence": "1.1",
-  "evidence": "1.2",
-  "findings": "1.0",
-  "glossary": "1.5",
+  "confidence": "1.2",
+  "evidence": "1.6",
+  "findings": "2.1",
+  "glossary": "2.4",
   "scenario": "0.2.0",
   "scenario_name": "controlled_target"
  },

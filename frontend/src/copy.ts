@@ -270,7 +270,7 @@ export const SECTIONS: Record<string, Tab> = {
   decision: "overview", next: "overview", questions: "overview", covers: "overview",
   findings: "payments", signals: "payments", flow: "payments", timeline: "payments",
   cost: "cost", "what-if": "cost", plans: "cost", player: "cost", profiles: "cost", range: "cost", sources: "cost",
-  "data-quality": "evidence", soroban: "evidence", confidence: "evidence", coverage: "evidence", trace: "evidence", validation: "evidence",
+  "data-quality": "evidence", soroban: "evidence", recorded: "evidence", confidence: "evidence", coverage: "evidence", trace: "evidence", validation: "evidence",
 };
 /** `#/analysis/{id}/{tab or section}` → which tab to show and which section to scroll to. */
 export function routePart(part: string | undefined): { tab: Tab; section: string | null } {

@@ -4,6 +4,7 @@ import { stamp } from "../../format";
 import { CoveragePanel } from "../CoveragePanel";
 import { TestnetValidationPanel } from "../TestnetValidationPanel";
 import { TracePanel } from "../TracePanel";
+import { RecordedPanel, isRecorded } from "./RecordedPanel";
 import { SorobanExplainer } from "./SorobanExplainer";
 import { SupportDots } from "./Overview";
 import { Fold, Loading, Section, useLoad } from "./ui";
@@ -49,6 +50,7 @@ export function Evidence({ rec, onDownload }: { rec: Analysis; onDownload: () =>
   ];
   return (
     <>
+      {isRecorded(rec.request.label) && <RecordedPanel id={rec.id} />}
       <Section id="data-quality" title="What this rests on" help="data_quality">
         <div className="three3">
           <div>

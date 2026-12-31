@@ -98,7 +98,7 @@ lumetric/
 │   │   ├── api/   analyses.py, campaigns.py
 │   │   ├── schemas/   analysis.py, api.py
 │   │   ├── stellar/   contract_client.py, horizon_client.py, network_params.py, sac_transfers.py
-│   │   ├── core/   activity.py, batch_comparison.py, collector.py, comparison.py, confidence.py, contract_transfers.py, costs.py, coverage.py, decision.py, evidence.py, findings.py, flow.py, glossary.py, montecarlo.py, normalization.py, outgoing.py, plan_comparison.py, player.py, profiles.py, questions.py, refs.py, relationships.py, sensitivity.py, side_by_side.py, signals.py, testnet_validation.json, trace.py, validation.py
+│   │   ├── core/   activity.py, batch_comparison.py, collector.py, comparison.py, confidence.py, contract_transfers.py, costs.py, coverage.py, decision.py, evidence.py, findings.py, flow.py, glossary.py, montecarlo.py, normalization.py, outgoing.py, plan_comparison.py, player.py, profiles.py, questions.py, recorded.py, refs.py, relationships.py, sensitivity.py, side_by_side.py, signals.py, testnet_validation.json, trace.py, validation.py
 │   │   ├── core/scenarios/   controlled_target.py, new_account.py, result.py, sponsored_fee.py, third_party_target.py
 │   │   ├── services/   analysis_service.py, plan_comparison_service.py
 │   │   ├── storage/   repository.py, sqlite_repository.py

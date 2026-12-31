@@ -65,7 +65,7 @@ Not part of the analysis above. The reward-gate contract (campaign with deposit,
 
 # Dashboard demo (DEMO-UI)
 
-> **Outdated in part (noted 2026-12-31).** This section, its flow below and `demo/screens/01-03-*.png` were recorded on 2026-12-28 against the earlier single-page report. The result page is now four tabs (UI-07, UI-08) with new wording (the main sentence and "Estimate support"). The screenshots, the GIF `demo02-two-targets.gif` and the scripts `ui_states_check.mjs`, `ui_mainnet_check.mjs` and `demo02_record.mjs` have not been redone yet; they are scheduled in HACK-07. The recorded facts (target, period, estimate, hashes, operation links) are unchanged.
+> **Outdated in part (noted 2026-12-31).** This section, its flow below and `demo/screens/01-03-*.png` were recorded on 2026-12-28 against the earlier single-page report. The result page is now four tabs (UI-07, UI-08) with new wording (the main sentence and "Estimate support"). The screenshots, the GIF `demo02-two-targets.gif` and the scripts `ui_states_check.mjs`, `ui_mainnet_check.mjs` and `demo02_record.mjs` were not redone in HACK-07; current screenshots are `demo/screens/10-*` to `19-*` and the walkthrough is `docs/JURY.md`. The recorded facts (target, period, estimate, hashes, operation links) are unchanged.
 
 The dashboard is the React app in `frontend/` (UI-01..05 from the dashboard track, plus the coverage, trace, plan-step and plan-comparison panels added in COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI, deliberately plain styling). Recorded 2026-12-27 UTC evening against the real API and real Testnet data (the same controlled target as above, period 2026-12-27T22:00Z–22:50Z).
 

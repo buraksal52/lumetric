@@ -1,6 +1,6 @@
 # Lumetric — Roadmap
 
-Status (2026-12-31): phases 0–16 are complete per `BACKLOG.md`; phase 17 (Sprint 20) is in progress, stage by stage (HACK-01 done). All phases and Sprints 16–19 (plain-language glossary, more signals, payer account fields, outgoing payments) are complete per `BACKLOG.md`; the Sprint 15 ideas (Monte Carlo ranges MODEL-10, batch comparison REPORT-08, structural signals DATA-07) are built. This status line can lag; `BACKLOG.md` is authoritative.
+Status (2026-12-31): phases 0–16 are complete per `BACKLOG.md`; phase 17 (Sprint 20) is complete (HACK-01 to HACK-07). All phases and Sprints 16–19 (plain-language glossary, more signals, payer account fields, outgoing payments) are complete per `BACKLOG.md`; the Sprint 15 ideas (Monte Carlo ranges MODEL-10, batch comparison REPORT-08, structural signals DATA-07) are built. This status line can lag; `BACKLOG.md` is authoritative.
 
 ## Product direction
 

@@ -60,6 +60,7 @@ React + Vite; FastAPI + Python; Horizon and other verified Stellar data tools as
 - [Architecture](docs/ARCHITECTURE.md): components, dashboard, data flow, API sketch, repository structure, and validation sequence.
 - [Methodology](docs/METHODOLOGY.md): observed metrics, scenario model, cost components, limitations, and checks.
 - [Discovery notes](docs/DISCOVERY.md): Testnet evidence for payment data, funders, fee payers, contract activity, and Python–Soroban.
+- [Path for judges](docs/JURY.md): offline run with recorded data, live path, rebuild after a Testnet reset, narration.
 - [Roadmap](docs/ROADMAP.md), [backlog](docs/BACKLOG.md), and [sprints](docs/SPRINTS.md): implementation planning and progress tracking.
 
 ## Setup and demo status
@@ -83,7 +84,7 @@ demo/        discovery, experiment and demo scripts (demo/scripts/), recorded ou
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
 
-Backend (`pytest` runs offline fixtures; the discovery scripts need Testnet access. Last run 2026-12-31 on this checkout: 327 passed. Counts change with the code; run it yourself):
+Backend (`pytest` runs offline fixtures; the discovery scripts need Testnet access. Last run 2026-12-31 on this checkout: 357 passed. Counts change with the code; run it yourself):
 
 ```bash
 cd backend
@@ -93,7 +94,7 @@ python -m pytest -q
 uvicorn app.main:app --reload   # serves /health, /analyses (verified); history DB path from DATABASE_URL, default ./lumetric.db
 ```
 
-Frontend (last run 2026-12-31: `tsc`, `npm run build` ok and `npm test` 17 passed; needs Node 22.6+ for the tests and the backend running for data):
+Frontend (last run 2026-12-31: `tsc`, `npm run build` ok and `npm test` 20 passed; needs Node 22.6+ for the tests and the backend running for data):
 
 ```bash
 cd frontend

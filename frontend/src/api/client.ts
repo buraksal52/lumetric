@@ -167,6 +167,11 @@ export type Sensitivity = {
   changed: { name: string; before: string; after: string }[];
   new: Scenario;
 };
+export type RecordedInfo = {
+  analysis_id?: string; is_recorded: boolean; source_file?: string; loaded_at?: string; hashes_equal?: boolean; why_different?: string[]; statement?: string;
+  original?: { analysis_id: string; created_at: string | null; evidence_version: string | null; hash: string; verified_now: boolean; note: string };
+  derived?: { analysis_id: string; evidence_version: string | null; hash: string | null; note: string };
+};
 export type SideSummary = {
   id: string; status: Status; network: string; target: string; asset: string; label: string | null; start: string; end: string; period_seconds: number;
   coverage: string | null; outgoing_collected: string | null; scenario: string | null; scenario_status: string | null;
@@ -240,6 +245,7 @@ export const api = {
   batch: (analysis_ids: string[]) => post<Batch>("/analyses/batch-comparison", { analysis_ids }),
   profiles: (id: string) => request<Profiles>(`/analyses/${encodeURIComponent(id)}/profiles`),
   glossary: () => request<Glossary>("/glossary"),
+  recorded: (id: string) => request<RecordedInfo>(`/analyses/${encodeURIComponent(id)}/recorded`),
   sideBySide: (left_id: string, right_id: string) => post<SideBySide>("/analyses/side-by-side", { left_id, right_id }),
   compare: (left_id: string, right_id: string) => post<Comparison>("/analyses/compare", { left_id, right_id }),
 };

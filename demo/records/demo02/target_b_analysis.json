@@ -1,8 +1,8 @@
 {
- "created_at": "2026-12-28T15:54:08.237193Z",
+ "created_at": "2026-12-31T11:18:54.190625Z",
  "error": null,
- "id": "1e01c80a-78f8-4b42-9db5-8bb347d56900",
- "idempotency_key": "demo02-GCU6KNNJTEV3",
+ "id": "9b478fce-734d-4f70-8e3d-1cb99a1f0d06",
+ "idempotency_key": "demo02-GAC6MRKUYL6U",
  "request": {
   "asset": {
    "code": null,
@@ -17,7 +17,7 @@
    "external_service_stroops": null,
    "other_nonrecoverable_stroops": null
   },
-  "end": "2026-12-28T15:54:03Z",
+  "end": "2026-12-31T11:18:49Z",
   "label": "SYNTHETIC DEMO DATA: throwaway Testnet accounts created for a demonstration; not a real project",
   "network": "testnet",
   "scenario": {
@@ -25,18 +25,36 @@
    "lock_days": "1",
    "payers_needing_trustline": null
   },
-  "start": "2026-12-28T15:51:17Z",
-  "target": "GCU6KNNJTEV3IDTA7F5A6BA3OOI2NMXMC2H4UXDTMLZ5LMRCRPJARK6D",
+  "start": "2026-12-31T11:16:03Z",
+  "target": "GAC6MRKUYL6USLU2WTH2JGR7P7WUGAZ4EWWFZ73V5VAJ3R6CX7KVNE2A",
   "use_network_parameters": false
  },
  "result": {
+  "contract_transfers": {
+   "counted_as_payments": false,
+   "from_target_total_stroops": 0,
+   "limits": [
+    "Not counted in the payment count, payers, volume or the estimate: whether such transfers should count as payments is a separate decision.",
+    "Custom token contracts, other contract events and operations without balance changes are not interpreted (counted below as 'not interpreted').",
+    "Transfers that do not appear in the target's payments feed are not seen."
+   ],
+   "not_interpreted_operations": 0,
+   "reason": null,
+   "scope": "Stellar Asset Contract (SAC) 'transfer' balance changes of the requested asset, in successful transactions inside the period, that involve the target and appear in the target's Horizon payments feed. They are shown next to the payments and are not counted in them.",
+   "status": "complete",
+   "to_target_total_stroops": 0,
+   "transfers": [],
+   "transfers_from_target": 0,
+   "transfers_to_target": 0,
+   "version": "1.0"
+  },
   "coverage_report": {
-   "complete_means": "Complete = the walk reached the start of the requested period (or the end of the feed) with no source error and no page cap, and the requested period had ended at collection time. Only classic payment operations to the target are collected; other activity is not covered.",
+   "complete_means": "Complete = the walk reached the start of the requested period (or the end of the feed) with no source error and no page cap, and the requested period had ended at collection time. Only classic payment operations are collected, to the target and from the target (reported separately under outgoing); other activity is not covered.",
    "errors": [],
    "examined_window": {
-    "newest_record_at": "2026-12-28T15:53:56+00:00",
+    "newest_record_at": "2026-12-31T11:18:42+00:00",
     "note": "Records of any type seen in the feed; the feed is walked newest-first and stops at the period start.",
-    "oldest_record_at": "2026-12-28T15:53:16+00:00",
+    "oldest_record_at": "2026-12-31T11:18:02+00:00",
     "stop_reason": "feed_exhausted"
    },
    "fee_payers": {
@@ -52,8 +70,8 @@
     "unknown": 0
    },
    "ledger_range": {
-    "max": 6489915,
-    "min": 6489912,
+    "max": 6538452,
+    "min": 6538449,
     "note": "Range of the ledgers of all counted transactions.",
     "status": "from_looked_up_transactions",
     "transactions_total": 4,
@@ -66,6 +84,13 @@
      "max_transaction_lookups": 200
     }
    },
+   "outgoing": {
+    "excluded": {},
+    "payments_counted": 0,
+    "reason": null,
+    "scope": "Classic payment operations sent by the target in the requested asset and period. Path payments, claimable balances, account merges, contract transfers and payments returned after the period are not counted.",
+    "status": "complete"
+   },
    "pagination": {
     "max_pages": 50,
     "page_limit": 200,
@@ -75,12 +100,12 @@
    "period_ended_at_collection": true,
    "reasons": [],
    "requested_period": {
-    "end_exclusive": "2026-12-28T15:54:03+00:00",
-    "start": "2026-12-28T15:51:17+00:00"
+    "end_exclusive": "2026-12-31T11:18:49+00:00",
+    "start": "2026-12-31T11:16:03+00:00"
    },
    "source": {
     "base_url": "https://horizon-testnet.stellar.org",
-    "collected_at": "2026-12-28T15:54:08.253369+00:00",
+    "collected_at": "2026-12-31T11:18:54.206328+00:00",
     "name": "https://horizon-testnet.stellar.org"
    },
    "status": "complete",
@@ -97,11 +122,11 @@
    "detail": {
     "errors": [],
     "max_pages": 50,
-    "newest_record_at": "2026-12-28T15:53:56Z",
-    "oldest_record_at": "2026-12-28T15:53:16Z",
+    "newest_record_at": "2026-12-31T11:18:42Z",
+    "oldest_record_at": "2026-12-31T11:18:02Z",
     "page_limit": 200,
-    "requested_end": "2026-12-28T15:54:03Z",
-    "requested_start": "2026-12-28T15:51:17Z",
+    "requested_end": "2026-12-31T11:18:49Z",
+    "requested_start": "2026-12-31T11:16:03Z",
     "stop_reason": "feed_exhausted"
    },
    "pages_fetched": 2,
@@ -139,7 +164,7 @@
     },
     "daily": [
      {
-      "day": "2026-12-28",
+      "day": "2026-12-31",
       "distinct_payers": 1,
       "payment_count": 4,
       "volume_stroops": 1000000000
@@ -155,37 +180,58 @@
    "operations": [
     {
      "amount_stroops": 250000000,
-     "created_at": "2026-12-28T15:53:41+00:00",
-     "operation_id": "27873959793930241",
-     "payer": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-     "source_url": "https://horizon-testnet.stellar.org/operations/27873959793930241",
-     "transaction_hash": "f6f4a5a00772ea87926f172a0a056be47e6bf5d88da2855e4114d35872be6e5c"
+     "created_at": "2026-12-31T11:18:27+00:00",
+     "operation_id": "28082424621637633",
+     "payer": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+     "source_url": "https://horizon-testnet.stellar.org/operations/28082424621637633",
+     "transaction_hash": "20eca1f853a85a9e676fc47bdb80f21c63a556b930d4d8cd3462868e26faf40b"
     },
     {
      "amount_stroops": 250000000,
-     "created_at": "2026-12-28T15:53:46+00:00",
-     "operation_id": "27873964088901633",
-     "payer": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-     "source_url": "https://horizon-testnet.stellar.org/operations/27873964088901633",
-     "transaction_hash": "76ab8c4df406727fdf97f032b55a2cee66b2234d7d7bb2e91fe514c836303d6f"
+     "created_at": "2026-12-31T11:18:32+00:00",
+     "operation_id": "28082428916596737",
+     "payer": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+     "source_url": "https://horizon-testnet.stellar.org/operations/28082428916596737",
+     "transaction_hash": "c20aa039b5926c976c43f7a1efae71b9b596a32d32f039faf9ceee0a250a67e8"
     },
     {
      "amount_stroops": 250000000,
-     "created_at": "2026-12-28T15:53:51+00:00",
-     "operation_id": "27873968383864833",
-     "payer": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-     "source_url": "https://horizon-testnet.stellar.org/operations/27873968383864833",
-     "transaction_hash": "fa4b1efa91a2d0d5acc15a6442a58e3e40406d2790275767c116098333e97c70"
+     "created_at": "2026-12-31T11:18:37+00:00",
+     "operation_id": "28082433211510785",
+     "payer": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+     "source_url": "https://horizon-testnet.stellar.org/operations/28082433211510785",
+     "transaction_hash": "30e99766038e7dff8b9d0b824884734a175a5d6971bf2ea8654f302caf3a2c2c"
     },
     {
      "amount_stroops": 250000000,
-     "created_at": "2026-12-28T15:53:56+00:00",
-     "operation_id": "27873972678832129",
-     "payer": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-     "source_url": "https://horizon-testnet.stellar.org/operations/27873972678832129",
-     "transaction_hash": "3226133862c2fd9e8f8e16c0e29f4998e9e33266b5a7930f13ae0b2d64949c31"
+     "created_at": "2026-12-31T11:18:42+00:00",
+     "operation_id": "28082437506486273",
+     "payer": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+     "source_url": "https://horizon-testnet.stellar.org/operations/28082437506486273",
+     "transaction_hash": "81a53382e0981bce421e86db3257e1a72eb93824a4c2177028c6910c466e6d01"
     }
    ]
+  },
+  "outgoing": {
+   "excluded": {},
+   "incoming_volume_stroops": 1000000000,
+   "limits": [
+    "Money moving back to the addresses that paid has many ordinary explanations (refunds, cashback, exchange flows); the share is a description, not a conclusion about any account.",
+    "Only classic payments of the requested asset within the period are counted; other ways money can leave the target are not covered."
+   ],
+   "net_note": "Counted incoming volume minus what was sent back to the paying addresses in the same period; negative when more was returned than received in the period (for example earlier receipts).",
+   "net_remaining_stroops": 1000000000,
+   "operations": [],
+   "other_outgoing_stroops": 0,
+   "outgoing_total_stroops": 0,
+   "payers_with_return": 0,
+   "payments_counted": 0,
+   "reason": null,
+   "returned_share": "0.0000",
+   "returned_to_payers_stroops": 0,
+   "scope": "Classic payment operations sent by the target in the requested asset and period. Path payments, claimable balances, account merges, contract transfers and payments returned after the period are not counted.",
+   "status": "complete",
+   "version": "1.0"
   },
   "relationships": {
    "edges": [
@@ -197,21 +243,21 @@
      },
      "kind": "observed",
      "operation_ids": [
-      "27873959793930241",
-      "27873964088901633",
-      "27873968383864833",
-      "27873972678832129"
+      "28082424621637633",
+      "28082428916596737",
+      "28082433211510785",
+      "28082437506486273"
      ],
      "payment_count": 4,
      "refs_truncated": false,
-     "source": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
+     "source": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
      "source_urls": [
-      "https://horizon-testnet.stellar.org/operations/27873959793930241",
-      "https://horizon-testnet.stellar.org/operations/27873964088901633",
-      "https://horizon-testnet.stellar.org/operations/27873968383864833",
-      "https://horizon-testnet.stellar.org/operations/27873972678832129"
+      "https://horizon-testnet.stellar.org/operations/28082424621637633",
+      "https://horizon-testnet.stellar.org/operations/28082428916596737",
+      "https://horizon-testnet.stellar.org/operations/28082433211510785",
+      "https://horizon-testnet.stellar.org/operations/28082437506486273"
      ],
-     "target": "GCU6KNNJTEV3IDTA7F5A6BA3OOI2NMXMC2H4UXDTMLZ5LMRCRPJARK6D",
+     "target": "GAC6MRKUYL6USLU2WTH2JGR7P7WUGAZ4EWWFZ73V5VAJ3R6CX7KVNE2A",
      "volume_stroops": 1000000000
     }
    ],
@@ -219,32 +265,44 @@
    "edges_truncated": false,
    "fee_payers": [
     {
-     "fee_account": "GAKC3IOHWOZLPK3E2MGG7775LBMT5S36A2LW6U5VYDOGFYRT6ZXH7JST",
+     "fee_account": "GC367EA7EYW7TS2HTFK5TROZFPZVK2KL3Q3GYIUNHSCQ7KNHE2ITJFJ2",
      "fee_bump_transactions": 4,
      "fee_charged_stroops": 800,
      "transaction_count": 4
     }
    ],
    "funder_groups": {
-    "GDSXYE2FE5JLFMUPPSZ2LGNLYPZPODASOXNBQV4C2ZWV5JRCLNH4H3EQ": 1
+    "GCKJB5FLP7VX5DDRSWJDVX6EP67OPFHO7XYDKVPQTDT4VLAIAYUCFGGK": 1
    },
    "funder_lookups_skipped": 0,
    "funders": [
     {
-     "account": "GBQCLL766FXMQMNHLWR26EXZZJE4KUPONBBL3JLQCV354G5EGX3WYW6S",
-     "funder": "GDSXYE2FE5JLFMUPPSZ2LGNLYPZPODASOXNBQV4C2ZWV5JRCLNH4H3EQ",
+     "account": "GABKZXHOHJTJIBT726OXU32BYFIL6LQ4SVRXCXXQXSPVAWJ6SOG4GWO3",
+     "account_created_at": "2026-12-31T11:18:02Z",
+     "age_at_first_payment_seconds": 25,
+     "first_payment_at": "2026-12-31T11:18:27+00:00",
+     "funder": "GCKJB5FLP7VX5DDRSWJDVX6EP67OPFHO7XYDKVPQTDT4VLAIAYUCFGGK",
+     "opening_balance_stroops": 10000000000,
+     "paid_to_target_stroops": 1000000000,
      "reason": "funder = source of create_account; with sponsorship the reserve payer may differ",
-     "source_url": "https://horizon-testnet.stellar.org/operations/27873938319089666",
+     "source_url": "https://horizon-testnet.stellar.org/operations/28082403146731522",
      "status": "observed"
     }
    ],
-   "ledger_max": 6489915,
-   "ledger_min": 6489912,
+   "ledger_max": 6538452,
+   "ledger_min": 6538449,
    "ledger_transactions": 4,
    "limits": {
     "max_edges": 100,
     "max_funder_lookups": 50,
     "max_transaction_lookups": 200
+   },
+   "memo_use": {
+    "distinct_memos": 0,
+    "reason": null,
+    "status": "none",
+    "transactions_considered": 4,
+    "transactions_with_memo": 0
    },
    "notes": [
     "Edges are observed payer->target payments only; no return or onward transfer is inferred.",
@@ -533,27 +591,27 @@
   },
   "source": {
    "base_url": "https://horizon-testnet.stellar.org",
-   "collected_at": "2026-12-28T15:54:08.253369+00:00"
+   "collected_at": "2026-12-31T11:18:54.206328+00:00"
   }
  },
  "status": "complete",
  "status_history": [
   {
-   "at": "2026-12-28T15:54:08.237193Z",
+   "at": "2026-12-31T11:18:54.190625Z",
    "status": "queued"
   },
   {
-   "at": "2026-12-28T15:54:08.252934Z",
+   "at": "2026-12-31T11:18:54.205978Z",
    "status": "collecting"
   },
   {
-   "at": "2026-12-28T15:54:09.002634Z",
+   "at": "2026-12-31T11:18:54.897514Z",
    "status": "analyzing"
   },
   {
-   "at": "2026-12-28T15:54:09.758071Z",
+   "at": "2026-12-31T11:18:55.599489Z",
    "status": "complete"
   }
  ],
- "updated_at": "2026-12-28T15:54:09.758071Z"
+ "updated_at": "2026-12-31T11:18:55.599489Z"
 }

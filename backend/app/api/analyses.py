@@ -9,6 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Re
 
 from app.core.batch_comparison import build_batch_comparison
 from app.core.comparison import compare_records
+from app.core.recorded import KEY as RECORDED_KEY, RecordedError, describe as describe_recorded, prepare as prepare_recorded
 from app.core.side_by_side import build_side_by_side
 from app.core.confidence import derive_confidence
 from app.core.validation import build_validation
@@ -24,7 +25,7 @@ from app.core.montecarlo import DEFAULT_SAMPLES, MAX_SAMPLES, default_distributi
 from app.core.profiles import run_profiles
 from app.core.sensitivity import SensitivityResult, run_sensitivity
 from app.core.evidence import EvidenceError, build_evidence
-from app.schemas.api import TERMINAL, AnalysisCreate, AnalysisRecord, AnalysisSummary, summarize
+from app.schemas.api import TERMINAL, AnalysisCreate, AnalysisStatus, AnalysisRecord, AnalysisSummary, summarize
 from app.services.analysis_service import run_analysis, to_request
 from app.services.plan_comparison_service import ComparisonError, PlanComparisonBody, run_plan_comparison
 
@@ -64,6 +65,45 @@ def get_analysis(analysis_id: str, request: Request):
     if rec is None:
         raise HTTPException(status_code=404, detail="analysis not found")
     return rec
+
+
+class ImportBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    analysis: dict
+    evidence: dict
+    source_file: str = Field(default="recorded demo", max_length=200)
+
+
+@router.post("/import-recorded", status_code=201)
+def import_recorded(body: ImportBody, request: Request):
+    """HACK-07: load a recorded analysis and its original evidence file with no network access. See app/core/recorded.py."""
+    try:
+        req, result = prepare_recorded(body.analysis, body.evidence, body.source_file)
+    except RecordedError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    repo = request.app.state.repo
+    rec, _ = repo.create(req, None)
+    repo.set_result(rec.id, result)
+    repo.set_status(rec.id, AnalysisStatus(body.analysis["status"]))
+    return {"id": rec.id, **describe_recorded(repo.get(rec.id))}
+
+
+@router.get("/{analysis_id}/recorded")
+def get_recorded(analysis_id: str, request: Request):
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    return {"analysis_id": rec.id, **describe_recorded(rec)}
+
+
+@router.get("/{analysis_id}/recorded/original-evidence")
+def get_recorded_original(analysis_id: str, request: Request):
+    """The original evidence file of a loaded recording, exactly as recorded."""
+    rec = request.app.state.repo.get(analysis_id)
+    imp = ((rec.result or {}).get(RECORDED_KEY)) if rec else None
+    if not imp:
+        raise HTTPException(status_code=404, detail="no recorded evidence for this analysis")
+    return imp["original_evidence"]
 
 
 @router.get("/{analysis_id}/evidence")

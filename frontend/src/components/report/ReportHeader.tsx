@@ -59,6 +59,7 @@ export function ReportHeader({ rec, onDownload }: { rec: Analysis; onDownload: (
         )}
       </div>
       {full && <p className="mono break">{req.target}</p>}
+      {req.label?.startsWith("RECORDED DEMO DATA") && <p className="note warn" role="status">Recorded data loaded without network access. It was not collected now. <a href={`#/analysis/${rec.id}/recorded`}>See which evidence file is original</a>.</p>}
       <p className="meta">{req.network === "public" ? "Public network (Mainnet), read-only" : "Testnet"} · {unit} · {longDate(req.start)} to {longDate(req.end)} UTC{req.label ? ` · Label: ${req.label}` : ""}</p>
       {missing.length > 0 && <div className="incomplete" role="alert"><strong>Incomplete.</strong> {missing.join(" ")}{rec.status === "failed" && <> <a href="#/">Try again</a></>}</div>}
     </header>

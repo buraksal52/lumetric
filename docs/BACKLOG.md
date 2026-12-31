@@ -10,7 +10,7 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 ## Branch status (updated 2026-12-31)
 
-All work is on `main`, which matched `origin/main` at commit `dded2bb` when Sprint 20 started; changes made after that are uncommitted until the user says otherwise. Earlier history, kept for reference: `origin/main` (commit `6b5b5af`, dashboard UI-01..UI-05 and `POST /analyses/{id}/sensitivity`) was merged into `sprint-5-soroban` under INT-01; that branch was merged through pull request #1 and fast-forwarded to `main`; the dashboard was later replaced by the `origin/main` frontend (2026-12-28) with COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI re-added, and restructured into four tabs and a new visual identity by UI-07 and UI-08 (2026-12-30). Endpoints added after the merge: `GET /analyses/{id}/flow` (API-03), `/plan` (PLAY-01), `POST /analyses/{id}/plan-comparison` (PLANCMP-02), `POST /campaigns/{id}/attest` (CONTRACT-04), `/monte-carlo` (MODEL-10).
+All work is on `main`, which matched `origin/main` at commit `dded2bb` when Sprint 20 started; the Sprint 20 work (HACK-01 to HACK-07) was committed in stage commits on top of it and pushed on 2026-12-31. Earlier history, kept for reference: `origin/main` (commit `6b5b5af`, dashboard UI-01..UI-05 and `POST /analyses/{id}/sensitivity`) was merged into `sprint-5-soroban` under INT-01; that branch was merged through pull request #1 and fast-forwarded to `main`; the dashboard was later replaced by the `origin/main` frontend (2026-12-28) with COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI re-added, and restructured into four tabs and a new visual identity by UI-07 and UI-08 (2026-12-30). Endpoints added after the merge: `GET /analyses/{id}/flow` (API-03), `/plan` (PLAY-01), `POST /analyses/{id}/plan-comparison` (PLANCMP-02), `POST /campaigns/{id}/attest` (CONTRACT-04), `/monte-carlo` (MODEL-10).
 
 ## Tasks
 
@@ -976,15 +976,15 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 
 ### HACK-07 — Demo resilience and delivery
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S20.7
 - Dependencies: HACK-01..HACK-06
 - Description: See S20.7 in SPRINTS.md. Known outdated: `demo/screens/*.png`, `demo02-two-targets.gif`, `ui_states_check.mjs`, `ui_mainnet_check.mjs`, `demo02_record.mjs`; DEMO-02 records use evidence 1.2 (current 1.5).
-- Acceptance criteria: See S20.7.
-- Verification: See S20.7.
-- Result: —
-- Notes / blocker: Stage by stage; on 2026-12-31 the user lifted the wait for approval after each stage and allowed commits (push not yet done). 
+- Acceptance criteria: Live and recorded data never presented alike; hash differences explained on screen; failed Testnet access or friendbot reported; old DEMO-02 records archived, not replaced.
+- Verification: Backend tests for the loader; headless Chrome on recordings; recomputation of the recorded hashes; Horizon read of the regenerated transactions.
+- Result: DEMO-02 regenerated 2026-12-31 (`demo/records/demo02/`, archive in `demo02_archive_2026-12-28/`, README with addresses, transaction hashes, window, estimates, evidence hashes). `core/recorded.py`, import and recorded endpoints, `load_recorded.py`, `RecordedPanel.tsx` and a banner in the report header (METHODOLOGY section 46). New screenshots `demo/screens/10-19`, `docs/JURY.md` (offline path, live path, Testnet-reset rebuild, narration). Run 2026-12-31: backend `pytest` 357 passed (5 new in `test_recorded.py`); frontend `tsc` ok, `npm test` 20 passed, build ok; browser checks a1, a2, a3, a5, a6 passed on the live analysis and `ui_a7_check.mjs` passed against a backend holding only loaded recordings (3 recordings, desktop and 390 px, plus a side by side of two recordings). `load_recorded.py` printed original and derived hashes for all five recordings; original hashes equal the files' own hashes.
+- Notes / blocker: Not redone: `demo02-two-targets.gif`, `demo/screens/01-03`, `ui_states_check.mjs`, `ui_mainnet_check.mjs`, `demo02_record.mjs` (marked outdated in DEMO.md and JURY.md). The offline mode was tested with a backend whose fetch raises on any call (unit tests) and with a separate database; the machine itself was not disconnected. Real devices, Firefox and Safari were not tested. Stage by stage; on 2026-12-31 the user lifted the wait for approval after each stage and allowed commits (push not yet done). 
 
 ## Update log
 
@@ -1009,3 +1009,4 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 - 2026-12-31 (S20.4 done): HACK-04 completed (side-by-side endpoint and page).
 - 2026-12-31 (S20.5 done): HACK-05 completed (assumption lab bars, validation card, sampled range under Advanced).
 - 2026-12-31 (S20.6 done): HACK-06 completed (next steps, Soroban explanation, a new recorded Testnet run with full hashes). Found and fixed a stale model version string in the live contract scripts.
+- 2026-12-31 (S20.7 done): HACK-07 completed (regenerated DEMO-02 with archive, offline recorded loader, screenshots, judges' path and narration). Sprint 20 complete.
