@@ -281,3 +281,13 @@ Each finding and structural signal on the Payments tab opens a "What this rests 
 
 When a finding and a signal describe the same check, the page keeps the source list that names records. Verified once on Testnet by reading the linked operations from Horizon (2026-12-31): a creation link was the `create_account` of the payer by the stated creator, and a payment link was the payment of the largest payer to the target. This is a spot check, not a proof for every analysis.
 
+## 42. Layers of the flow drawing (HACK-03)
+
+The drawing on the Payments tab has three layers that can be switched off one by one. Every line comes from stored data:
+
+1. **Observed: payments in.** One dotted trail per payer address (the 10 largest; the rest are named in a note, not drawn).
+2. **Observed: payments sent by the target.** Drawn from the stored `outgoing.operations` (classic payments only). A return arrow is drawn only for a payer address that the target actually paid in the period; the payments to every other address are added up in one row, "other addresses". Payments to payer addresses that are not drawn are counted in a note. If outgoing payments were not collected for the analysis, or only in part, the page says so instead of drawing nothing silently.
+3. **Assumed plan steps.** Listed apart, never drawn between addresses, because the plan data does not say which addresses a plan would use. A step opens its description, says it is not observed and links the step player. The earlier arrows that were drawn for every payer whenever the plan had a return step were decorative and are removed.
+
+Selecting a row shows the source links of the incoming payments and of the payments the target sent (the first 25). The page states that path payments, account merges, claimable balances and contract transfers are not drawn, and that an arrow does not say why money moved. The split of sent payments is `frontend/src/flowLayers.ts` (unit-tested).
+

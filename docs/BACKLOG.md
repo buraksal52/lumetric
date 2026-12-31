@@ -928,15 +928,15 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 
 ### HACK-03 — Layered flow view tied to the plan
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S20.3
 - Dependencies: HACK-02
 - Description: See S20.3 in SPRINTS.md. Finding to fix: the assumed return arrows in `FlowGraph.tsx` are drawn for every payer whenever the plan has a return step, not from per-step data.
-- Acceptance criteria: See S20.3.
-- Verification: See S20.3.
-- Result: —
-- Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
+- Acceptance criteria: Every drawn relationship comes from stored observations or a plan step; clicking an observed item opens its source links, an assumed item names the assumption; layers can be switched off; limits and unsupported types are stated; keyboard, reduced motion and 390 px work.
+- Verification: Unit tests on the layer split; headless Chrome on the live Testnet analysis at 1440 and 390 px, including keyboard and reduced motion.
+- Result: `FlowGraph.tsx` rewritten around three layers (see METHODOLOGY section 42); decorative return arrows removed; `flowLayers.ts` plus `tests/flowLayers.test.ts` (2 tests). Run 2026-12-31: frontend `tsc` ok, `npm test` 19 passed, build ok; backend `pytest` 337 passed (unchanged); `demo/scripts/ui_a3_check.mjs` 23 checks passed (layer switches, arrows only for payers the target paid, no arrows for assumed steps, Enter on a row, source links, reduced motion, no overflow at 1440 and 390); A1 and A2 browser checks still pass.
+- Notes / blocker: Checked in the browser on one analysis only (3 payments, 2 payers, all sent payments went to payers); the 'other addresses' row, the 10-payer cut and an analysis without outgoing data are covered by unit tests or by reading the code, not by a browser run. The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
 
 ### HACK-04 — Two targets side by side
 
@@ -1005,3 +1005,4 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 - 2026-12-31 (user asked to finish the open tasks and open topics): MODEL-10 (Monte Carlo, DEFERRED -> DONE), DATA-05 wired as a separate observation (not counted as payments; the SAC-as-payment question stays with the user), REPORT-08 dashboard view and live check, DATA-07 browser and live check, Testnet probes for MODEL-05/06 (fee-bump overhead and the merge fee-buffer finding; assumptions and warnings updated), stale 'library only' notes corrected, new-panel phone-width check. Backend suite 326 passed; frontend `tsc`, build and 8 tests ok; headless Chrome `ui_extras_check.mjs` and `ui_cdp_check.mjs` passed. Not done and not claimed: Mainnet transactions, Firefox/Safari, real devices, public hosting (needs its own access decision), a different counting rule for SAC transfers.
 - 2026-12-31 (Sprint 20 planned; S20.1 done): the user accepted the Stage 0 review and seven decisions (recorded in SPRINTS.md, Sprint 20). HACK-01 completed (documents, main sentence, Estimate support); HACK-02..07 are TODO and each stage waits for the user's approval. Nothing committed.
 - 2026-12-31 (S20.2 done): HACK-02 completed (coverage summary on the overview, source path under each check). Nothing committed; HACK-03 waits for approval.
+- 2026-12-31 (S20.3 done): HACK-03 completed (layered flow view). The user then asked to continue through the remaining stages without waiting for approval at each one and allowed commits; stage commits are local, one push at the end.

@@ -57,7 +57,7 @@ export function Payments({ rec }: { rec: Analysis }) {
     <>
       <Section id="findings" title="What stands out" help="payer_concentration"><span id="signals" /><Checks id={rec.id} /></Section>
       <Section id="flow" title="Where the money moved" help="funder">
-        <FlowGraph result={result} target={req.target} unit={unit} />
+        <FlowGraph result={result} target={req.target} unit={unit} analysisId={rec.id} />
         {result.relationships && <Fold summary="Who created the payer accounts and paid their fees"><RelationshipSummary rel={result.relationships} /></Fold>}
         <OutgoingPanel outgoing={result.outgoing} unit={unit} />
         <ContractTransfersPanel data={result.contract_transfers} unit={unit} />

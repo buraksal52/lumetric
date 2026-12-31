@@ -106,7 +106,7 @@ lumetric/
 ├── frontend/
 │   ├── package.json, vite.config.ts, tsconfig.json
 │   ├── src/
-│   │   ├── App.tsx, main.tsx, copy.ts, format.ts, scale.ts, player.ts, glossaryView.ts, example.ts, styles.css, report.css
+│   │   ├── App.tsx, main.tsx, copy.ts, format.ts, scale.ts, player.ts, flowLayers.ts, glossaryView.ts, example.ts, styles.css, report.css
 │   │   ├── api/client.ts
 │   │   ├── components/   ActivityTimeline.tsx, AddressMark.tsx, AnalysisForm.tsx, AnalysisHistory.tsx, ContractTransfersPanel.tsx, CoveragePanel.tsx, DecisionCard.tsx, DotMotif.tsx, ExampleCard.tsx, FlowGraph.tsx, FollowUpQuestions.tsx, GlossaryPage.tsx, Help.tsx, HeroInput.tsx, MonteCarloPanel.tsx, NetworkParametersPanel.tsx, NormalizationPanel.tsx, OutgoingPanel.tsx, PlanComparisonPanel.tsx, PlayerPanel.tsx, ProfilesPanel.tsx, RelationshipSummary.tsx, Report.tsx, SensitivityPanel.tsx, ShareView.tsx, StepCards.tsx, TestnetValidationPanel.tsx, TracePanel.tsx, motion.tsx
 │   │   └── components/report/   Assumption.tsx, Cost.tsx, Evidence.tsx, Overview.tsx, Payments.tsx, ReportHeader.tsx, ToScale.tsx, drawings.tsx, ui.tsx   (the four result tabs: Overview, Payments, Cost, Evidence)

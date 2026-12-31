@@ -182,3 +182,13 @@
 .srcpath .path li { margin: 0 0 8px; }
 .srcpath .srcs { max-height: 220px; overflow: auto; margin: 6px 0 0; }
 .report .covers .list { margin-top: 6px; }
+
+/* HACK-03: layered flow */
+.report .flow .trail.back { stroke: var(--text); stroke-dasharray: none; stroke-width: 2.5; opacity: .75; animation: none; }
+.report .flow .arrowhead { fill: var(--text); }
+.report .key.sent::before { border-top-style: solid; border-color: var(--text); }
+.report .key.assumed::before { border-top-style: dashed; }
+.report .flownotes { margin: 10px 0; }
+.report .steps button.link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted; }
+.report .steps button.link.on { text-decoration: underline; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .report .flow .trail { animation: none; } }
