@@ -952,14 +952,14 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 
 ### HACK-05 — Assumption lab and Testnet validation card
 
-- Status: TODO
+- Status: DONE
 - Priority: P1
 - Sprint: S20.5
 - Dependencies: HACK-01
 - Description: See S20.5 in SPRINTS.md. The validation panel shows only the MODEL-09 run; EXP-02/03 and the MODEL-05/06 probes are not shown. MODEL-10 stays as built, under Advanced and with a neutral name.
-- Acceptance criteria: See S20.5.
-- Verification: See S20.5.
-- Result: —
+- Acceptance criteria: A what-if does not change the saved analysis or evidence hash; every control changes the result or is reported as having no effect; missing inputs give no bar; recorded and live checks are not mixed.
+- Verification: Backend test over all six controls, evidence hash test, headless Chrome at 1440 and 390 px.
+- Result: `CostBars.tsx` in the what-if section, `no_effect` in the sensitivity result, validation card rewritten, Monte Carlo panel renamed and moved under an Advanced fold (METHODOLOGY section 44). Run 2026-12-31: backend `pytest` 352 passed (8 new in `test_sensitivity.py`); frontend `tsc` ok, `npm test` 19 passed, build ok; `demo/scripts/ui_a5_check.mjs` 24 checks passed; `ui_extras_check.mjs` passes with the renamed panel.
 - Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
 
 ### HACK-06 — Next steps after the decision card and the Soroban explanation
@@ -1007,3 +1007,4 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 - 2026-12-31 (S20.2 done): HACK-02 completed (coverage summary on the overview, source path under each check). Nothing committed; HACK-03 waits for approval.
 - 2026-12-31 (S20.3 done): HACK-03 completed (layered flow view). The user then asked to continue through the remaining stages without waiting for approval at each one and allowed commits; stage commits are local, one push at the end.
 - 2026-12-31 (S20.4 done): HACK-04 completed (side-by-side endpoint and page).
+- 2026-12-31 (S20.5 done): HACK-05 completed (assumption lab bars, validation card, sampled range under Advanced).

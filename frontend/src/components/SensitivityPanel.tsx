@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api, type Scenario, type Sensitivity } from "../api/client";
 import { count, label, plain, shift } from "../copy";
 import { toStroops, units } from "../format";
+import { CostBars } from "./CostBars";
 import { Fold, Term } from "./report/ui";
 
 const PARAMS = [
@@ -52,7 +53,7 @@ export function CostBreakdown({ scenario, unit }: { scenario: Scenario; unit: st
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-export function SensitivityPanel({ id, scenario }: { id: string; scenario: Scenario }) {
+export function SensitivityPanel({ id, scenario, unitsNote = "" }: { id: string; scenario: Scenario; unitsNote?: string }) {
   const current: Record<string, unknown> = { ...scenario.cost_parameters, lock_days: (scenario.plan as unknown as { parameters: { lock_days: string | null } }).parameters.lock_days };
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [out, setOut] = useState<Sensitivity | null>(null);
@@ -95,6 +96,8 @@ export function SensitivityPanel({ id, scenario }: { id: string; scenario: Scena
         <div className="result-flash" key={JSON.stringify(out.changed)}>
           <p className="big">{total(out.original_total_stroops)} → <b>{total(out.new.estimated_total_stroops)}</b>
             {out.delta_stroops !== null && ` (${out.delta_stroops >= 0 ? "+" : ""}${units(out.delta_stroops)})`}</p>
+          <CostBars before={scenario} after={out.new} changedNames={out.changed.map((c) => c.name)} unitsNote={unitsNote} />
+          {!!out.no_effect?.length && <p className="note warn">No effect on this plan: {out.no_effect.map((n) => cap(label(n))).join(", ")}. {out.no_effect.length === 1 ? "That input does" : "Those inputs do"} not enter the cost of this scenario, so the total did not move.</p>}
           <ul className="list">
             {out.changed.map((c) => { const u = PARAMS.find((p) => p.name === c.name)?.unit ?? "plain"; return <li key={c.name}>{cap(label(c.name))}: {shown(c.before, u)} → {shown(c.after, u)}</li>; })}
             {out.notes.map((n) => <li key={n}>{plain(n)}</li>)}

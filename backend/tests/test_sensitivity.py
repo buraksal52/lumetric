@@ -63,3 +63,36 @@ def test_wrong_scenario_version_refused():
     old = orig.model_copy(update={"scenario_version": "0.0.1"})
     with pytest.raises(ValueError, match="scenario version"):
         run_sensitivity(old, {"lock_days": Decimal(1)})
+
+
+# ---- HACK-05: every control of the assumption lab either moves the estimate or is reported as having no effect
+LAB_CONTROLS = {"base_fee_stroops_per_operation": 200, "annual_opportunity_rate": Decimal("0.10"), "lock_days": Decimal(30),
+                "other_nonrecoverable_stroops": 5_000_000, "external_service_stroops": 5_000_000,
+                "account_acquisition_stroops_per_account": 10_000_000}
+
+
+@pytest.mark.parametrize("name", list(LAB_CONTROLS))
+def test_each_lab_control_changes_the_total_or_is_reported_as_no_effect(name):
+    orig = base()
+    s = run_sensitivity(orig, {name: LAB_CONTROLS[name]})
+    moved = s.new.estimated_total_stroops != orig.estimated_total_stroops
+    assert moved != (name in s.no_effect), (name, s.delta_stroops, s.no_effect)   # exactly one of the two, never silent
+    assert [c.name for c in s.changed] == [name]
+
+
+def test_a_value_equal_to_the_original_is_not_called_a_change_and_the_original_total_is_kept():
+    orig = base()
+    s = run_sensitivity(orig, {"base_fee_stroops_per_operation": 100})
+    assert s.changed == () and s.no_effect == () and s.delta_stroops == 0
+
+
+def test_a_what_if_does_not_change_the_stored_analysis_or_its_evidence_hash():
+    from tests.test_batch_comparison import make, setup
+    c, _ = setup()
+    aid = make(c, decide=False)
+    before_rec, before_ev = c.get(f"/analyses/{aid}").json(), c.get(f"/analyses/{aid}/evidence").json()
+    r = c.post(f"/analyses/{aid}/sensitivity", json={"changes": {"lock_days": "30", "base_fee_stroops_per_operation": 500}})
+    assert r.status_code == 200 and "no_effect" in r.json()
+    assert c.get(f"/analyses/{aid}").json() == before_rec
+    after_ev = c.get(f"/analyses/{aid}/evidence").json()
+    assert after_ev["integrity"] == before_ev["integrity"] and after_ev == before_ev

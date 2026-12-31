@@ -35,8 +35,8 @@ export function MonteCarloPanel({ id }: { id: string }) {
   const xlm = (n: number | null | undefined) => (n === null || n === undefined ? "—" : `${units(n)} XLM`);
   return (
     <>
-      <h4>Cost range (Monte Carlo)</h4>
-      <p className="note">Each parameter below is drawn uniformly between its bounds, with a fixed seed, and the same plan is re-costed. The bounds are example assumptions you can edit, not market data.</p>
+      <h4>Sampled cost range</h4>
+      <p className="note">Each parameter below is drawn uniformly between the bounds you set, with a fixed seed, and the same plan is re-costed each time. The bounds are example assumptions you can edit; they are not market data and not observed values.</p>
       <form onSubmit={run} className="form-grid">
         {Object.entries(draft).map(([k, v]) => (
           <div key={k} className="field">
@@ -65,6 +65,7 @@ export function MonteCarloPanel({ id }: { id: string }) {
               </tr></tbody>
             </table></div>
           ) : <p className="note warn">No sample produced an estimate: {out.notes[out.notes.length - 1]}</p>}
+          <p className="hint">These percentiles are outputs of the model under the distributions above. They are not the probability of a real-world attack, not an empirical confidence interval and not an expected cost.</p>
           <p className="hint">Seed {out.seed}, {out.samples} samples ({out.samples_with_estimate} with an estimate). Original estimate: {xlm(out.original_total_stroops)}. {out.statement}</p>
         </div>
       )}

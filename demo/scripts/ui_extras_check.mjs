@@ -31,7 +31,7 @@ try {
   const visible = () => js("document.querySelector('[role=tabpanel]:not([hidden])').innerText");
   await openTab("cost", "What it would cost");
   let t = await visible();
-  check("cost range panel is shown with editable bounds", t.includes("Cost range (Monte Carlo)") && (await js("[...document.querySelectorAll('input')].filter((i) => i.getAttribute('aria-label')?.endsWith(' low')).length")) >= 3);
+  check("cost range panel is shown with editable bounds", t.includes("Sampled cost range") && (await js("[...document.querySelectorAll('input')].filter((i) => i.getAttribute('aria-label')?.endsWith(' low')).length")) >= 3);
   const run = async () => { await js("[...document.querySelectorAll('button')].find((b) => b.textContent === 'Show range').click()"); await sleep(2500); return visible(); };
   await js("(() => { const i = document.querySelector('input[aria-label=\"Seed\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '42'); i.dispatchEvent(new Event('input', { bubbles: true })); })()");
   const cell = () => js("[...document.querySelectorAll('table')].find((t) => t.innerText.toLowerCase().includes('lowest sample'))?.innerText ?? ''");

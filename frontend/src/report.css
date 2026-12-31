@@ -192,3 +192,17 @@
 .report .steps button.link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted; }
 .report .steps button.link.on { text-decoration: underline; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .report .flow .trail { animation: none; } }
+
+/* HACK-05: cost lab bars */
+.costlab { margin: 14px 0; }
+.costbar-row { display: grid; grid-template-columns: 70px 1fr auto; gap: 10px; align-items: center; margin: 6px 0; font-size: 15px; }
+.costbar { display: flex; height: 22px; background: var(--tint); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+.costbar .seg { height: 100%; border-right: 1px solid var(--surface); }
+.costbar-table { margin: 10px 0; }
+.costbar-table .dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 2px; }
+.costbar-table tr.changed th, .costbar-table tr.changed td { font-weight: 600; }
+.s0 { background: #2B46E0; } .s1 { background: #16181D; } .s2 { background: #7B8DEB; } .s3 { background: #565B66; } .s4 { background: #B3BEF5; } .s5 { background: #9A9FA8; }
+@media (max-width: 560px) { .costbar-row { grid-template-columns: 1fr; gap: 2px; } }
+.vcard { border: 1px solid var(--border); border-radius: 4px; padding: 12px 16px; margin: 12px 0; background: var(--surface); }
+.vcard .badge.label { display: inline-block; margin: 0 0 8px; }
+.costbar-table tbody th { font: 400 15px var(--sans); color: var(--text); }

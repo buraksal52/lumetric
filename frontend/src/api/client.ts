@@ -163,7 +163,7 @@ export type Profiles = {
 export type DecisionBody = { reward_amount: string; reward_unit: string; xlm_per_unit?: string; policy?: { acceptable_ratio: string; caution_ratio: string } };
 export type Question = { id: string; kind: string; observation: string; question: string; evidence: string[] };
 export type Sensitivity = {
-  original_total_stroops: number | null; delta_stroops: number | null; notes: string[];
+  original_total_stroops: number | null; delta_stroops: number | null; notes: string[]; no_effect?: string[];
   changed: { name: string; before: string; after: string }[];
   new: Scenario;
 };

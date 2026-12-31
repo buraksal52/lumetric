@@ -31,11 +31,11 @@ export function Cost({ rec }: { rec: Analysis }) {
       )}
       <Section id="what-if" title="What if an assumption were different?" help="sensitivity_delta">
         {sc.missing_inputs.length > 0 && <p className="note warn">No total without: {sc.missing_inputs.map(label).join(", ")}. Enter values to see what they would imply.</p>}
-        <SensitivityPanel id={rec.id} scenario={sc} />
+        <SensitivityPanel id={rec.id} scenario={sc} unitsNote={`All amounts are XLM. Fee per operation: ${sc.cost_parameters.base_fee_stroops_per_operation === null ? "not provided" : xlm(sc.cost_parameters.base_fee_stroops_per_operation)} (${result.network_parameters?.base_fee_stroops_per_operation?.origin === "fetched" ? "read from the network" : "entered by the user"}).${(sc.cost_parameters as Record<string, unknown>).conversion ? " An asset conversion rate was supplied by the user." : " No asset conversion rate is used."}`} />
       </Section>
       <Section id="profiles" title="Example profiles" help="example_profiles"><ProfilesPanel id={rec.id} /></Section>
-      <Section id="range" title="How wide the estimate could be"><MonteCarloPanel id={rec.id} /></Section>
       <section className="sec folds">
+        <Fold id="range" summary={<h2>Advanced: sampled cost range</h2>}><MonteCarloPanel id={rec.id} /></Fold>
         {act && (
           <Fold id="plans" summary={<h2>Compare other plans</h2>}>
             <PlanComparisonPanel id={rec.id} fetchedReserve={reserve?.origin === "fetched" ? reserve.value : null} />

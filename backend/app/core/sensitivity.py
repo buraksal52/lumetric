@@ -36,6 +36,7 @@ class SensitivityResult(BaseModel):
     changed: tuple[ParameterChange, ...]
     unchanged: dict[str, str]
     observations_unchanged: bool
+    no_effect: tuple[str, ...] = ()   # changed parameters that, alone, leave the estimate as it was for this scenario
     notes: tuple[str, ...]
 
 
@@ -67,6 +68,13 @@ def run_sensitivity(original: ScenarioResult, changes: dict[str, Any]) -> Sensit
     unchanged = {k: str(v) for k, (_, v) in flat.items() if k not in changed_names}
     delta = (new.estimated_total_stroops - original.estimated_total_stroops
              if new.estimated_total_stroops is not None and original.estimated_total_stroops is not None else None)
+    no_effect: list[str] = []
+    for c in changed:
+        alone_sp = ScenarioParameters.model_validate({**sp.model_dump(), **({c.name: changes[c.name]} if c.name in sp_changes else {})})
+        alone_cp = CostParameters.model_validate({**cp.model_dump(), **({c.name: changes[c.name]} if c.name in cp_changes else {})})
+        alone = evaluate_scenario(original.observations, alone_sp, alone_cp, original.data_coverage)
+        if alone.estimated_total_stroops == original.estimated_total_stroops:
+            no_effect.append(c.name)
     notes = ["Same observations, data coverage and scenario version; only the listed parameters differ.",
              "A parameter variation does not validate a different attack scenario or the plan's feasibility."]
     if not changed:
@@ -76,4 +84,4 @@ def run_sensitivity(original: ScenarioResult, changes: dict[str, Any]) -> Sensit
     return SensitivityResult(scenario=original.scenario, scenario_version=original.scenario_version,
                              data_coverage=original.data_coverage.value,
                              original_total_stroops=original.estimated_total_stroops, new=new, delta_stroops=delta,
-                             changed=changed, unchanged=unchanged, observations_unchanged=True, notes=tuple(notes))
+                             changed=changed, unchanged=unchanged, observations_unchanged=True, no_effect=tuple(no_effect), notes=tuple(notes))
