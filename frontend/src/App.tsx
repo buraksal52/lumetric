@@ -6,6 +6,7 @@ import { ExampleCard } from "./components/ExampleCard";
 import { HeroInput } from "./components/HeroInput";
 import { ShareView } from "./components/ShareView";
 import { GlossaryPage } from "./components/GlossaryPage";
+import { SideBySideView } from "./components/SideBySideView";
 import { Report } from "./components/Report";
 import { StepCards } from "./components/StepCards";
 import { useAnalysisForm } from "./components/useAnalysisForm";
@@ -71,6 +72,8 @@ export function App() {
   if (share) return <ShareView key={share[1]} id={share[1]} />;
   const report = /^#\/analysis\/([\w-]+)(?:\/([\w-]+))?/.exec(hash);
   if (report) return <><div className="topbar"><Nav /></div><Report key={report[1]} id={report[1]} part={report[2]} /></>;
+  const sbs = /^#\/side-by-side\/([\w-]+)\/([\w-]+)/.exec(hash);
+  if (sbs) return <><div className="topbar"><Nav /></div><main className="page"><SideBySideView key={sbs[1] + sbs[2]} left={sbs[1]} right={sbs[2]} /></main></>;
   const gloss = /^#\/glossary(?:\/([\w-]+))?$/.exec(hash);
   if (gloss) return <><div className="topbar"><Nav /></div><main className="page"><GlossaryPage key={gloss[1] ?? ""} focus={gloss[1]} /></main></>;
   if (hash === "#/history") return <><div className="topbar"><Nav /></div><main className="page"><div className="section-head"><h2>Analysis history</h2><p>Each entry is its own snapshot. Nothing is merged or recalculated.</p></div><AnalysisHistory /></main></>;

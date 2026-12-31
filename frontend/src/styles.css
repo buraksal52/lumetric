@@ -305,3 +305,11 @@ tbody tr:hover, tr.picked { background: var(--tint); }
 /* Address mark (header, History, share view): a recognition aid. */
 .mark { fill: var(--text); flex: none; }
 .addr-cell { display: inline-flex; align-items: center; gap: 8px; }
+
+/* HACK-04: side by side */
+.sbs .hint.stack { display: block; }
+.sbs-table thead th { font-size: 13px; }
+.sbs-table tbody th { font: 600 13px var(--sans); color: var(--text); }
+.sbs-table th, .sbs-table td { vertical-align: top; }
+.sbs .badge.label { display: inline-block; margin-top: 4px; }
+.btn.disabled { opacity: .5; pointer-events: none; }

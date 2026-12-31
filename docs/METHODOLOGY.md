@@ -291,3 +291,15 @@ The drawing on the Payments tab has three layers that can be switched off one by
 
 Selecting a row shows the source links of the incoming payments and of the payments the target sent (the first 25). The page states that path payments, account merges, claimable balances and contract transfers are not drawn, and that an arrow does not say why money moved. The split of sent payments is `frontend/src/flowLayers.ts` (unit-tested).
 
+## 43. Two targets side by side (HACK-04)
+
+`POST /analyses/side-by-side` (`backend/app/core/side_by_side.py`, version 1.0) places two stored analyses next to each other. It is separate from `POST /analyses/compare`, which stays the period comparison for one address and still blocks different targets. The rules are returned with every answer and shown on the page.
+
+- **Blocking** (values are listed, no difference or ordering is stated): a failed side or one with no result; different network; different asset; different period length. Version 1 requires equal lengths because counts, volumes and estimates grow with the length; the start dates may differ (a warning).
+- **Blocking only the estimates:** different scenario or version, a missing estimate, different scenario or cost parameters (the differing parameters are listed), because a cost difference could then come from the assumptions instead of the targets.
+- **Warnings:** a different start of the period, partial or different data coverage, payments sent by the target collected on one side only, a data label on either side (for example synthetic or recorded data; it is shown with that side), the same address on both sides.
+- A direction ("higher", "lower", "equal") is stated only for a metric whose comparison is not blocked and only when both collections are complete; with a partial side the values are shown without an ordering.
+- Compared metrics: payments counted, distinct payer addresses, payment volume (observed) and the plan estimate (calculated under assumptions). Differences are descriptive and are not evidence about either account.
+
+The page is `#/side-by-side/{left}/{right}`, reached from the history page (tick two rows, "Side by side"). It reads the stored analyses and changes nothing.
+

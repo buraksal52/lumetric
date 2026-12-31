@@ -9,6 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Re
 
 from app.core.batch_comparison import build_batch_comparison
 from app.core.comparison import compare_records
+from app.core.side_by_side import build_side_by_side
 from app.core.confidence import derive_confidence
 from app.core.validation import build_validation
 from app.core.decision import DecisionError, build_decision
@@ -124,6 +125,16 @@ def batch_comparison(body: BatchBody, request: Request):
         return build_batch_comparison(recs)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@router.post("/side-by-side")
+def side_by_side(body: CompareBody, request: Request):
+    """HACK-04: two stored analyses (usually different targets) side by side, under written comparability rules. The period comparison is unchanged."""
+    repo = request.app.state.repo
+    left, right = repo.get(body.left_id), repo.get(body.right_id)
+    if left is None or right is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    return build_side_by_side(left, right)
 
 
 @router.post("/compare")

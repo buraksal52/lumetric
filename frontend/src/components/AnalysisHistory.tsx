@@ -33,8 +33,9 @@ export function AnalysisHistory() {
       {!!rows?.length && <>
         <div className="toolbar">
           <input aria-label="Filter by address" placeholder="Filter by address…" value={filter} onChange={(e) => setFilter(e.target.value)} />
-          <span className="hint">Tick two rows to compare them, or two or more to rank them by reward against estimate.</span>
+          <span className="hint">Tick two rows to compare one address over two periods, or to place two addresses side by side, or two or more to rank them by reward against estimate.</span>
           <button className="btn primary" disabled={picked.length !== 2} onClick={compare}>Compare ({picked.length}/2)</button>
+          <a className={`btn ${picked.length === 2 ? "" : "disabled"}`} aria-disabled={picked.length !== 2} href={picked.length === 2 ? `#/side-by-side/${picked[0]}/${picked[1]}` : undefined}>Side by side</a>
           <button className="btn" disabled={picked.length < 2} onClick={rank}>Rank selected ({picked.length})</button>
         </div>
         <div className="scroll">

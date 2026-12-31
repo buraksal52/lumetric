@@ -940,15 +940,15 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 
 ### HACK-04 — Two targets side by side
 
-- Status: TODO
+- Status: DONE
 - Priority: P0
 - Sprint: S20.4
 - Dependencies: HACK-03
 - Description: See S20.4 in SPRINTS.md. `compare_records` marks different targets as blocking, so it cannot serve this view; its behaviour stays unchanged.
-- Acceptance criteria: See S20.4.
-- Verification: See S20.4.
-- Result: —
-- Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
+- Acceptance criteria: Rules separate blocking differences from warnings and are shown; equal period length required in v1 (justified); different targets allowed; period comparison unchanged; synthetic or controlled data labelled on screen.
+- Verification: Backend tests for compatible, different period length, same length other date, different parameters, labels and same address, 404, unchanged period comparison, partial coverage; headless Chrome on a comparable and a blocked pair at 1440 and 390 px.
+- Result: `core/side_by_side.py`, `POST /analyses/side-by-side`, `SideBySideView.tsx`, route `#/side-by-side/{left}/{right}`, history button; rules in METHODOLOGY section 43. Run 2026-12-31: backend `pytest` 344 passed (7 new in `test_side_by_side.py`); frontend `tsc` ok, `npm test` 19 passed, build ok; `demo/scripts/ui_a4_check.mjs` 23 checks passed. The comparable pair was two live Testnet analyses of the 2026-12-28 DEMO-02 synthetic accounts (read from Horizon today, labelled synthetic on screen); the blocked pair paired one with the EXP-02 target (different period length).
+- Notes / blocker: Not checked in the browser: partial-coverage and different-parameter pairs (unit tests only); no Mainnet pair. The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
 
 ### HACK-05 — Assumption lab and Testnet validation card
 
@@ -1006,3 +1006,4 @@ All work is on `main`, which matched `origin/main` at commit `dded2bb` when Spri
 - 2026-12-31 (Sprint 20 planned; S20.1 done): the user accepted the Stage 0 review and seven decisions (recorded in SPRINTS.md, Sprint 20). HACK-01 completed (documents, main sentence, Estimate support); HACK-02..07 are TODO and each stage waits for the user's approval. Nothing committed.
 - 2026-12-31 (S20.2 done): HACK-02 completed (coverage summary on the overview, source path under each check). Nothing committed; HACK-03 waits for approval.
 - 2026-12-31 (S20.3 done): HACK-03 completed (layered flow view). The user then asked to continue through the remaining stages without waiting for approval at each one and allowed commits; stage commits are local, one push at the end.
+- 2026-12-31 (S20.4 done): HACK-04 completed (side-by-side endpoint and page).

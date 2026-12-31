@@ -167,6 +167,19 @@ export type Sensitivity = {
   changed: { name: string; before: string; after: string }[];
   new: Scenario;
 };
+export type SideSummary = {
+  id: string; status: Status; network: string; target: string; asset: string; label: string | null; start: string; end: string; period_seconds: number;
+  coverage: string | null; outgoing_collected: string | null; scenario: string | null; scenario_status: string | null;
+  payment_count: number | null; distinct_payers: number | null; volume_stroops: number | null; estimated_total_stroops: number | null;
+};
+export type SideBySide = {
+  version: string; left: SideSummary; right: SideSummary; observations_comparable: boolean; estimates_comparable: boolean;
+  issues: { code: string; severity: "blocking" | "blocking_estimates" | "warning"; message: string }[];
+  parameter_differences: { name: string; left: string | null; right: string | null }[];
+  metrics: { key: string; title: string; kind: string; left: number | null; right: number | null; comparable: boolean; delta: number | null;
+    direction: "equal" | "left_higher" | "right_higher" | null; why_not: string | null }[];
+  rules: { code: string; effect: string; text: string }[]; limits: string[]; note: string;
+};
 export type Comparison = {
   left: { id: string; status: Status; start: string; end: string };
   right: { id: string; status: Status; start: string; end: string };
@@ -227,5 +240,6 @@ export const api = {
   batch: (analysis_ids: string[]) => post<Batch>("/analyses/batch-comparison", { analysis_ids }),
   profiles: (id: string) => request<Profiles>(`/analyses/${encodeURIComponent(id)}/profiles`),
   glossary: () => request<Glossary>("/glossary"),
+  sideBySide: (left_id: string, right_id: string) => post<SideBySide>("/analyses/side-by-side", { left_id, right_id }),
   compare: (left_id: string, right_id: string) => post<Comparison>("/analyses/compare", { left_id, right_id }),
 };
