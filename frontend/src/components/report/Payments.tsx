@@ -6,14 +6,16 @@ import { FlowGraph } from "../FlowGraph";
 import { ContractTransfersPanel } from "../ContractTransfersPanel";
 import { OutgoingPanel } from "../OutgoingPanel";
 import { RelationshipSummary } from "../RelationshipSummary";
+import { SourcePath } from "./SourcePath";
 import { Fold, Loading, Section, useChecks } from "./ui";
 
-function Check({ item }: { item: Item }) {
+function Check({ item, partial }: { item: Item; partial: boolean }) {
   return (
     <li>
       <h3>{item.title}{item.flagged && <span className="badge2">worth a look</span>}</h3>
       <p>{item.sentence}</p>
       {item.rule && <p className="hint">{item.rule}</p>}
+      {item.state !== "no_data" && <SourcePath evidence={item.evidence} rule={item.rule} title={item.title} sentence={item.sentence} refs={item.refs} partial={partial} />}
     </li>
   );
 }
@@ -27,14 +29,15 @@ function Checks({ id }: { id: string }) {
   const noData = items.filter((i) => i.state === "no_data");
   if (!items.length) return <p>No findings: there are no counted payments to describe.</p>;
   const note = findings.data.coverage_note;
+  const partial = findings.data.coverage !== "complete";
   return (
     <>
       {note && <p className="note warn">{plain(note)}</p>}
       <p className="hint">A shared creator, fee payer or regular timing does not by itself show common control. An address is not necessarily a person.</p>
-      {present.length ? <ul className="plainlist">{present.map((i) => <Check key={i.key} item={i} />)}</ul> : <p>No pattern was seen.</p>}
+      {present.length ? <ul className="plainlist">{present.map((i) => <Check key={i.key} item={i} partial={partial} />)}</ul> : <p>No pattern was seen.</p>}
       <div className="folds">
-        {notSeen.length > 0 && <Fold summary={`Not seen (${notSeen.length})`}><ul className="plainlist">{notSeen.map((i) => <Check key={i.key} item={i} />)}</ul></Fold>}
-        {noData.length > 0 && <Fold summary={`Too little data to tell (${noData.length})`}><ul className="plainlist">{noData.map((i) => <Check key={i.key} item={i} />)}</ul></Fold>}
+        {notSeen.length > 0 && <Fold summary={`Not seen (${notSeen.length})`}><ul className="plainlist">{notSeen.map((i) => <Check key={i.key} item={i} partial={partial} />)}</ul></Fold>}
+        {noData.length > 0 && <Fold summary={`Too little data to tell (${noData.length})`}><ul className="plainlist">{noData.map((i) => <Check key={i.key} item={i} partial={partial} />)}</ul></Fold>}
         <Fold summary="Technical details">
           <ul className="list">{items.map((i) => <li key={i.key}><b>{i.title}</b><br />{i.raw.join(" ")}<br /><span className="mono">Based on: {i.evidence.join(", ")}</span></li>)}</ul>
           <p>{findings.data.thresholds.note} {signals.data.thresholds.note} Findings version {findings.data.version}, signals version {signals.data.version}.</p>

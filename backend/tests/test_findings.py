@@ -83,7 +83,7 @@ def test_cap_order_and_record_of_thresholds():
     flags = [f["flagged"] for f in r["findings"]]
     assert flags == sorted(flags, reverse=True)           # flagged first
     assert sum(flags) >= MAX_FINDINGS and all(f["visible_by_default"] for f in r["findings"] if f["flagged"])   # no flagged finding is ever hidden
-    assert r["version"] == "2.0" and r["default_limit"] == MAX_FINDINGS and r["categories"] == list(CATEGORIES)
+    assert r["version"] == "2.1" and r["default_limit"] == MAX_FINDINGS and r["categories"] == list(CATEGORIES)
     assert all(f["category"] in CATEGORIES for f in r["findings"]) and r["thresholds"]["high_top_payer_share"] == THRESHOLDS["high_top_payer_share"] and "policy choices" in r["thresholds"]["note"]
     assert any("not a fraud verdict" in l for l in r["limits"])
 
@@ -118,7 +118,7 @@ def test_api_endpoint_and_evidence():
     r = c.get(f"/analyses/{aid}/findings")
     assert r.status_code == 200 and r.json()["analysis_id"] == aid and len(r.json()["findings"]) >= 3
     ev = c.get(f"/analyses/{aid}/evidence").json()
-    assert ev["key_findings"] == {k: v for k, v in r.json().items() if k != "analysis_id"} and ev["versions"]["findings"] == "2.0" and verify_evidence(ev)
+    assert ev["key_findings"] == {k: v for k, v in r.json().items() if k != "analysis_id"} and ev["versions"]["findings"] == "2.1" and verify_evidence(ev)
     assert c.get("/analyses/nope/findings").status_code == 404
 
 

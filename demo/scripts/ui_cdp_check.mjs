@@ -44,7 +44,7 @@ try {
     const bad=[];for(const e of document.querySelectorAll('.report *, nav *')){if(!e.offsetParent||e.disabled||![...e.childNodes].some((c)=>c.nodeType===3&&c.textContent.trim()))continue;
     const s=getComputedStyle(e),a=lum(s.color),b=lum(bg(e)),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),large=parseFloat(s.fontSize)>=24||(parseFloat(s.fontSize)>=18.66&&+s.fontWeight>=700);
     if(r<(large?3:4.5))bad.push(e.textContent.slice(0,30)+' '+r.toFixed(2))}return bad})()`;
-  const EXPECT = { complete: "would cost about", partial: "Incomplete.", noestimate: "No cost estimate yet", zero: "No payments to imitate were found", one: "would cost about", many: "would cost about" };
+  const EXPECT = { complete: "could be reproduced for about", partial: "Incomplete.", noestimate: "No cost estimate yet", zero: "No payments to model were found", one: "could be reproduced for about", many: "could be reproduced for about" };
 
   for (const [name, id] of Object.entries(ids)) {
     console.log(`\n== ${name}`);

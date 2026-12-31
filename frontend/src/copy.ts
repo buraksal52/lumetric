@@ -1,5 +1,5 @@
 // Plain-language text for the result page, generated from API values. Nothing here changes a calculation.
-import type { Confidence, Finding, Findings, Signal, Signals } from "./api/client.ts";
+import type { Confidence, Finding, Findings, Signal, Signals, SourceRefs } from "./api/client.ts";
 import { short, units } from "./format.ts";
 
 const STROOPS = 10_000_000n;
@@ -85,7 +85,7 @@ const stamp = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC`;
 export type ItemState = "present" | "not_seen" | "no_data";
 export type Item = {
   key: string; state: ItemState; flagged: boolean; title: string; sentence: string; rule: string | null;
-  category: string | null; glossary: string | null; raw: string[]; evidence: string[];
+  category: string | null; glossary: string | null; raw: string[]; evidence: string[]; refs: SourceRefs | null;
 };
 
 const KEY: Record<string, string> = {
@@ -191,6 +191,11 @@ function ruleFor(id: string, v: Record<string, unknown>, ft: Record<string, stri
   }
 }
 
+const REF_RANK = { direct: 2, all_inputs: 1, none: 0 } as const;
+/** Of two source lists for the same check, keep the one that names records; never mix their items. */
+const bestRefs = (a: SourceRefs | null, b: SourceRefs | null): SourceRefs | null =>
+  !a ? b : !b ? a : REF_RANK[b.basis] > REF_RANK[a.basis] ? b : a;
+
 /** Findings and structural signals as one list without duplicates, in the findings' order (flagged first). */
 export function mergeChecks(findings: Findings | null, signals: Signals | null): Item[] {
   const ft = findings?.thresholds ?? {}, st = signals?.thresholds ?? {};
@@ -210,13 +215,14 @@ export function mergeChecks(findings: Findings | null, signals: Signals | null):
     const prev = items.get(key);
     const next = {
       key, state, flagged, ...d, rule: state === "no_data" ? null : ruleFor(src.id, values, ft, st), category, glossary: src.glossary,
-      raw: [src.text], evidence: src.evidence, rank,
+      raw: [src.text], evidence: src.evidence, refs: src.refs ?? null, rank,
     };
     if (!prev) { items.set(key, next); return; }
     const best = rank > prev.rank ? next : prev;
     items.set(key, {
       ...best, flagged: prev.flagged || flagged, category: prev.category ?? category,
       raw: [...prev.raw, src.text], evidence: [...new Set([...prev.evidence, ...src.evidence])],
+      refs: bestRefs(prev.refs, src.refs ?? null),
     });
   };
 
@@ -230,7 +236,11 @@ export function mergeChecks(findings: Findings | null, signals: Signals | null):
   return [...items.values()].map(({ rank: _, ...item }) => item);
 }
 
-/** One line saying why the confidence level is what it is. */
+/** Display names of the stored levels. The API keeps High / Medium / Low; older stored evidence has no `support` field. */
+export const SUPPORT = { High: "Strong", Medium: "Moderate", Low: "Limited" } as const;
+export const supportOf = (c: { label: "High" | "Medium" | "Low"; support?: string }): string => c.support ?? SUPPORT[c.label];
+
+/** One line saying why the estimate support is what it is. */
 export function confidenceReason(c: Confidence, assumedCount: number): string {
   const short: Record<string, string> = {
     no_scenario: "there is no estimate", estimate_missing: "there is no estimate", scenario_not_complete: "the plan result is incomplete",

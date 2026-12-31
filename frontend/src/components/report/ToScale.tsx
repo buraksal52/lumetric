@@ -74,7 +74,7 @@ export function ToScale({ rec, cost, reward }: { rec: Analysis; cost: number | n
       </g>
     </g>
   );
-  const summary = `${count(ops.length, "payment")}, ${volumeText}.${cost !== null && rate !== null ? ` Estimated cost to imitate: ${xlm(cost)}.` : ""}${reward && rate !== null ? ` Reward: ${reward.label}.` : ""} Circle areas are drawn to scale.`;
+  const summary = `${count(ops.length, "payment")}, ${volumeText}.${cost !== null && rate !== null ? ` Estimated cost under the plan: ${xlm(cost)}.` : ""}${reward && rate !== null ? ` Reward: ${reward.label}.` : ""} Circle areas are drawn to scale.`;
 
   return (
     <figure className={`toscale ${first ? "enter" : ""}`}>
@@ -94,7 +94,7 @@ export function ToScale({ rec, cost, reward }: { rec: Analysis; cost: number | n
         <g className="label" style={{ transform: `translate(${at.cluster.x}px, ${H + 18}px)` }}>
           <text textAnchor="middle">{volumeText.replace(" moved", "")}</text><text textAnchor="middle" y="17" className="sub">moved</text>
         </g>
-        {at.cost && single(at.cost, "cost-dot", roundXlm(cost!), "to imitate")}
+        {at.cost && single(at.cost, "cost-dot", roundXlm(cost!), "plan estimate")}
         {at.reward && single(at.reward, "reward-ring", reward!.label, "reward")}
       </svg>
       <figcaption>

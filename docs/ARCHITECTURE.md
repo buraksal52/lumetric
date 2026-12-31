@@ -1,6 +1,6 @@
 # Lumetric — Technical Architecture
 
-Status: Design document. Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. Sprint 2 added the scenario engine as library code. Sprint 3 added the API (create/status/list, SQLite history, evidence with canonical hash, comparison, questions), tested with fixtures and live Testnet runs. Sprint 4 added the sensitivity endpoint and the dashboard. The reward-gate contract (campaign, attest, claim, refund) and a Python client exist (Testnet only). Per-task status, including endpoints added later, is in `BACKLOG.md`.
+Status: Design document, kept in step with the code (repository layout regenerated 2026-12-31). Sprints 0–1 verified parts of it on Stellar Testnet (see `DISCOVERY.md` and `BACKLOG.md`): payment collection, activity metrics, funder/fee-payer lookup, Python–Soroban call path. Sprint 2 added the scenario engine as library code. Sprint 3 added the API (create/status/list, SQLite history, evidence with canonical hash, comparison, questions), tested with fixtures and live Testnet runs. Sprint 4 added the sensitivity endpoint and the dashboard. The reward-gate contract (campaign, attest, claim, refund) and a Python client exist (Testnet only). Per-task status, including endpoints added later, is in `BACKLOG.md`.
 
 ## 1. Purpose and scope
 
@@ -89,77 +89,33 @@ An optional example policy rejects a claim when reward exceeds the selected scen
 
 ```text
 lumetric/
-├── README.md
-├── .gitignore
-├── .env.example
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── METHODOLOGY.md
-│   └── DEMO.md
+├── README.md, AGENTS.md, CLAUDE.md, .env.example, .gitignore
+├── docs/                 ARCHITECTURE, METHODOLOGY, ROADMAP, SPRINTS, BACKLOG, DISCOVERY, EXPERIMENT, DEMO, DESIGN_OUTGOING_PAYMENTS
 ├── backend/
 │   ├── pyproject.toml
 │   ├── app/
 │   │   ├── main.py
-│   │   ├── config.py
-│   │   ├── api/
-│   │   │   ├── analyses.py
-│   │   │   └── comparisons.py
-│   │   ├── schemas/
-│   │   │   ├── analysis.py
-│   │   │   └── report.py
-│   │   ├── stellar/
-│   │   │   ├── horizon_client.py
-│   │   │   └── contract_client.py
-│   │   ├── core/
-│   │   │   ├── activity.py
-│   │   │   ├── relationships.py
-│   │   │   ├── scenarios/
-│   │   │   │   └── controlled_target.py
-│   │   │   ├── costs.py
-│   │   │   ├── sensitivity.py
-│   │   │   ├── questions.py
-│   │   │   └── evidence.py
-│   │   ├── services/
-│   │   │   └── analysis_service.py
-│   │   └── storage/
-│   │       └── repository.py
-│   └── tests/
-│       ├── test_activity.py
-│       ├── test_scenario.py
-│       ├── test_relationships.py
-│       └── test_api.py
+│   │   ├── api/   analyses.py, campaigns.py
+│   │   ├── schemas/   analysis.py, api.py
+│   │   ├── stellar/   contract_client.py, horizon_client.py, network_params.py, sac_transfers.py
+│   │   ├── core/   activity.py, batch_comparison.py, collector.py, comparison.py, confidence.py, contract_transfers.py, costs.py, coverage.py, decision.py, evidence.py, findings.py, flow.py, glossary.py, montecarlo.py, normalization.py, outgoing.py, plan_comparison.py, player.py, profiles.py, questions.py, refs.py, relationships.py, sensitivity.py, signals.py, testnet_validation.json, trace.py, validation.py
+│   │   ├── core/scenarios/   controlled_target.py, new_account.py, result.py, sponsored_fee.py, third_party_target.py
+│   │   ├── services/   analysis_service.py, plan_comparison_service.py
+│   │   ├── storage/   repository.py, sqlite_repository.py
+│   └── tests/   one test_*.py module per area, fixtures/ (real Testnet records)
 ├── frontend/
-│   ├── package.json
-│   ├── index.html
-│   └── src/
-│       ├── main.tsx
-│       ├── App.tsx
-│       ├── api/client.ts
-│       ├── components/
-│       │   ├── ActivityOverview.tsx
-│       │   ├── FlowGraph.tsx
-│       │   ├── RelationshipSummary.tsx
-│       │   ├── ActivityTimeline.tsx
-│       │   ├── DataQualityPanel.tsx
-│       │   ├── SensitivityPanel.tsx
-│       │   ├── DecisionCard.tsx, FindingsPanel.tsx, ConfidencePanel.tsx, ProfilesPanel.tsx, MonteCarloPanel.tsx, ContractTransfersPanel.tsx
-│       │   ├── CoveragePanel.tsx, TracePanel.tsx, PlayerPanel.tsx, PlanComparisonPanel.tsx
-│       │   ├── NetworkParametersPanel.tsx, TestnetValidationPanel.tsx, ShareView.tsx, Help.tsx
-│       │   ├── FollowUpQuestions.tsx
-│       │   └── AnalysisHistory.tsx
-│       └── styles.css
-├── contracts/
-│   └── reward_gate/
-│       ├── Cargo.toml
-│       └── src/
-│           ├── lib.rs
-│           └── test.rs
-└── demo/
-    ├── fixtures/
-    └── scripts/
+│   ├── package.json, vite.config.ts, tsconfig.json
+│   ├── src/
+│   │   ├── App.tsx, main.tsx, copy.ts, format.ts, scale.ts, player.ts, glossaryView.ts, example.ts, styles.css, report.css
+│   │   ├── api/client.ts
+│   │   ├── components/   ActivityTimeline.tsx, AddressMark.tsx, AnalysisForm.tsx, AnalysisHistory.tsx, ContractTransfersPanel.tsx, CoveragePanel.tsx, DecisionCard.tsx, DotMotif.tsx, ExampleCard.tsx, FlowGraph.tsx, FollowUpQuestions.tsx, GlossaryPage.tsx, Help.tsx, HeroInput.tsx, MonteCarloPanel.tsx, NetworkParametersPanel.tsx, NormalizationPanel.tsx, OutgoingPanel.tsx, PlanComparisonPanel.tsx, PlayerPanel.tsx, ProfilesPanel.tsx, RelationshipSummary.tsx, Report.tsx, SensitivityPanel.tsx, ShareView.tsx, StepCards.tsx, TestnetValidationPanel.tsx, TracePanel.tsx, motion.tsx
+│   │   └── components/report/   Assumption.tsx, Cost.tsx, Evidence.tsx, Overview.tsx, Payments.tsx, ReportHeader.tsx, ToScale.tsx, drawings.tsx, ui.tsx   (the four result tabs: Overview, Payments, Cost, Evidence)
+│   └── tests/   copy.test.ts, format.test.ts, glossary.test.ts, player.test.ts, scale.test.ts
+├── contracts/reward_gate/   Soroban contract (lib.rs, test.rs)
+└── demo/   scripts/ (discovery, experiment, demo and browser-check scripts), records/, experiments/, fixtures/, screens/
 ```
 
-This is a proposed responsibility map; not every file needs to be created immediately or empty. Additional framework/tooling files may be required after verification. The original `PROJE.md` remains separate.
+This listing was regenerated from the repository on 2026-12-31 (file names only; responsibilities are described in the sections of this document). It replaces the earlier proposed map, which no longer matched the code.
 
 ## 11. Suggested implementation sequence
 

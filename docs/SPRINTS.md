@@ -905,6 +905,94 @@ Each subsprint targets one observable outcome. BACKLOG.md is the single source f
 
 **Scope boundary:** Implement only this outcome and directly required connections; do not mark other subsprints complete. Record status and notes in `DATA-10`. Stop after the stage and wait for the user's approval; no commit or push.
 
+## Sprint 20 — Hackathon preparation (staged, user-approved plan of 2026-12-31)
+
+The user accepted the Stage 0 review and works stage by stage: stop after each stage, report, and wait for approval; no commit, push or pull request unless the user says so. Decisions recorded on 2026-12-31: (1) Monte Carlo stays under "Advanced" with a neutral name, no further modelling; (2) DEMO-02 is regenerated after S20.4 on today's Testnet with new accounts, and the 2026-12-28 records are kept as a dated archive; (3) side-by-side comparison is a separate endpoint and the period comparison is not changed; (4) the Soroban flow is explained and linked to recorded Testnet transactions, never triggered from the browser, and nothing is presented as live unless it was checked; (5) recorded demo data may be imported, with the original evidence file and hash kept as is and any recomputed output stored and labelled as derived; (6) small edits in the UI-07/UI-08 files are allowed; (7) the confidence label is shown as Estimate support: Strong / Moderate / Limited, rule-based. Also: assumed return arrows in the flow must come from real plan data; SAC transfers are judged from the current code; a source link is attached to a finding only when it supports that finding; test counts are written only when run, earlier results as dated records.
+
+### S20.1 — Documents, main sentence and estimate support (HACK-01)
+
+**Goal and tasks:** Make the documents agree with the code and the Testnet records; state the main result as a selected-metrics, hypothetical-plan estimate; show the confidence label as Estimate support with its limits; update the glossary.
+
+**Dependencies:** none
+
+**Acceptance criteria:** The first lines of METHODOLOGY match the executed Testnet records and their limits; the overview sentence names the plan, the selected metrics and the amount and says it is not evidence of what happened and not a minimum; the label is called Estimate support (Strong / Moderate / Limited), is described as rule-based and is not described as a probability or guarantee; stored codes and the endpoint are unchanged; the glossary entry is updated with a version bump.
+
+**Verification:** Backend and frontend tests, type check and build; headless Chrome on the overview, evidence tab and share view at 1440 and 390 px.
+
+**Scope boundary:** Implement only this outcome; do not mark other subsprints complete. Record status in `HACK-01`.
+
+### S20.2 — Coverage summary and finding-to-evidence path (HACK-02)
+
+**Goal and tasks:** A short "what this analysis covers" view (network, address, period, asset, supported and unsupported operation types, pagination limits, partial or unknown data, source) and, per finding, a path observation → data used → calculation or assumption → limits → source transactions, with a source link only where it supports the finding.
+
+**Dependencies:** S20.1
+
+**Acceptance criteria:** Observed, calculated and assumed items are visibly separate; unreachable or missing sources are stated; a finding with no direct source link shows the general source field and the limitation.
+
+**Verification:** Browser check on complete, partial, zero-payment and fee-unknown results.
+
+**Scope boundary:** Implement only this outcome. Record status in `HACK-02`.
+
+### S20.3 — Layered flow view tied to the plan (HACK-03)
+
+**Goal and tasks:** Extend the flow view with observed incoming payments, an observed layer of supported payments sent by the target, and assumed plan steps drawn differently and linked to the step player; aggregate beyond the shown limit; remove decorative arrows that real plan data does not support.
+
+**Dependencies:** S20.2 (shared source-link component)
+
+**Acceptance criteria:** Every drawn relationship comes from stored observations or from a plan step; clicking an observed item opens its source links, clicking an assumed item names the assumption; layers can be switched off; limits and unsupported outgoing types are stated; keyboard use, reduced motion and 390 px work.
+
+**Verification:** Unit tests on the layer data; browser check including keyboard and reduced motion.
+
+**Scope boundary:** Implement only this outcome. Record status in `HACK-03`.
+
+### S20.4 — Two targets side by side (HACK-04)
+
+**Goal and tasks:** `POST /analyses/side-by-side` with written comparability rules and a side-by-side screen that opens the detailed reports.
+
+**Dependencies:** S20.3
+
+**Acceptance criteria:** The rules separate blocking differences from warnings and are shown to the user; the same period length is required in the first version because per-period totals of different lengths are not like for like; different targets are allowed; the period comparison is unchanged; synthetic or controlled Testnet data is labelled on screen.
+
+**Verification:** Backend tests for compatible, different asset, different network, different period length and different scenario or parameters; browser check.
+
+**Scope boundary:** Implement only this outcome. Record status in `HACK-04`.
+
+### S20.5 — Assumption lab and Testnet validation card (HACK-05)
+
+**Goal and tasks:** Before/after stacked cost bars with changed and unchanged inputs and the source of units and conversion rates, shown only for scenarios that support it; a card for the recorded Testnet runs (expected against observed, what cannot be observed, links, what is covered) that separates the recorded run from anything verified live today; rename the Monte Carlo panel neutrally and place it under Advanced.
+
+**Dependencies:** S20.1
+
+**Acceptance criteria:** A what-if does not change the saved analysis or the evidence hash; every control changes the result or is reported as having no effect for that scenario; missing inputs give no result; the recorded and live checks are not mixed.
+
+**Verification:** Backend test that each control is effective or inert; evidence hash before and after a what-if; browser checks.
+
+**Scope boundary:** Implement only this outcome. Record status in `HACK-05`.
+
+### S20.6 — Next steps after the decision card and the Soroban explanation (HACK-06)
+
+**Goal and tasks:** Show what the user can do next (ask for more information, inspect sources, try other assumptions, hand over for manual review) and explain the optional Soroban flow: off-chain analysis, single attestor, on-chain policy; Testnet only; recorded transaction links; no browser-triggered attestation; no claim that the contract verifies history or the calculation; a warning about false positives.
+
+**Dependencies:** S20.2, S20.5
+
+**Acceptance criteria:** Trust model and Testnet/Mainnet status are explicit; recorded transactions are labelled as recorded; nothing says the contract or the links were checked live unless they were.
+
+**Verification:** Browser check; read-only Horizon check of the linked transactions, recorded with its date.
+
+**Scope boundary:** Contract logic is not changed. Record status in `HACK-06`.
+
+### S20.7 — Demo resilience and delivery (HACK-07)
+
+**Goal and tasks:** Regenerate DEMO-02 (archive the old records), a recorded-data import for offline use that keeps original evidence and hashes and labels recomputed output as derived, updated screenshots, GIF and scripts, README steps for judges, Testnet-reset rebuild steps and a short narration.
+
+**Dependencies:** S20.1 to S20.6
+
+**Acceptance criteria:** Live and recorded data are never presented alike; hash differences are explained on screen; partial and no-estimate cases are explained; failed Testnet access or friendbot is reported.
+
+**Verification:** Fresh-clone style run of the README steps, browser checks on the demo flow, recomputation of the recorded hashes.
+
+**Scope boundary:** Implement only this outcome. Record status in `HACK-07`.
+
 ## Agent task template
 
 Implement [subsprint] in `SPRINTS.md`. First read README, architecture, methodology, and [backlog ID]; preserve existing changes. Stay within this subsprint. Verify acceptance criteria and update the BACKLOG item with evidence and limitations. Report changed files, actual verification, and remaining blockers.

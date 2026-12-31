@@ -8,7 +8,7 @@ Follows the backend only; no dashboard is needed. Everything here is Stellar **T
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install fastapi uvicorn httpx pydantic stellar-sdk pytest
-python -m pytest -q                                  # 152 passed in the fresh-venv check
+python -m pytest -q                                  # 152 passed in the fresh-venv check of 2026-12-28; the suite has grown since (327 passed on 2026-12-31, current checkout)
 DATABASE_URL=sqlite:///./demo.db uvicorn app.main:app --port 8077
 ```
 
@@ -65,6 +65,8 @@ Not part of the analysis above. The reward-gate contract (campaign with deposit,
 
 # Dashboard demo (DEMO-UI)
 
+> **Outdated in part (noted 2026-12-31).** This section, its flow below and `demo/screens/01-03-*.png` were recorded on 2026-12-28 against the earlier single-page report. The result page is now four tabs (UI-07, UI-08) with new wording (the main sentence and "Estimate support"). The screenshots, the GIF `demo02-two-targets.gif` and the scripts `ui_states_check.mjs`, `ui_mainnet_check.mjs` and `demo02_record.mjs` have not been redone yet; they are scheduled in HACK-07. The recorded facts (target, period, estimate, hashes, operation links) are unchanged.
+
 The dashboard is the React app in `frontend/` (UI-01..05 from the dashboard track, plus the coverage, trace, plan-step and plan-comparison panels added in COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI, deliberately plain styling). Recorded 2026-12-27 UTC evening against the real API and real Testnet data (the same controlled target as above, period 2026-12-27T22:00Z–22:50Z).
 
 ## Run
@@ -91,7 +93,7 @@ Screens: `demo/screens/01-new-analysis.png`, `02-report.png`, `03-history.png`. 
 
 ## What was verified
 
-- `npm test` 5 passed, `npm run build` (tsc + vite) succeeded.
+- `npm test` 5 passed, `npm run build` (tsc + vite) succeeded (record of 2026-12-28; the dashboard was restructured afterwards, see the note at the top of this section).
 - `demo/scripts/ui_cdp_check.mjs` drove headless Chrome (DevTools Protocol, Chrome on this Mac) against the running backend and Vite dev server: 14 checks passed (report loaded with data; coverage, trace and player panels show the expected values; Previous disabled on step 1; three Next clicks reach step 4 of 4 with "Operations so far: 10 of 10" and Next disabled; plan-comparison form filled through the page and submitted; table shows controlled_target, new_account, third_party_target; sponsored row listed as not compared; lowest-among-compared wording present).
 - `demo/scripts/ui_render_check.tsx` rendered the panels' view components with real API data (7 checks).
 - Screenshots were opened and inspected.

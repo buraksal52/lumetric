@@ -85,7 +85,7 @@ def test_dashboard_metric_keys_all_have_entries():
 def test_glossary_endpoint_and_evidence_embedding():
     c, aid = run()
     g = c.get("/glossary").json()
-    assert g == build_glossary() and g["version"] == GLOSSARY_VERSION == "2.3" and set(g["groups"]) == set(GROUPS)
+    assert g == build_glossary() and g["version"] == GLOSSARY_VERSION == "2.4" and set(g["groups"]) == set(GROUPS)
     ev = c.get(f"/analyses/{aid}/evidence").json()
     assert ev["glossary"] == g and ev["versions"]["glossary"] == GLOSSARY_VERSION and verify_evidence(ev)
 

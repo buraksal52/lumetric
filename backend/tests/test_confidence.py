@@ -39,6 +39,7 @@ def label(r):
 def test_label_table(kw, expected, code):
     out = derive_confidence(res(**kw))
     assert out["label"] == expected, out
+    assert out["support"] == {"High": "Strong", "Medium": "Moderate", "Low": "Limited"}[expected]   # display name of the same level
     codes = [r["code"] for r in out["reasons"]]
     if code:
         assert code in codes
@@ -64,9 +65,9 @@ def test_no_scenario_or_no_result():
 
 def test_output_records_rules_factors_statement_and_has_no_floats():
     out = derive_confidence(res(other=None, conversion={"origin": "manual"}))
-    assert out["version"] == "1.1" and out["rules"]["assumed_parameters_for_low"] == 4 and out["statement"] == STATEMENT
+    assert out["version"] == "1.2" and out["rules"]["assumed_parameters_for_low"] == 4 and out["statement"] == STATEMENT
     assert out["factors"]["assumed_parameters"] == ["other_nonrecoverable", "conversion_rate"] and out["factors"]["conversion_origin"] == "manual"
-    assert "not the probability of fraud" in out["statement"]
+    assert "not a probability of fraud" in out["statement"]
     json.dumps(out, allow_nan=False)
     assert not any(isinstance(v, float) for v in json.loads(json.dumps(out)).values())
 
@@ -76,5 +77,10 @@ def test_api_and_evidence():
     r = c.get(f"/analyses/{aid}/confidence")
     assert r.status_code == 200 and r.json()["label"] in LEVELS and r.json()["analysis_id"] == aid
     ev = c.get(f"/analyses/{aid}/evidence").json()
-    assert ev["confidence"] == {k: v for k, v in r.json().items() if k != "analysis_id"} and ev["versions"]["confidence"] == "1.1" and verify_evidence(ev)
+    assert ev["confidence"] == {k: v for k, v in r.json().items() if k != "analysis_id"} and ev["versions"]["confidence"] == "1.2" and verify_evidence(ev)
     assert c.get("/analyses/nope/confidence").status_code == 404
+
+
+def test_statement_says_what_the_label_is_not():
+    for phrase in ("rule-based", "not a probability of fraud", "not a statistical confidence level", "not a guarantee"):
+        assert phrase in STATEMENT

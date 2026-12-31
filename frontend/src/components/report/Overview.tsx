@@ -1,6 +1,7 @@
+import { Covers } from "./Covers";
 import { useState } from "react";
 import { api, type Analysis, type Result } from "../../api/client";
-import { confidenceReason, count, label, mergeChecks, plain, roundXlm, addresses } from "../../copy";
+import { confidenceReason, count, label, mergeChecks, plain, roundXlm, addresses, supportOf } from "../../copy";
 import { assetLabel, units } from "../../format";
 import { DecisionCard } from "../DecisionCard";
 import { useTween } from "../motion";
@@ -12,12 +13,13 @@ import { Fold, Loading, Section, useChecks, useLoad } from "./ui";
 /** Below this many payments the page says the sample is small. A display choice, not part of any calculation. */
 const SMALL_SAMPLE = 10;
 
-export function ConfidenceDots({ level }: { level: "High" | "Medium" | "Low" }) {
+/** Estimate support: a rule-based label (stored as High / Medium / Low). Dots are a count of how many support rules held, not a score. */
+export function SupportDots({ level, name }: { level: "High" | "Medium" | "Low"; name: string }) {
   const n = level === "High" ? 3 : level === "Medium" ? 2 : 1;
   return (
     <span className="cdots">
       <svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true">{[0, 1, 2].map((i) => <circle key={i} cx={5 + i * 12} cy="5" r="4" className={i < n ? "full" : ""} />)}</svg>
-      {level} confidence
+      Estimate support: {name}
     </span>
   );
 }
@@ -34,7 +36,7 @@ function Answer({ rec, unit, scenario, onScenario, reward }: {
 
   let headline;
   if (act && act.payment_count === 0) {
-    headline = <><h2 className="answer">No payments to imitate were found</h2><p>{partial ? "Collection was incomplete, so this does not show there were none." : "No payment in this asset reached the address in this period."}</p></>;
+    headline = <><h2 className="answer">No payments to model were found</h2><p>{partial ? "Collection was incomplete, so this does not show there were none." : "No payment in this asset reached the address in this period."}</p></>;
   } else if (estimate === null) {
     headline = (
       <>
@@ -46,10 +48,11 @@ function Answer({ rec, unit, scenario, onScenario, reward }: {
   } else {
     headline = (
       <>
-        <h2 className="answer">Imitating this activity would cost about <em>{roundXlm(tweened)}</em></h2>
+        <h2 className="answer"><span className="lede">Under this hypothetical plan, the selected payment metrics could be reproduced for about</span> <em>{roundXlm(tweened)}</em></h2>
         {sc?.scenario === "controlled_target"
           ? <Assumption rec={rec} scenario={scenario} onScenario={onScenario} />
           : sc?.assumptions[0] && <p className="assumption">{plain(sc.assumptions[0].statement)}</p>}
+        <p className="scope">A model estimate for one stated plan. It is not evidence of how the observed payments were made, and not the lowest possible cost.</p>
       </>
     );
   }
@@ -64,7 +67,7 @@ function Answer({ rec, unit, scenario, onScenario, reward }: {
               {act.payment_count < SMALL_SAMPLE && <strong> The sample is small, so patterns may be chance.</strong>}</p>
           )}
           {confidence && act?.payment_count !== 0 && (
-            <p className="conf-line"><ConfidenceDots level={confidence.label} /> {confidenceReason(confidence, assumed)} <a href={`#/analysis/${rec.id}/confidence`}>See evidence</a></p>
+            <p className="conf-line"><SupportDots level={confidence.label} name={supportOf(confidence)} /> <span className="rule-note">(rule-based, not a probability or a guarantee)</span> {confidenceReason(confidence, assumed)} <a href={`#/analysis/${rec.id}/confidence`}>How this is set</a></p>
           )}
         </div>
         {rec.result && rec.status !== "failed" && <ToScale rec={rec} cost={estimate} reward={reward} />}
@@ -121,6 +124,7 @@ export function Overview({ rec }: { rec: Analysis }) {
         <>
           <Section id="decision" title="Check a reward" help="decision_band"><DecisionCard id={rec.id} initial={rec.result.decision} scenarioStroops={scenario?.total ?? null} onReward={setReward} /></Section>
           <CloserLook id={rec.id} result={rec.result} />
+          <Covers rec={rec} />
           <Questions id={rec.id} />
           <p className="closing">This is an estimate for one method. It does not show that the activity is fake.</p>
         </>

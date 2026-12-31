@@ -1,6 +1,6 @@
 # Lumetric — Calculation Methodology
 
-Status: Design. Section 2 (observations) is implemented and tested on Testnet data; the scenario, cost, status and sensitivity parts (sections 3–6, 11–13) are implemented and unit-tested on fixtures; evidence output (section 7, 14) and comparison/questions (section 15) are implemented, and no scenario plan has been executed or validated on Testnet.
+Status (updated 2026-12-31): Section 2 (observations) is implemented and tested on Testnet data; the scenario, cost, status and sensitivity parts (sections 3–6, 11–13) are implemented and unit-tested on fixtures; evidence output (sections 7, 14) and comparison/questions (section 15) are implemented. Testnet execution: specific, controlled examples of the controlled-target plan were executed on Stellar Testnet and compared with the model's expected operation counts and fees (EXP-02/03 on 2026-12-27, MODEL-09 on 2026-12-28; sections 36 and 40, `EXPERIMENT.md`); one sponsored-fee and one new-account probe were also run (section 40). That covers only the conditions listed there: native asset, one operation per transaction, a base fee of 100 stroops, throwaway accounts. It does not validate other plans or conditions, issued assets, fee surges, scale, or Mainnet, and it is not evidence of a minimum cost. The opportunity-cost component cannot be observed on chain.
 
 ## 1. Question
 
@@ -237,9 +237,9 @@ A requested period whose end is later than the collection time cannot be fully o
 
 `GET /analyses/{id}/findings` (`backend/app/core/findings.py`). At most five rule-based statements, flagged ones first: activity overview, largest payer share, self-payment share, single fee payer, shared funder, busiest-day share. Thresholds (0.5, 0.2, 0.5 for the three share rules) are returned with the findings. Findings use only observed values and neutral wording ("worth a look"); an address is not a person and a shared funder does not show common control. Rules that need at least two payer addresses (fee payer, funder) stay silent for a single payer.
 
-## 33. Confidence level (REPORT-06)
+## 33. Estimate support (REPORT-06, shown as Strong / Moderate / Limited)
 
-`GET /analyses/{id}/confidence` (`backend/app/core/confidence.py`, version 1.1). High, Medium or Low describes how well the estimate is supported, not the probability of anything about the target. Low: no scenario or estimate, failed data, or four or more assumed optional parameters. Medium: partial data, scenario not complete, feasibility not validated, one to three assumed parameters, or a hand-entered conversion. Optional parameters counted: other non-recoverable cost, external service, account acquisition. The reasons that lowered the label are listed.
+`GET /analyses/{id}/confidence` (`backend/app/core/confidence.py`, version 1.2; the endpoint and the stored codes keep the name `confidence` and the values High / Medium / Low, and the response adds `support` = Strong / Moderate / Limited, which is what the dashboard shows). It is a rule-based summary of how well the collected data and the stated parameters support the estimate. It is not a probability of fraud, not a statistical confidence level or interval, not a guarantee that the estimate is accurate or that the plan would work, and not a statement about the target. Display names: High→Strong, Medium→Moderate, Low→Limited. Limited (Low): no scenario or estimate, failed data, or four or more assumed optional parameters. Moderate (Medium): partial data, scenario not complete, feasibility not validated, one to three assumed parameters, or a hand-entered conversion. Optional parameters counted: other non-recoverable cost, external service, account acquisition. The reasons that lowered the label are listed.
 
 ## 34. Account acquisition and example profiles (MODEL-08)
 
@@ -268,4 +268,16 @@ Code: `backend/app/stellar/sac_transfers.py` (parser), `backend/app/core/contrac
 ## 40. Testnet probes for the sponsored-fee and new-account plans (MODEL-05/06)
 
 `demo/scripts/model05_07_probe.py`, results in `demo/experiments/model05_07-results.json`, one run on Testnet with throwaway accounts and expectations written before the run. (1) A fee-bump paid by a sponsor for a single-operation payment: Horizon showed the sponsor as fee account and the sponsor was charged 200 stroops at a base fee of 100 (one extra operation fee for the wrapper); the payer lost only the payment amount. The sponsored-fee result does not include that overhead and says so in a warning. (2) An account created with exactly 1 XLM (two base reserves) exists with that balance; merging it back with its own fee failed (`tx_insufficient_balance`), while it worked with a 100-stroop buffer or with the fee paid by the funder. The new-account plan states this in its assumptions and feasibility notes; its cost math is unchanged. One run on Testnet, native asset only: not Mainnet, not issued assets, not a proof for other conditions.
+
+## 41. Coverage summary and source records of findings (HACK-02)
+
+The overview shows "What this analysis covers", written only from the stored collection record: network, address, period and asset; what is counted (classic payments to the target); what is shown apart and not counted as payments (payments sent by the target, contract transfers); what is not counted (other operation kinds, other assets, records left out); the collection status, pages and records read, gaps, and the source with its collection time.
+
+Each finding and structural signal on the Payments tab opens a "What this rests on" path: observed statement, data used, what is calculated (with its rule and threshold) as opposed to observed, limits, and sources. `backend/app/core/refs.py` attaches a `refs` object (findings version 2.1, signals 1.4, evidence 1.6) with one of three bases:
+
+- `direct`: the listed records are the ones the rule used (the payments of the largest payer, of the busiest day or hour, with the most common amount, sharing a transaction, sent by the target itself; payments the target sent to addresses that paid it; the creation records of payer accounts with one creator). The link is the Horizon URL stored at collection time. At most 25 are listed and `total` gives the full count; a rule that matched nothing says so.
+- `all_inputs`: the statement is computed from all counted payments (gap regularity, payer turnover, concentration index), so no subset is singled out and none is listed.
+- `none`: no per-record list is stored (for example which transactions a fee payer paid for: only counts are kept), or the signal could not be described. The path says so and points to the evidence file.
+
+When a finding and a signal describe the same check, the page keeps the source list that names records. Verified once on Testnet by reading the linked operations from Horizon (2026-12-31): a creation link was the `create_account` of the payer by the stated creator, and a payment link was the payment of the largest payer to the target. This is a spot check, not a proof for every analysis.
 

@@ -29,7 +29,7 @@ try {
     check(`${name}: access rules stated`, t.includes("applies no extra permission") && t.includes("No public link is created"));
     check(`${name}: no form controls or edit actions`, (await js("document.querySelectorAll('input,select,textarea').length")) === 0);
     if (name === "partial") check("partial: status and reason shown", /status partial/i.test(t) && /This analysis is partial/.test(t), t.slice(0, 400));
-    else check("complete: observed, estimate, findings and confidence", t.includes("Observed") && t.includes("Scenario estimate") && t.includes("Key findings") && /Confidence: (High|Medium|Low)/.test(t));
+    else check("complete: observed, estimate, findings and estimate support", t.includes("Observed") && t.includes("Scenario estimate") && t.includes("Key findings") && /Estimate support: (Strong|Moderate|Limited)/.test(t));
     await phone(true); await sleep(500);
     const o = await js("(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }))()");
     check(`${name}: no horizontal overflow at 390 px`, o.sw <= o.cw + 1, JSON.stringify(o));

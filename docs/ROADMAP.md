@@ -1,6 +1,6 @@
 # Lumetric — Roadmap
 
-Status: all phases and Sprints 16–19 (plain-language glossary, more signals, payer account fields, outgoing payments) are complete per `BACKLOG.md`; the Sprint 15 ideas (Monte Carlo ranges MODEL-10, batch comparison REPORT-08, structural signals DATA-07) are built. This status line can lag; `BACKLOG.md` is authoritative.
+Status (2026-12-31): phases 0–16 are complete per `BACKLOG.md`; phase 17 (Sprint 20) is in progress, stage by stage (HACK-01 done). All phases and Sprints 16–19 (plain-language glossary, more signals, payer account fields, outgoing payments) are complete per `BACKLOG.md`; the Sprint 15 ideas (Monte Carlo ranges MODEL-10, batch comparison REPORT-08, structural signals DATA-07) are built. This status line can lag; `BACKLOG.md` is authoritative.
 
 ## Product direction
 
@@ -33,6 +33,10 @@ Phases 11–13 add decision support around the existing estimate: explained metr
 | 11. Report and decision layer | Make the report decision-ready: glossary, decision card, findings, confidence | Phase 3–4 | Every displayed metric explained; card never decides on missing or partial data |
 | 12. Model credibility and data | Explicit acquisition cost, live network parameters, estimate vs actual on Testnet | Phase 2–3 | Parameters have visible source; feasibility validated only for tested conditions |
 | 13. Demo and delivery | Two-target synthetic demo, aligned documentation, optional shareable report | Phase 5, 11–12 | Reproducible demo with transaction references; docs match the backlog |
+| 14. Extras and glossary | Monte Carlo spread (MODEL-10, advanced), batch ranking, structural signals, plain-language glossary | Phase 11–13 | Signals and ranges are descriptive, never a verdict; every metric has a plain entry |
+| 15. More observations | Signals from stored data, cost normalization, payer account fields, payments sent by the target, contract transfers shown apart from payments | Phase 14 | Observed and assumed items stay separate; unknown is never shown as zero |
+| 16. Result page redesign | Four tabs, plain language, drawings from the data (UI-07, UI-08; direct user requests) | Phase 11 | Every earlier feature stays within two clicks; no horizontal scroll at 390 px |
+| 17. Hackathon preparation | Sprint 20: wording, coverage and evidence path, layered flow, two targets side by side, assumption lab, decision next steps, demo resilience | Phase 13–16 | Each stage approved by the user; recorded and live data never presented alike |
 
 ## Intentionally not done
 

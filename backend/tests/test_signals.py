@@ -82,9 +82,9 @@ def test_never_a_verdict_no_score_and_partial_coverage_is_noted():
     assert "partial" in out["coverage_note"] and any("not a fraud verdict" in l for l in out["limits"])
     text = json.dumps(out).lower().replace("not a fraud verdict", "")
     assert not any(w in text for w in BANNED), [w for w in BANNED if w in text]
-    assert {s["id"] for s in out["signals"]} >= {"amount_repeat", "same_ledger", "payment_regularity"} and out["version"] == "1.3"
+    assert {s["id"] for s in out["signals"]} >= {"amount_repeat", "same_ledger", "payment_regularity"} and out["version"] == "1.4"
     for s in out["signals"]:
-        assert set(s) == {"id", "glossary", "title", "status", "pattern_present", "text", "values", "evidence"}   # no score / flag / colour
+        assert set(s) == {"id", "glossary", "title", "status", "pattern_present", "text", "values", "evidence", "refs"}   # no score / flag / colour
     assert "policy choices" in out["thresholds"]["note"]
 
 

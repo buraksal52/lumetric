@@ -21,7 +21,7 @@ from app.core.trace import build_trace
 from app.core.scenarios.controlled_target import SCENARIO_NAME, SCENARIO_VERSION
 from app.schemas.api import AnalysisRecord, AnalysisStatus, TERMINAL
 
-EVIDENCE_VERSION = "1.5"
+EVIDENCE_VERSION = "1.6"
 HASH_ALGORITHM = "sha256"
 CANONICALIZATION = ("UTF-8 JSON; keys sorted; separators ',' and ':'; ensure_ascii=false; no NaN/Infinity; no floats; "
                     "hash computed over the document without the 'integrity' block")

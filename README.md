@@ -28,7 +28,7 @@ An evaluator might ask for further evidence rather than relying only on the volu
 2. Collect supported Stellar activity and record data gaps.
 3. Derive observed metrics, a timeline, and available relationships.
 4. Calculate a defined imitation scenario from the observed summary metrics and explicit parameters.
-5. Show a decision card (reward against the estimate), neutral key findings, a confidence label, observations, cost breakdown, assumptions, limitations, and follow-up questions.
+5. Show a decision card (reward against the estimate), neutral key findings, an estimate-support label (rule-based; not a probability or a guarantee), observations, cost breakdown, assumptions, limitations, and follow-up questions.
 6. The user decides. Optionally, a preselected policy can be applied through Soroban.
 
 ## Dashboard scope
@@ -37,7 +37,7 @@ An evaluator might ask for further evidence rather than relying only on the volu
 - A flow graph that distinguishes observed transfers from assumed scenario steps.
 - Available funder and fee-payer relationships, with unknowns marked.
 - Scenario estimate, cost breakdown, data quality, and assumptions.
-- A decision card that compares an entered reward with the estimate under an editable example policy, key findings, and a confidence label; a "?" glossary explains every metric.
+- A decision card that compares an entered reward with the estimate under an editable example policy, key findings, and an estimate-support label; a "?" glossary explains every metric.
 - Parameter sensitivity, low/base/high example attacker profiles, a seeded Monte Carlo cost range with editable bounds, contract (SAC) transfers shown apart from payments, a ranking of several analyses by reward against estimate, where the base fee and reserve came from (fetched from Horizon or entered), and the Testnet validation record.
 - A read-only, printable report view (`#/share/{id}`).
 - Observation-based follow-up questions.
@@ -83,7 +83,7 @@ demo/        discovery, experiment and demo scripts (demo/scripts/), recorded ou
 .env.example secret-free example configuration (Testnet URLs, empty attestor key)
 ```
 
-Backend (verified: `pytest` 307 passed; `pytest` runs offline fixtures, the discovery scripts need Testnet access):
+Backend (`pytest` runs offline fixtures; the discovery scripts need Testnet access. Last run 2026-12-31 on this checkout: 327 passed. Counts change with the code; run it yourself):
 
 ```bash
 cd backend
@@ -93,7 +93,7 @@ python -m pytest -q
 uvicorn app.main:app --reload   # serves /health, /analyses (verified); history DB path from DATABASE_URL, default ./lumetric.db
 ```
 
-Frontend (verified: `npm run build` and `npm test` succeed; needs Node 22.6+ for the tests and the backend running for data):
+Frontend (last run 2026-12-31: `tsc`, `npm run build` ok and `npm test` 17 passed; needs Node 22.6+ for the tests and the backend running for data):
 
 ```bash
 cd frontend

@@ -8,13 +8,9 @@ This file is the single current source of task status. TODO: not started; IN_PRO
 
 - Architecture, methodology, and project description drafts were prepared. Every task has since been implemented or closed as recorded in its Result; see each task for the current state and its limits.
 
-## Branch status (updated 2026-12-28)
+## Branch status (updated 2026-12-31)
 
-Current state: all work is on `main` (the integrated `sprint-5-soroban` branch was merged through pull request #1 and later fast-forwarded to `main`). History: `origin/main` (commit `6b5b5af`, dashboard UI-01..UI-05 and `POST /analyses/{id}/sensitivity`) was first merged into `sprint-5-soroban` under INT-01. UI-01..UI-05 results were written by the dashboard track and re-checked only by building and testing the frontend on the integrated branch (see INT-01).
-
-- Added after the merge on this branch: `GET /analyses/{id}/flow` (API-03), `GET /analyses/{id}/plan` (PLAY-01), `POST /analyses/{id}/plan-comparison` (PLANCMP-02), `POST /campaigns/{id}/attest` (CONTRACT-04) and the dashboard panels COV-UI, TRACE-UI, PLAY-UI, PLANCMP-UI.
-
-- Frontend switch (2026-12-28): the dashboard on this branch was replaced with the `origin/main` frontend; COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI were re-added to it and re-verified (see each task). `demo/screens/*.png` were retaken from the new dashboard on 2026-12-28 (`demo/scripts/ui_screens.mjs`).
+All work is on `main`, which matched `origin/main` at commit `dded2bb` when Sprint 20 started; changes made after that are uncommitted until the user says otherwise. Earlier history, kept for reference: `origin/main` (commit `6b5b5af`, dashboard UI-01..UI-05 and `POST /analyses/{id}/sensitivity`) was merged into `sprint-5-soroban` under INT-01; that branch was merged through pull request #1 and fast-forwarded to `main`; the dashboard was later replaced by the `origin/main` frontend (2026-12-28) with COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI re-added, and restructured into four tabs and a new visual identity by UI-07 and UI-08 (2026-12-30). Endpoints added after the merge: `GET /analyses/{id}/flow` (API-03), `/plan` (PLAY-01), `POST /analyses/{id}/plan-comparison` (PLANCMP-02), `POST /campaigns/{id}/attest` (CONTRACT-04), `/monte-carlo` (MODEL-10).
 
 ## Tasks
 
@@ -664,7 +660,7 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 - Acceptance criteria: Partial data is never High. `feasibility_validated = false` caps the label at Medium. The label lists the reasons that lowered it.
 - Verification: Table-driven tests over coverage, parameter, conversion and feasibility combinations.
 - Result: `backend/app/core/confidence.py` (`derive_confidence`, version 1.0), served at `GET /analyses/{id}/confidence` and embedded in the evidence as `confidence` (`versions.confidence`). The label starts at High and each factor only lowers it: Low for no scenario, a missing estimate, a failed data collection, or 3 or more assumed/not-provided parameters; Medium for partial coverage, an incomplete scenario result, no data-quality record, 1–2 assumed parameters, a hand-entered conversion rate, or `feasibility_validated` not true. The output lists every reason with the cap it applied, the factor values, the rule thresholds and the statement that it is not the probability of fraud. Dashboard: `ConfidencePanel` ("How well the estimate is supported"). Glossary 1.2 gained `confidence_level`. Tests (`backend/tests/test_confidence.py`, 18): a 14-row table over coverage, scenario status, missing estimate, feasibility, assumed parameters and conversion origin including combined cases; partial data never High; unvalidated feasibility never High; no scenario/no result; recorded rules and no floats; API and evidence. Backend suite 239 passed. Headless Chrome against the real local API (`ui_cdp_check.mjs`, 27 checks passed): the live analysis shows Medium with its two reasons (two optional costs not provided; feasibility not validated).
-- Notes / blocker: The label describes how well the estimate is supported, not the probability of fraud. Decisions taken (reversible): the thresholds for assumed parameters (1 → Medium, 3 → Low) and which parameters count (the two optional cost amounts and a hand-entered conversion rate) are my choice and are recorded in the output; the label never rises above what the weakest factor allows. `feasibility_validated` is derived in the scenario result from the plan's feasibility items, so a High label is reachable only for complete data, a complete result, provided costs and no unverified feasibility item. Not checked in a visible browser.
+- Notes / blocker: The label describes how well the estimate is supported, not the probability of fraud. Decisions taken (reversible): the thresholds for assumed parameters (1 → Medium, 3 → Low) and which parameters count (the two optional cost amounts and a hand-entered conversion rate) are my choice and are recorded in the output; the label never rises above what the weakest factor allows. `feasibility_validated` is derived in the scenario result from the plan's feasibility items, so a High label is reachable only for complete data, a complete result, provided costs and no unverified feasibility item. Not checked in a visible browser. Update 2026-12-31 (HACK-01): the label is shown to users as Estimate support (Strong / Moderate / Limited); the endpoint, the stored codes and the rules are unchanged, version 1.2 adds the `support` field and a statement that says what the label is not.
 
 ### UI-06 — Report layout
 
@@ -906,6 +902,90 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 - Result: `frontend/src/scale.ts`, `components/report/{ToScale,Assumption,drawings}.tsx`, `components/AddressMark.tsx`. `tsc` ok, `npm test` 17 passed, `npm run build` ok, headless Chrome checks passed on the six cases (1 and 500 payments are synthetic copies of a real Testnet record), evidence hash unchanged after a what-if choice. No linter is configured. Backend unchanged.
 - Notes / blocker: A reward in another unit with a hand-entered rate is not drawn, matching the card, which refuses to compare it. A non-XLM asset without a conversion rate draws the payments only (not exercised in the browser). Not checked: real devices, Firefox, Safari.
 
+### HACK-01 — Documents, main sentence and estimate support
+
+- Status: DONE
+- Priority: P0
+- Sprint: S20.1
+- Dependencies: none
+- Description: Align the documents with the code and Testnet records; state the main result as an estimate for selected metrics under a hypothetical plan; rename the confidence label to Estimate support (Strong / Moderate / Limited) with its limits; update the glossary.
+- Acceptance criteria: METHODOLOGY's first lines match the executed Testnet records and say what they do not cover; the overview sentence names the plan, the selected metrics and the amount and says it is not evidence of what happened and not a minimum; the label is described as rule-based, not a probability of fraud, not a statistical confidence level and not a guarantee; the endpoint and the stored High/Medium/Low codes are unchanged; glossary version bumped.
+- Verification: Backend and frontend tests, type check, build; headless Chrome on overview, evidence tab and share view at 1440 and 390 px; screenshots looked at.
+- Result: Backend: `confidence.py` 1.2 (`support` field and a new statement), glossary 2.4 (entry `confidence_level` titled Estimate support, disclaimers kept in the limits field). Frontend: overview sentence 'Under this hypothetical plan, the selected payment metrics could be reproduced for about X' with a scope line, 'Estimate support: Moderate (rule-based, not a probability or a guarantee)' with a link 'How this is set', Evidence section 'Estimate support' with what the label is not and what can lower it, share view heading, drawing labels 'plan estimate'; 'No payments to model were found'. Documents: METHODOLOGY status and section 33, ARCHITECTURE repository layout regenerated from the code, README and DEMO test counts dated, DEMO dashboard section marked outdated, SPRINTS and ROADMAP extended. Verification run on 2026-12-31: backend `pytest` 327 passed; frontend `tsc` ok, `npm test` 17 passed, `npm run build` ok; `demo/scripts/ui_a1_check.mjs` 20 checks passed on a live Testnet analysis (desktop and 390 px, no horizontal overflow, reward check inside the first 900 px, no 'confidence' wording left on the overview), screenshots reviewed. The browser scripts `ui_cdp_check.mjs`, `ui_form_check.mjs` and `ui_share_check.mjs` were updated to the new wording but NOT re-run (`ui_cdp_check.mjs` needs six result cases that were not rebuilt).
+- Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. Not done: committing. The `confidence` endpoint name and the stored codes were kept so evidence and API consumers do not break; evidence stored before this change has no `support` field and the page derives it from the label. Not checked: real devices, Firefox, Safari.
+
+### HACK-02 — Coverage summary and finding-to-evidence path
+
+- Status: DONE
+- Priority: P0
+- Sprint: S20.2
+- Dependencies: HACK-01
+- Description: See S20.2 in SPRINTS.md.
+- Acceptance criteria: Observed, calculated and assumed items are visibly separate; unreachable or missing sources are stated; a finding with no direct source link shows the general source field and the limitation.
+- Verification: Backend and frontend tests, type check, build; headless Chrome on the overview and the Payments tab at 1440 and 390 px; Horizon read check of two linked records.
+- Result: Backend `core/refs.py`; `refs` on findings (2.1) and signals (1.4), evidence 1.6 (stored findings carry it). Frontend: `report/Covers.tsx` ("What this analysis covers" on the overview) and `report/SourcePath.tsx` ("What this rests on" under each check on Payments; merged finding/signal pairs keep the list that names records). Source lists exist for the payments of the largest payer, busiest day and hour, most common amount, shared transactions, self payments, return payments and payer creation records; concentration, regularity and turnover state that they use all payments; fee-payer checks state that no per-transaction list is stored. Run on 2026-12-31: backend `pytest` 337 passed (10 new in `test_refs.py` and updated version tests); frontend `tsc` ok, `npm test` 17 passed, build ok; `demo/scripts/ui_a2_check.mjs` 18 checks passed (desktop and 390 px) and `ui_a1_check.mjs` still passes; two linked records read from Horizon testnet matched (a `create_account` by the stated creator and the largest payer's payment to the target).
+- Notes / blocker: Not committed. Not checked: complete/partial/zero cases in the browser beyond the one live analysis (partial and zero cases are covered by unit tests only); links to the fee-payer lookups do not exist because the source does not store them per transaction. The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
+
+### HACK-03 — Layered flow view tied to the plan
+
+- Status: TODO
+- Priority: P0
+- Sprint: S20.3
+- Dependencies: HACK-02
+- Description: See S20.3 in SPRINTS.md. Finding to fix: the assumed return arrows in `FlowGraph.tsx` are drawn for every payer whenever the plan has a return step, not from per-step data.
+- Acceptance criteria: See S20.3.
+- Verification: See S20.3.
+- Result: —
+- Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
+
+### HACK-04 — Two targets side by side
+
+- Status: TODO
+- Priority: P0
+- Sprint: S20.4
+- Dependencies: HACK-03
+- Description: See S20.4 in SPRINTS.md. `compare_records` marks different targets as blocking, so it cannot serve this view; its behaviour stays unchanged.
+- Acceptance criteria: See S20.4.
+- Verification: See S20.4.
+- Result: —
+- Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
+
+### HACK-05 — Assumption lab and Testnet validation card
+
+- Status: TODO
+- Priority: P1
+- Sprint: S20.5
+- Dependencies: HACK-01
+- Description: See S20.5 in SPRINTS.md. The validation panel shows only the MODEL-09 run; EXP-02/03 and the MODEL-05/06 probes are not shown. MODEL-10 stays as built, under Advanced and with a neutral name.
+- Acceptance criteria: See S20.5.
+- Verification: See S20.5.
+- Result: —
+- Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
+
+### HACK-06 — Next steps after the decision card and the Soroban explanation
+
+- Status: TODO
+- Priority: P1
+- Sprint: S20.6
+- Dependencies: HACK-02, HACK-05
+- Description: See S20.6 in SPRINTS.md. There is no campaign or attestation view in the dashboard today.
+- Acceptance criteria: See S20.6.
+- Verification: See S20.6.
+- Result: —
+- Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
+
+### HACK-07 — Demo resilience and delivery
+
+- Status: TODO
+- Priority: P0
+- Sprint: S20.7
+- Dependencies: HACK-01..HACK-06
+- Description: See S20.7 in SPRINTS.md. Known outdated: `demo/screens/*.png`, `demo02-two-targets.gif`, `ui_states_check.mjs`, `ui_mainnet_check.mjs`, `demo02_record.mjs`; DEMO-02 records use evidence 1.2 (current 1.5).
+- Acceptance criteria: See S20.7.
+- Verification: See S20.7.
+- Result: —
+- Notes / blocker: The user works stage by stage: stop after each stage and wait for approval; no commit, push or pull request unless the user says so. 
+
 ## Update log
 
 - Initial plan prepared; implementation tasks are not marked complete. Product documents were previously created as drafts.
@@ -923,3 +1003,5 @@ Current state: all work is on `main` (the integrated `sprint-5-soroban` branch w
 - 2026-12-30: UI-07 (result page restructure) completed with browser checks on four result cases.
 - 2026-12-30: UI-08 (result page visual identity) completed with unit and browser checks.
 - 2026-12-31 (user asked to finish the open tasks and open topics): MODEL-10 (Monte Carlo, DEFERRED -> DONE), DATA-05 wired as a separate observation (not counted as payments; the SAC-as-payment question stays with the user), REPORT-08 dashboard view and live check, DATA-07 browser and live check, Testnet probes for MODEL-05/06 (fee-bump overhead and the merge fee-buffer finding; assumptions and warnings updated), stale 'library only' notes corrected, new-panel phone-width check. Backend suite 326 passed; frontend `tsc`, build and 8 tests ok; headless Chrome `ui_extras_check.mjs` and `ui_cdp_check.mjs` passed. Not done and not claimed: Mainnet transactions, Firefox/Safari, real devices, public hosting (needs its own access decision), a different counting rule for SAC transfers.
+- 2026-12-31 (Sprint 20 planned; S20.1 done): the user accepted the Stage 0 review and seven decisions (recorded in SPRINTS.md, Sprint 20). HACK-01 completed (documents, main sentence, Estimate support); HACK-02..07 are TODO and each stage waits for the user's approval. Nothing committed.
+- 2026-12-31 (S20.2 done): HACK-02 completed (coverage summary on the overview, source path under each check). Nothing committed; HACK-03 waits for approval.

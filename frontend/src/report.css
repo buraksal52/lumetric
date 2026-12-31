@@ -36,6 +36,9 @@
 .report .sec:focus { outline: none; }
 .report .answer-sec { padding: 24px 0 18px; }
 .report h2.answer { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.1; max-width: 24ch; margin: 0 0 10px; }
+.answer .lede { display: block; font: 600 clamp(17px, 2vw, 21px)/1.35 var(--sans); max-width: 40ch; margin-bottom: 6px; }
+.report .answer-sec .scope { font-size: 14px; color: var(--muted); max-width: 52ch; }
+.conf-line .rule-note { color: var(--muted); font-size: 13px; }
 .answer em { font-style: normal; color: var(--accent); white-space: nowrap; }
 .report .answer-sec p { margin: 4px 0; }
 .assumption { font-size: 18px; font-weight: 600; }
@@ -172,3 +175,10 @@
   .drawing.wait .d { opacity: 1; }
   .tab-line, .toscale circle, .toscale .label { transition: none; }
 }
+
+/* HACK-02: path from a check to its sources */
+.srcpath { margin-top: 6px; }
+.srcpath .path { margin: 0; padding-left: 20px; font-size: 16px; }
+.srcpath .path li { margin: 0 0 8px; }
+.srcpath .srcs { max-height: 220px; overflow: auto; margin: 6px 0 0; }
+.report .covers .list { margin-top: 6px; }

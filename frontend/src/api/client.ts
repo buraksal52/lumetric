@@ -133,14 +133,18 @@ export type Decision = {
   estimate_stroops: number | null; reward_xlm_stroops: number | null; ratio: string | null; ratio_percent: string | null;
   net_margin_stroops: number | null; net_margin_statement?: string; supported_reward_ceiling_stroops: number | null;
 };
-export type Finding = { id: string; glossary: string; flagged: boolean; category: string; visible_by_default: boolean; text: string; values: Record<string, string | number>; evidence: string[] };
+export type SourceRefs = {
+  basis: "direct" | "all_inputs" | "none"; what: string | null; total: number; shown: number; note: string | null;
+  items: { kind: "operation" | "creation_record"; id: string; url: string | null; transaction_hash: string | null }[];
+};
+export type Finding = { id: string; glossary: string; flagged: boolean; category: string; visible_by_default: boolean; text: string; values: Record<string, string | number>; evidence: string[]; refs?: SourceRefs };
 export type Findings = {
   version: string; coverage: string | null; coverage_note: string | null; categories: string[]; default_limit: number; findings: Finding[]; limits: string[];
   thresholds: Record<string, string>;
 };
 export type Signal = {
   id: string; glossary: string | null; title: string; status: "ok" | "too_few_payments" | "not_determinable"; pattern_present: boolean;
-  text: string; values: Record<string, unknown>; evidence: string[];
+  text: string; values: Record<string, unknown>; evidence: string[]; refs?: SourceRefs;
 };
 export type Signals = {
   version: string; coverage: string | null; coverage_note: string | null; signals: Signal[]; limits: string[]; thresholds: Record<string, string>;
@@ -148,7 +152,7 @@ export type Signals = {
 export type NormalizationItem = { id: string; label: string; unit: string; value: string | null; status: "ok" | "not_determinable"; reason: string | null };
 export type Normalization = { version: string; estimate_stroops: number | null; scenario_note: string | null; items: NormalizationItem[]; limits: string[] };
 export type Confidence = {
-  version: string; label: "High" | "Medium" | "Low"; statement: string;
+  version: string; label: "High" | "Medium" | "Low"; support?: "Strong" | "Moderate" | "Limited"; statement: string;
   reasons: { code: string; caps_at: string; text: string }[];
 };
 export type Profiles = {

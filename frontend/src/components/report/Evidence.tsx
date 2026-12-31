@@ -1,10 +1,10 @@
 import { api, type Analysis } from "../../api/client";
-import { count, label, plain } from "../../copy";
+import { count, label, plain, SUPPORT, supportOf } from "../../copy";
 import { stamp } from "../../format";
 import { CoveragePanel } from "../CoveragePanel";
 import { TestnetValidationPanel } from "../TestnetValidationPanel";
 import { TracePanel } from "../TracePanel";
-import { ConfidenceDots } from "./Overview";
+import { SupportDots } from "./Overview";
 import { Fold, Loading, Section, useLoad } from "./ui";
 
 function ConfidenceDetails({ id }: { id: string }) {
@@ -12,14 +12,25 @@ function ConfidenceDetails({ id }: { id: string }) {
   if (!c) return <Loading error={error} what="confidence" />;
   return (
     <>
-      <p><ConfidenceDots level={c.label} /></p>
+      <p><SupportDots level={c.label} name={supportOf(c)} /></p>
+      <p>A rule-based summary of how well the collected data and the stated inputs support the estimate. It starts at Strong and drops for each condition below that applies.</p>
       {c.reasons.length > 0
         ? <ul className="list">{c.reasons.map((r) => (
           <li key={r.code}>{r.code === "feasibility_not_validated"
             ? "The plan engine's own feasibility checklist still has items marked unverified. This is separate from the Testnet run below, which checks only the structure of the plan."
-            : plain(r.text)} <span className="hint">Limits the level to {r.caps_at}.</span></li>))}</ul>
+            : plain(r.text)} <span className="hint">Limits estimate support to {SUPPORT[r.caps_at as keyof typeof SUPPORT] ?? r.caps_at}.</span></li>))}</ul>
         : <p>Nothing lowered it: complete data, a complete result, no assumed parameters and a validated plan.</p>}
-      <p className="hint">{plain(c.statement)} Rules version {c.version}.</p>
+      <p><strong>What this label is not.</strong> {plain(c.statement)}</p>
+      <div className="folds"><Fold summary="What can lower it">
+        <ul className="list">
+          <li>Data collection that was partial or failed (partial data is never Strong).</li>
+          <li>A plan result that is incomplete, or an estimate that could not be made (Limited).</li>
+          <li>Cost items that were not provided, so zero is assumed; four or more of them give Limited.</li>
+          <li>A conversion rate typed in by hand rather than taken from a market source.</li>
+          <li>A plan whose feasibility was not validated for these conditions.</li>
+        </ul>
+        <p className="hint">The label is the lowest level any applicable rule allows. Rules version {c.version}; the stored codes are High, Medium and Low.</p>
+      </Fold></div>
     </>
   );
 }
@@ -60,7 +71,7 @@ export function Evidence({ rec, onDownload }: { rec: Analysis; onDownload: () =>
           </div>
         </div>
       </Section>
-      <Section id="confidence" title="How well the estimate is supported" help="confidence_level"><ConfidenceDetails id={rec.id} /></Section>
+      <Section id="confidence" title="Estimate support" help="confidence_level"><ConfidenceDetails id={rec.id} /></Section>
       {result?.scenario && rec.status !== "failed" && (
         <Section id="validation" title="Testnet validation" help="testnet_validation"><TestnetValidationPanel id={rec.id} /></Section>
       )}

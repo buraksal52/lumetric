@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
-import { label as words, plain } from "../copy";
+import { label as words, plain, supportOf } from "../copy";
 import { assetLabel, stamp, units } from "../format";
 import { AddressMark } from "./AddressMark";
 
@@ -41,7 +41,7 @@ export function ShareView({ id }: { id: string }) {
         <ul className="list">{dec.reasons?.map((r: string) => <li key={r}>{plain(r)}</li>)}{dec.limits?.map((r: string) => <li key={r}>{plain(r)}</li>)}</ul></section>}
 
       {kf?.findings?.length > 0 && <section><h2>Key findings</h2><ul className="list">{kf.findings.map((f: any) => <li key={f.id}>{f.flagged ? "Worth a look: " : ""}{plain(f.text)}</li>)}</ul></section>}
-      {conf && <section><h2>Confidence: {conf.label}</h2><p>{conf.statement}</p><ul className="list">{conf.reasons?.map((r: any) => <li key={r.code}>{plain(r.text)}</li>)}</ul></section>}
+      {conf && <section><h2>Estimate support: {supportOf(conf)}</h2><p>{conf.statement}</p><ul className="list">{conf.reasons?.map((r: any) => <li key={r.code}>{plain(r.text)}</li>)}</ul></section>}
 
       <section><h2>Limitations</h2><ul className="list">{ev.limitations.map((l: string) => <li key={l}>{plain(l)}</li>)}{ev.warnings?.map((l: string) => <li key={l}>{plain(l)}</li>)}</ul>
         <p>This is decision support. An estimate is not a proven minimum cost, and nothing here is a fraud verdict.</p></section>

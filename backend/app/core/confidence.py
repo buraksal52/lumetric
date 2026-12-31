@@ -1,7 +1,7 @@
-"""Confidence level (REPORT-06).
+"""Estimate support (REPORT-06; shown to users as Strong / Moderate / Limited, stored as High / Medium / Low).
 
-High / Medium / Low label for how well the ESTIMATE is supported by the stored result. It is not the probability of
-fraud and not a statement about the observed activity. Pure function of the stored result; the rules and their
+A rule-based label for how well the ESTIMATE is supported by the stored result. It is not the probability of fraud, not a
+statistical confidence level or interval, not a guarantee of accuracy and not a statement about the observed activity. Pure function of the stored result; the rules and their
 thresholds are recorded in the output with ``CONFIDENCE_VERSION``.
 
 Each factor can only LOWER the label (it sets a cap); the label is the lowest cap that applies:
@@ -16,12 +16,14 @@ from __future__ import annotations
 
 from typing import Any
 
-CONFIDENCE_VERSION = "1.1"
+CONFIDENCE_VERSION = "1.2"
 LEVELS = ("Low", "Medium", "High")
+SUPPORT = {"High": "Strong", "Medium": "Moderate", "Low": "Limited"}   # display names; the stored codes stay High / Medium / Low
 RULES = {"assumed_parameters_for_medium": 1, "assumed_parameters_for_low": 4}
 OPTIONAL_PARAMETERS = ("other_nonrecoverable_stroops", "external_service_stroops", "account_acquisition_stroops_per_account")
-STATEMENT = ("The label describes how well the estimate is supported by the data and the stated parameters. "
-             "It is not the probability of fraud and not a verdict about the observed activity.")
+STATEMENT = ("Estimate support is a rule-based summary of how well the collected data and the stated parameters support the estimate "
+             "(Strong, Moderate or Limited). It is not a probability of fraud, not a statistical confidence level or interval, "
+             "not a guarantee that the estimate is accurate or that the plan would work, and not a verdict about the observed activity.")
 
 
 def _lower(level: str, cap: str) -> str:
@@ -75,4 +77,4 @@ def derive_confidence(result: dict[str, Any] | None) -> dict[str, Any]:
         cap("Medium", "data_partial", f"The data coverage is {coverage}, not complete.")
     elif coverage is None and sc is not None:
         cap("Medium", "no_data_quality", "There is no data-quality record for this analysis.")
-    return {"version": CONFIDENCE_VERSION, "label": level, "reasons": reasons, "factors": factors, "rules": RULES, "statement": STATEMENT}
+    return {"version": CONFIDENCE_VERSION, "label": level, "support": SUPPORT[level], "reasons": reasons, "factors": factors, "rules": RULES, "statement": STATEMENT}

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-GLOSSARY_VERSION = "2.3"
+GLOSSARY_VERSION = "2.4"
 
 FIELDS = ("label", "group", "short", "why", "measures", "calculated", "read", "not_mean")
 DETAIL_FIELDS = ("measures", "calculated", "read", "not_mean")
@@ -207,14 +207,14 @@ _DETAILS: dict[str, dict[str, str]] = {
         "It is not a recommended or safe reward, and it moves with the estimate and with the policy you choose.",
     ),
     "confidence_level": _e(
-        "Confidence level",
-        "A High, Medium or Low label for how well the estimate is supported by the collected data and the stated parameters.",
-        "Starts at High and is lowered by each factor that applies: partial or failed data collection, an incomplete scenario "
-        "result, a missing estimate, assumed or not-provided parameters, a hand-entered conversion rate, or a plan whose "
-        "feasibility was not validated.",
-        "Medium or Low lists the reasons that lowered it; read those reasons rather than the label alone.",
-        "It is not the probability of fraud and not a verdict about the observed activity. High does not mean the estimate "
-        "is a minimum or that the plan would succeed.",
+        "Estimate support",
+        "A Strong, Moderate or Limited label (stored as High, Medium or Low) for how well the estimate is supported by the collected data and the stated parameters.",
+        "A fixed set of rules: it starts at Strong and is lowered by each condition that applies: partial or failed data collection, an incomplete "
+        "scenario result, a missing estimate, assumed or not-provided parameters, a hand-entered conversion rate, or a plan whose feasibility was "
+        "not validated. The label is the lowest level any applicable rule allows.",
+        "Moderate or Limited lists the reasons that lowered it; read those reasons rather than the label alone.",
+        "It is not a probability of fraud, not a statistical confidence level or interval, not a guarantee that the estimate is accurate, and not a "
+        "verdict about the observed activity. Strong does not mean the estimate is a minimum or that the plan would succeed.",
     ),
     "network_parameters": _e(
         "Network parameters (base fee and reserve)",
@@ -532,8 +532,8 @@ _PLAIN: dict[str, tuple[str, str, str]] = {
                    "A positive number means the reward is larger than the modeled cost of imitating the activity; it does not mean anyone gained anything."),
     "reward_ceiling": ("decision", "The largest reward for which the ratio still meets the acceptable ratio of the policy.",
                        "It gives a reward size to compare with the amount you plan to pay out."),
-    "confidence_level": ("decision", "A High, Medium or Low label for how well the data and inputs support the estimate.",
-                         "It tells you how much to rely on the estimate; it is not the likelihood of misuse."),
+    "confidence_level": ("decision", "A rule-based Strong, Moderate or Limited label for how well the data and inputs support the estimate.",
+                         "It shows how well the estimate is backed by data and stated inputs; it is a rule-based label, not a likelihood of misuse and not a statistical confidence level."),
     "result_status": ("decision", "Whether the estimate is complete, rests on partial data, or lacks inputs.",
                       "A partial or missing result should not be used to decide on a reward."),
     "evidence_hash": ("decision", "A fingerprint of the saved report file.",
