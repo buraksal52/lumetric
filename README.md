@@ -6,7 +6,7 @@ Lumetric is designed as a decision-support system for grant, cashback, and incen
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** All planned work through Sprint 19 is recorded as done in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; only Monte Carlo ranges (Sprint 15) remain deferred (see [Intentionally not done](#intentionally-not-done)). Verified on Stellar Testnet with live runs, a Testnet scenario experiment (two executed plans), and a Testnet contract flow. Public-network (Mainnet) analysis is read-only and was run on a small set of addresses only (`demo/records/data06_mainnet.json`); the contract and attestation flow is Testnet-only, and nothing is claimed about Mainnet performance, fee surges or large-scale use. Discovery evidence is in [docs/DISCOVERY.md](docs/DISCOVERY.md).
+**Status:** All planned work through Sprint 19 is recorded as done in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; nothing planned remains open (see [Intentionally not done](#intentionally-not-done)). Verified on Stellar Testnet with live runs, a Testnet scenario experiment (two executed plans), and a Testnet contract flow. Public-network (Mainnet) analysis is read-only and was run on a small set of addresses only (`demo/records/data06_mainnet.json`); the contract and attestation flow is Testnet-only, and nothing is claimed about Mainnet performance, fee surges or large-scale use. Discovery evidence is in [docs/DISCOVERY.md](docs/DISCOVERY.md).
 
 ## Why?
 
@@ -38,7 +38,7 @@ An evaluator might ask for further evidence rather than relying only on the volu
 - Available funder and fee-payer relationships, with unknowns marked.
 - Scenario estimate, cost breakdown, data quality, and assumptions.
 - A decision card that compares an entered reward with the estimate under an editable example policy, key findings, and a confidence label; a "?" glossary explains every metric.
-- Parameter sensitivity, low/base/high example attacker profiles, where the base fee and reserve came from (fetched from Horizon or entered), and the Testnet validation record.
+- Parameter sensitivity, low/base/high example attacker profiles, a seeded Monte Carlo cost range with editable bounds, contract (SAC) transfers shown apart from payments, a ranking of several analyses by reward against estimate, where the base fee and reserve came from (fetched from Horizon or entered), and the Testnet validation record.
 - A read-only, printable report view (`#/share/{id}`).
 - Observation-based follow-up questions.
 - Analysis history, compatibility-aware period comparison, and downloadable evidence JSON.
@@ -115,8 +115,4 @@ A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`)
 
 ## Intentionally not done
 
-These are deferred in the backlog (Sprint 15) and are not built:
-
-- Monte Carlo ranges for the estimate (MODEL-10).
-
-Also by design: no fraud verdict, no proven minimum cost, no count of real people, no contract or attestation flow on Mainnet, no rate limiting or user accounts in the API, and no sharing links (the shareable view applies no extra access control).
+Nothing planned is deferred any more: Monte Carlo ranges (MODEL-10) are built. Stated by design: no fraud verdict, no proven minimum cost, no count of real people, no contract or attestation flow on Mainnet, no rate limiting or user accounts in the API, and no sharing links (the shareable view applies no extra access control).

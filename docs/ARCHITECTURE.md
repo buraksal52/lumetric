@@ -67,7 +67,7 @@ Scenario interface: normalized observation summary + versioned assumption set �
 - `POST /analyses/{id}/sensitivity`: recalculate with a new parameter set without mutating the original.
 - `GET /analyses/{id}/evidence`: versioned evidence JSON.
 - `POST /analyses/compare`: compare two records and compatibility differences.
-- `GET /analyses/{id}/questions`, `/plan`, `/findings`, `/signals`, `/confidence`, `/profiles`, `/validation`: follow-up questions, the scenario plan, key findings, descriptive structural signals (supporting information, no verdict), confidence label, example profiles and the Testnet validation record.
+- `GET /analyses/{id}/questions`, `/plan`, `/findings`, `/signals`, `/confidence`, `/profiles`, `/validation`, `/monte-carlo` (POST, seeded cost range) and `/monte-carlo/defaults`: follow-up questions, the scenario plan, key findings, descriptive structural signals (supporting information, no verdict), confidence label, example profiles and the Testnet validation record.
 - `POST /analyses/batch-comparison`: rank 2–20 stored analyses with a decision card by reward-to-estimate, only within comparable groups (read-only).
 - `POST /analyses/{id}/plan-comparison` and `POST /analyses/{id}/decision`: compare plans; compare an entered reward with the estimate (stored in the result and the evidence).
 - `GET /glossary`: plain-language definitions (group, short, why) with technical details; the dashboard shows them in "?" panels and on `#/glossary`. `GET /health`.
@@ -142,7 +142,7 @@ lumetric/
 │       │   ├── ActivityTimeline.tsx
 │       │   ├── DataQualityPanel.tsx
 │       │   ├── SensitivityPanel.tsx
-│       │   ├── DecisionCard.tsx, FindingsPanel.tsx, ConfidencePanel.tsx, ProfilesPanel.tsx
+│       │   ├── DecisionCard.tsx, FindingsPanel.tsx, ConfidencePanel.tsx, ProfilesPanel.tsx, MonteCarloPanel.tsx, ContractTransfersPanel.tsx
 │       │   ├── CoveragePanel.tsx, TracePanel.tsx, PlayerPanel.tsx, PlanComparisonPanel.tsx
 │       │   ├── NetworkParametersPanel.tsx, TestnetValidationPanel.tsx, ShareView.tsx, Help.tsx
 │       │   ├── FollowUpQuestions.tsx
@@ -217,3 +217,9 @@ Boundaries for the backlog items COV-01, TRACE-01, PLAY-01, PLANCMP-01/02 and EX
 - Plan comparison (PLANCMP-01/02): compares existing engine results on one observation. Plans lacking required parameters show no cost; non-comparable results are flagged; a lower estimate is named only among comparable, evaluated plans and is never a global minimum or a safety statement. It does not search for plans.
 - Testnet experiment (EXP-01..03): one small, controlled, native-asset example executed with throwaway Testnet accounts. Expected operations and fees are recorded before execution. Results show that this example ran, not that the plan is minimal or applies on Mainnet; Testnet fees are not presented as Mainnet fees.
 - API state: all endpoints listed in section 7 exist on `main`. The API has only an optional shared bearer token and no rate limiting; decide access before any public hosting.
+
+## 18. Monte Carlo and contract transfers (MODEL-10, DATA-05)
+
+- `core/montecarlo.py` is a pure function of a stored `ScenarioResult`, a seed, a sample count and bounds; it stores nothing. `POST /analyses/{id}/monte-carlo` and `GET /analyses/{id}/monte-carlo/defaults` serve it; `MonteCarloPanel` in the cost detail edits the bounds and the seed.
+- `collect_payments` parses SAC transfers from the `invoke_host_function` records of the same walk (`CollectionResult.contract_transfers`); `core/contract_transfers.py` builds `result.contract_transfers`, copied into evidence 1.5. They never enter payments, activity, the scenario or coverage. `ContractTransfersPanel` shows them under the flow detail, apart from the payments.
+- The history page can rank two or more selected analyses through `POST /analyses/batch-comparison` (REPORT-08); the backend decides which analyses are comparable.

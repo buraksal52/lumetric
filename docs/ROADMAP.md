@@ -1,12 +1,12 @@
 # Lumetric — Roadmap
 
-Status: Phases 0–13 and the later Sprints 16–19 (plain-language glossary, more signals, payer account fields, outgoing payments) are complete per `BACKLOG.md`; of the Sprint 15 ideas only Monte Carlo ranges (MODEL-10) remain deferred. This status line can lag; `BACKLOG.md` is authoritative.
+Status: all phases and Sprints 16–19 (plain-language glossary, more signals, payer account fields, outgoing payments) are complete per `BACKLOG.md`; the Sprint 15 ideas (Monte Carlo ranges MODEL-10, batch comparison REPORT-08, structural signals DATA-07) are built. This status line can lag; `BACKLOG.md` is authoritative.
 
 ## Product direction
 
 Lumetric examines existing Stellar activity and reports scenario-based estimates for reproducing selected metrics. The user decides; Soroban automation is optional. An output is not proof of fraud or a guaranteed global minimum.
 
-Phases 11–13 add decision support around the existing estimate: explained metrics, a decision summary with an editable example policy, neutral findings, and a confidence label. The reward size, not the transaction fee level, is expected to drive the ratio on Stellar; the report must say so. Monte Carlo ranges are intentionally deferred; batch comparison (REPORT-08) and structural signals (DATA-07) were added afterwards.
+Phases 11–13 add decision support around the existing estimate: explained metrics, a decision summary with an editable example policy, neutral findings, and a confidence label. The reward size, not the transaction fee level, is expected to drive the ratio on Stellar; the report must say so. Monte Carlo ranges (MODEL-10), batch comparison (REPORT-08) and structural signals (DATA-07) were added afterwards.
 
 ## Document responsibilities
 
@@ -36,7 +36,7 @@ Phases 11–13 add decision support around the existing estimate: explained metr
 
 ## Intentionally not done
 
-Deferred in `BACKLOG.md` and not built: Monte Carlo ranges (MODEL-10). Batch comparison of addresses (REPORT-08, API only) and structural signals (DATA-07) are done. DEMO-01 was split into DEMO-BE and DEMO-UI, both done. Also out of scope by design: a fraud verdict, a proven minimum cost, a count of real people, and contract or attestation flow on Mainnet.
+Nothing is deferred in `BACKLOG.md` any more: Monte Carlo ranges (MODEL-10), batch comparison of addresses (REPORT-08, API and history view) and structural signals (DATA-07) are done. DEMO-01 was split into DEMO-BE and DEMO-UI, both done. Also out of scope by design: a fraud verdict, a proven minimum cost, a count of real people, and contract or attestation flow on Mainnet.
 
 ## Dependencies and parallel work
 
