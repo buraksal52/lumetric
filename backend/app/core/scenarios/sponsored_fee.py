@@ -96,6 +96,10 @@ def evaluate_sponsored(obs: Observations, params: ScenarioParameters, cost_param
         else:
             sponsor_fees, actor = 0, total
     warnings.append("Sponsorship is unvalidated; the fees are still paid by someone, only not by the actor.")
+    if sponsor.sponsor_access:
+        warnings.append("Fee-bump overhead is not included: on Testnet (demo/experiments/model05_07-results.json) wrapping one single-operation "
+                        "transaction in a fee-bump charged the sponsor 200 stroops at a base fee of 100, i.e. one extra operation fee per wrapped "
+                        "transaction. The sponsor-borne figure here counts only the plan's own operations.")
     return SponsoredResult(
         status=status, sponsor_access=sponsor.sponsor_access, actor_cost_stroops=actor,
         sponsor_borne_fees_stroops=sponsor_fees, cost_without_sponsor_stroops=total, unit=base.unit,

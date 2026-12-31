@@ -73,12 +73,35 @@ export type Outgoing = {
   incoming_volume_stroops: number; outgoing_total_stroops: number | null; returned_to_payers_stroops: number | null; other_outgoing_stroops: number | null;
   payers_with_return: number | null; returned_share: string | null; net_remaining_stroops: number | null; net_note: string | null;
 };
+export type ContractTransfers = {
+  version: string; scope: string; limits: string[]; counted_as_payments: false; status: "complete" | "partial"; reason: string | null;
+  transfers_to_target: number; transfers_from_target: number; to_target_total_stroops: number; from_target_total_stroops: number;
+  not_interpreted_operations: number;
+  transfers: { transfer_id: string; operation_id: string; transaction_hash: string; created_at: string; sender: string; recipient: string; amount_stroops: number; source_url: string | null }[];
+};
+export type MonteCarlo = {
+  version: string; seed: number; samples: number; samples_with_estimate: number; samples_without_estimate: number; unit: string;
+  distributions: Record<string, { kind: string; low: string; high: string }>; original_total_stroops: number | null;
+  min_stroops: number | null; max_stroops: number | null; mean_stroops: number | null; percentiles: Record<string, number> | null;
+  statement: string; notes: string[]; random_source: string;
+};
+export type MonteCarloDefaults = { seed: number; samples: number; max_samples: number; distributions: Record<string, { kind: string; low: string; high: string }> };
+export type BatchEntry = {
+  analysis_id: string; target: string; label: string | null; start: string; end: string; estimate_stroops: number; reward_xlm_stroops: number;
+  reward_to_estimate: string; decision_band: string; rank: number;
+};
+export type Batch = {
+  version: string; ranked_by: string; note: string; limits: string[];
+  groups: { basis: Record<string, unknown>; ranking: BatchEntry[] }[];
+  not_ranked: { analysis_id: string; target: string; reason: string }[];
+};
 export type Result = {
   source?: { base_url: string; collected_at: string };
   observations?: { activity: Activity; excluded: Record<string, number>; duplicates_dropped: number; operations: Operation[] };
   data_quality?: { coverage: "complete" | "partial" | "failed"; pages_fetched: number; records_seen: number; partial_reasons: string[]; unknown_fields: string[]; unsupported: string[] };
   relationships?: Relationships;
   outgoing?: Outgoing;
+  contract_transfers?: ContractTransfers;
   scenario?: Scenario;
   incomplete_reasons?: string[];
   decision?: Decision;
@@ -195,6 +218,9 @@ export const api = {
   normalization: (id: string) => request<Normalization>(`/analyses/${encodeURIComponent(id)}/normalization`),
   validation: (id: string) => request<TestnetValidation>(`/analyses/${encodeURIComponent(id)}/validation`),
   confidence: (id: string) => request<Confidence>(`/analyses/${encodeURIComponent(id)}/confidence`),
+  monteCarloDefaults: (id: string) => request<MonteCarloDefaults>(`/analyses/${encodeURIComponent(id)}/monte-carlo/defaults`),
+  monteCarlo: (id: string, body: unknown) => post<MonteCarlo>(`/analyses/${encodeURIComponent(id)}/monte-carlo`, body),
+  batch: (analysis_ids: string[]) => post<Batch>("/analyses/batch-comparison", { analysis_ids }),
   profiles: (id: string) => request<Profiles>(`/analyses/${encodeURIComponent(id)}/profiles`),
   glossary: () => request<Glossary>("/glossary"),
   compare: (left_id: string, right_id: string) => post<Comparison>("/analyses/compare", { left_id, right_id }),

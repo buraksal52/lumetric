@@ -16,6 +16,7 @@ from typing import Callable
 
 from app.schemas.analysis import (AnalysisRequest, Coverage, CoverageDetail, DataQuality, PaymentOperation)
 from app.stellar.horizon_client import HorizonError
+from app.stellar.sac_transfers import SacTransfer, sac_transfers_from_operation
 
 FetchJson = Callable[[str], dict]
 
@@ -31,6 +32,8 @@ class CollectionResult:
     duplicates_dropped: int = 0
     outgoing: list[PaymentOperation] = field(default_factory=list)   # DATA-10: payments sent BY the target (same walk)
     outgoing_excluded: dict[str, int] = field(default_factory=dict)
+    contract_transfers: list[SacTransfer] = field(default_factory=list)   # DATA-05: SAC transfers seen in the feed, NOT payments
+    contract_unsupported: int = 0    # invoke_host_function records in the period whose effects are not interpreted
 
 
 def _parse_time(s: str) -> datetime:
@@ -57,6 +60,8 @@ def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
     period = request.period
     payments: dict[str, PaymentOperation] = {}
     outgoing: dict[str, PaymentOperation] = {}
+    sac: dict[str, SacTransfer] = {}
+    sac_unsupported = 0
     out_excluded: Counter[str] = Counter()
     excluded: Counter[str] = Counter()
     unsupported: Counter[str] = Counter()
@@ -97,6 +102,14 @@ def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
                 continue
             if rec.get("type") != "payment":
                 unsupported[rec.get("type", "unknown")] += 1
+                if rec.get("type") == "invoke_host_function" and period.contains(created):
+                    parsed = sac_transfers_from_operation(rec)
+                    mine = [t for t in parsed.transfers if t.transaction_successful and t.asset == request.asset
+                            and request.target in (t.sender, t.recipient)]
+                    for t in mine:
+                        sac.setdefault(t.transfer_id, t)
+                    if not mine:
+                        sac_unsupported += 1
                 continue
             if not period.contains(created):
                 excluded["after_period"] += 1
@@ -153,4 +166,5 @@ def collect_payments(request: AnalysisRequest, first_url: str, fetch: FetchJson,
     )
     ordered = sorted(payments.values(), key=lambda o: (o.created_at, o.operation_id))
     out_ordered = sorted(outgoing.values(), key=lambda o: (o.created_at, o.operation_id))
-    return CollectionResult(ordered, quality, dict(excluded), dupes, out_ordered, dict(out_excluded))
+    sac_ordered = sorted(sac.values(), key=lambda t: (t.created_at, t.transfer_id))
+    return CollectionResult(ordered, quality, dict(excluded), dupes, out_ordered, dict(out_excluded), sac_ordered, sac_unsupported)

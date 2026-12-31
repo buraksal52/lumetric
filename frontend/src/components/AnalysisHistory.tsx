@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type Comparison, type Summary } from "../api/client";
+import { api, type Batch, type Comparison, type Summary } from "../api/client";
 import { assetLabel, day, short, stamp, units, words } from "../format";
 import { AddressMark } from "./AddressMark";
 
@@ -8,11 +8,13 @@ export function AnalysisHistory() {
   const [error, setError] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [cmp, setCmp] = useState<Comparison | null>(null);
+  const [batch, setBatch] = useState<Batch | null>(null);
   const [filter, setFilter] = useState("");
 
   useEffect(() => { api.list().then(setRows, (e) => setError(e.message)); }, []);
 
-  const toggle = (id: string) => { setCmp(null); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p.slice(-1), id])); };
+  const toggle = (id: string) => { setCmp(null); setBatch(null); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 20 ? p : [...p, id])); };
+  const rank = () => { setError(""); setCmp(null); api.batch(picked).then(setBatch, (e) => setError(e.message)); };
   const compare = () => {
     setError("");
     // older period on the left
@@ -31,8 +33,9 @@ export function AnalysisHistory() {
       {!!rows?.length && <>
         <div className="toolbar">
           <input aria-label="Filter by address" placeholder="Filter by address…" value={filter} onChange={(e) => setFilter(e.target.value)} />
-          <span className="hint">Tick two rows to compare them.</span>
+          <span className="hint">Tick two rows to compare them, or two or more to rank them by reward against estimate.</span>
           <button className="btn primary" disabled={picked.length !== 2} onClick={compare}>Compare ({picked.length}/2)</button>
+          <button className="btn" disabled={picked.length < 2} onClick={rank}>Rank selected ({picked.length})</button>
         </div>
         <div className="scroll">
           <table>
@@ -53,6 +56,30 @@ export function AnalysisHistory() {
           </table>
         </div>
       </>}
+      {batch && (
+        <div className="compare">
+          <h3>Ranking by reward against estimate</h3>
+          <p className="note">{batch.ranked_by}. {batch.note}</p>
+          {batch.groups.map((g, i) => (
+            <div key={i} className="scroll">
+              <p className="hint">Group {i + 1}: {String(g.basis.network)}, {String(g.basis.asset)}, period {String(g.basis.period_length)}, {String(g.basis.scenario)}</p>
+              <table>
+                <thead><tr><th>Rank</th><th>Address</th><th>Period</th><th className="r">Estimate (XLM)</th><th className="r">Stated reward (XLM)</th><th className="r">Reward / estimate</th></tr></thead>
+                <tbody>{g.ranking.map((e) => (
+                  <tr key={e.analysis_id}><td>{e.rank}</td><td><a href={`#/analysis/${e.analysis_id}`} className="mono" title={e.target}>{short(e.target)}</a></td>
+                    <td>{day(e.start)} → {day(e.end)}</td><td className="r mono">{units(e.estimate_stroops)}</td><td className="r mono">{units(e.reward_xlm_stroops)}</td><td className="r mono">{e.reward_to_estimate}</td></tr>
+                ))}</tbody>
+              </table>
+            </div>
+          ))}
+          {batch.groups.length === 0 && <p className="note warn">Nothing could be ranked.</p>}
+          {batch.not_ranked.length > 0 && <>
+            <h4>Not ranked</h4>
+            <ul>{batch.not_ranked.map((n) => <li key={n.analysis_id}><span className="mono" title={n.target}>{short(n.target)}</span>: {n.reason}</li>)}</ul>
+          </>}
+          <ul className="hint">{batch.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+        </div>
+      )}
       {cmp && (
         <div className="compare">
           <h3>Comparison</h3>

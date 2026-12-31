@@ -52,3 +52,8 @@ def test_prerequisites_never_claim_verification_and_sponsor_cost_is_not_hidden()
     r = run(True)
     assert all(p.status != "verified" for p in r.prerequisites)
     assert any("still paid by someone" in w for w in r.warnings)
+
+
+def test_fee_bump_overhead_is_disclosed_only_when_a_sponsor_is_assumed():
+    assert any("Fee-bump overhead is not included" in w for w in run(True).warnings)
+    assert not any("Fee-bump overhead" in w for w in run(False).warnings)

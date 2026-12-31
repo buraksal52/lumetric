@@ -19,6 +19,7 @@ from app.core.signals import build_signals
 from app.core.player import build_player
 from app.core.questions import generate_questions
 from app.core.scenarios.result import ScenarioResult
+from app.core.montecarlo import DEFAULT_SAMPLES, MAX_SAMPLES, default_distributions, run_monte_carlo
 from app.core.profiles import run_profiles
 from app.core.sensitivity import SensitivityResult, run_sensitivity
 from app.core.evidence import EvidenceError, build_evidence
@@ -188,6 +189,36 @@ def get_profiles(analysis_id: str, request: Request):
         return {"analysis_id": rec.id, **run_profiles(ScenarioResult.model_validate(scenario))}
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
+
+
+class MonteCarloBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    seed: int = Field(default=0, ge=0, le=2**63 - 1)
+    samples: int = Field(default=DEFAULT_SAMPLES, ge=1, le=MAX_SAMPLES)
+    distributions: dict[str, dict[str, Any]] | None = None
+
+
+@router.post("/{analysis_id}/monte-carlo")
+def monte_carlo(analysis_id: str, body: MonteCarloBody, request: Request):
+    """MODEL-10: cost range from seeded uniform parameter distributions (defaults span the low and high profiles). Nothing is stored."""
+    rec = request.app.state.repo.get(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    scenario = (rec.result or {}).get("scenario")
+    if scenario is None:
+        raise HTTPException(status_code=409, detail="analysis has no scenario result")
+    try:
+        return {"analysis_id": rec.id, **run_monte_carlo(ScenarioResult.model_validate(scenario), body.distributions, body.seed, body.samples)}
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@router.get("/{analysis_id}/monte-carlo/defaults")
+def monte_carlo_defaults(analysis_id: str, request: Request):
+    """The distributions used when none are supplied, so a client can show and edit them."""
+    if request.app.state.repo.get(analysis_id) is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    return {"seed": 0, "samples": DEFAULT_SAMPLES, "max_samples": MAX_SAMPLES, "distributions": default_distributions()}
 
 
 @router.post("/{analysis_id}/decision")

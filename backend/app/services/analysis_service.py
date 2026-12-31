@@ -6,6 +6,7 @@ from typing import Callable
 
 from app.core.activity import compute_activity
 from app.core.collector import collect_payments
+from app.core.contract_transfers import build_contract_transfers
 from app.core.outgoing import build_outgoing
 from app.core.coverage import build_coverage_report
 from app.core.relationships import build_relationships
@@ -96,6 +97,7 @@ def run_analysis(analysis_id: str, create: AnalysisCreate, repo: Repository, fet
             "coverage_report": build_coverage_report(col.quality, rel, {"base_url": base_url, "collected_at": collected_at}, outgoing),
             "relationships": rel.model_dump(mode="json"),
             "outgoing": outgoing,
+            "contract_transfers": build_contract_transfers(col, req.target, col.quality.coverage),
             "scenario": scenario.model_dump(mode="json"),
             "network_parameters": net_params,
             "incomplete_reasons": reasons,

@@ -21,7 +21,7 @@ from app.core.trace import build_trace
 from app.core.scenarios.controlled_target import SCENARIO_NAME, SCENARIO_VERSION
 from app.schemas.api import AnalysisRecord, AnalysisStatus, TERMINAL
 
-EVIDENCE_VERSION = "1.4"
+EVIDENCE_VERSION = "1.5"
 HASH_ALGORITHM = "sha256"
 CANONICALIZATION = ("UTF-8 JSON; keys sorted; separators ',' and ':'; ensure_ascii=false; no NaN/Infinity; no floats; "
                     "hash computed over the document without the 'integrity' block")
@@ -106,6 +106,7 @@ def build_evidence(rec: AnalysisRecord) -> dict[str, Any]:
         "testnet_validation": build_validation(res),
         "relationships": rel,
         "outgoing": res.get("outgoing"),
+        "contract_transfers": res.get("contract_transfers"),
         "scenario": None if scenario is None else {
             "name": scenario["scenario"], "version": scenario["scenario_version"], "status": scenario["status"],
             "parameters": {"scenario": scenario["plan"]["parameters"], "costs": scenario["cost_parameters"]},

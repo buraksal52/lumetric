@@ -94,13 +94,16 @@ def build_new_account_plan(obs: Observations, params: NewAccountParameters) -> S
         Assumption(name="base_reserve_is_input", basis=Basis.PARAMETER,
                    statement="The base reserve is a network setting supplied by the caller (Horizon exposes it per ledger); it can change."),
         Assumption(name="fees_inside_fee_component", basis=Basis.ASSUMED,
-                   statement="Fee XLM used by new payers is covered by the transaction-fee component; no extra buffer is funded or costed."),
+                   statement="Fee XLM used by new payers is covered by the transaction-fee component; no extra buffer is funded or costed. "
+                             "On Testnet an account holding exactly two base reserves could not merge with its own fee (tx_insufficient_balance); "
+                             "it needed a buffer of at least one fee, or a fee paid by another account (demo/experiments/model05_07-results.json)."),
     )
     feasibility = tuple(f for f in base.feasibility if not f.item.startswith("Payer and target")) + (
         FeasibilityItem(item="Account creation and reserves under real rules", status="unverified",
-                        note="Minimum balance, sequence numbers of new accounts and creation limits were not exercised on Testnet."),
+                        note="Creating an account with exactly two base reserves (1 XLM) worked once on Testnet; sequence numbers of new accounts and creation limits were not exercised."),
         FeasibilityItem(item="Account merge preconditions", status="unverified",
-                        note="Merge needs no remaining subentries (trustlines removed) and may be blocked by other account conditions; not tested."),
+                        note="Merge needs no remaining subentries (trustlines removed) and may be blocked by other account conditions. Tested once on Testnet "
+                             "for a native-only account: it works with a fee buffer or a fee paid by the funder, and fails at exactly the minimum balance."),
     )
     limitations = base.limitations + (
         "New accounts have no history; the plan does not reproduce when or how the observed payers were created.",)

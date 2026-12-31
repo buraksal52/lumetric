@@ -1,0 +1,64 @@
+{
+ "A_fee_bump": {
+  "fee_account": "GAEAW4BMA4QGD2JPUM7U5VZBR7QW3CIJ3SGJOLRIK6V5A3YQUL5AYEKI",
+  "fee_charged": 200,
+  "hash": "641b8487052648a1db28e2271aa5ce4dc963220a956c0b8b3bfd4538ea60f165",
+  "inner_fee_account": "GC6NRHGTS56DBNRGWRE3IP7PIFGMUKYL6WUAVRCICMXCSXPKMBDGP3BP",
+  "ledger": 6537946,
+  "ok": true,
+  "payer_balance_change_stroops": -10000000,
+  "sponsor_balance_change_stroops": -200
+ },
+ "B_create_account_1xlm": {
+  "ok": true
+ },
+ "B_merge_1xlm_plus_100_own_fee": {
+  "account": "GBYA7YQG6PBS7R6KYFB6HPZHQJLT3HLZSZORYV3DIPTJD6TLYPDQIYKM",
+  "account_gone": true,
+  "create_hash": "e8c81a63f3c904db36ca0d3f3df954651e3ab4e0ce44edc715bbe502b34bdf06",
+  "fee_account": "GBYA7YQG6PBS7R6KYFB6HPZHQJLT3HLZSZORYV3DIPTJD6TLYPDQIYKM",
+  "fee_charged": 100,
+  "funder_change_after_create_stroops": 10000000,
+  "merge_hash": "67c47b0819bff5a8d74aac8b39f1f30f8a2a9d334bc11675eefb45cf787c84df",
+  "merged": true,
+  "new_account_balance": "1.0000100",
+  "ok": true
+ },
+ "B_merge_exactly_1xlm_fee_paid_by_funder": {
+  "account": "GA3ES7YBJLXER5C74MQPNTVB7RBZVTFSMOAAR4FJJX43BBOZUI6QI4IU",
+  "account_gone": true,
+  "create_hash": "61109e785190e71b58ef161fc40f25ff12fc91a7e1ea3d34416515fee81b1495",
+  "fee_account": "GD4VNNJI5WTVY3II3SNDFCOM2WG4VNR2V6QIIT4GMLWLURFPK6LZ73C3",
+  "fee_charged": 200,
+  "funder_change_after_create_stroops": 9999800,
+  "merge_hash": "d3c95d43c780e43ebe786171dbaf4bdca72ee0bc06fca251de16819b44631d9f",
+  "merged": true,
+  "new_account_balance": "1.0000000",
+  "ok": true
+ },
+ "B_merge_exactly_1xlm_own_fee": {
+  "account": "GDOEVE5BHQTFQ6AO3IMV4V7APZ2EJGKKPS4KMOZPOH3YHH3U6QSMMTOF",
+  "create_hash": "e394ff54530df820b3f4c90fe0ceda16d53d2ea210480767475129276c9d6e1b",
+  "merged": false,
+  "new_account_balance": "1.0000000",
+  "ok": true,
+  "result_codes": {
+   "transaction": "tx_insufficient_balance"
+  }
+ },
+ "accounts": {
+  "funder": "GD4VNNJI5WTVY3II3SNDFCOM2WG4VNR2V6QIIT4GMLWLURFPK6LZ73C3",
+  "new_account": "GAJYZZ54V3CGU27TDKMD6VMWHXK6YRRSVX6MU6W3PFKDUJTUCXVMPHKN",
+  "payer": "GC6NRHGTS56DBNRGWRE3IP7PIFGMUKYL6WUAVRCICMXCSXPKMBDGP3BP",
+  "sponsor": "GAEAW4BMA4QGD2JPUM7U5VZBR7QW3CIJ3SGJOLRIK6V5A3YQUL5AYEKI"
+ },
+ "expected": {
+  "A_fee_bump": "wrapper fee_account is the sponsor; fee_charged for 1 inner operation + wrapper = 200 stroops at base fee 100 (2 x 100); sponsor balance falls by exactly fee_charged; payer balance falls by exactly the payment amount",
+  "B_create_account_1xlm": "succeeds; new account balance is 1.0000000 XLM",
+  "B_merge_back": "(written before the first run) succeeds; funder gets back the new account's balance minus the operation fee; the account is gone from Horizon. NOT MET for an account holding exactly 1 XLM: see B_merge_* entries"
+ },
+ "experiment": "MODEL-05/06 probes",
+ "network": "testnet",
+ "outcome": "fee-bump, create_account(1 XLM) and the two merge variants that work behaved as listed; the exact-1-XLM merge with its own fee was refused (see entries)",
+ "started_at": "2026-12-31T10:36:25.716295+00:00"
+}

@@ -87,3 +87,9 @@ def test_assumptions_and_feasibility_are_disclosed():
 
 def test_partial_data_status_carried():
     assert evaluate_new_account(NATIVE, params(), CP, Coverage.PARTIAL).status is ResultStatus.PARTIAL_DATA
+
+
+def test_merge_fee_buffer_finding_from_testnet_is_stated():
+    r = evaluate_new_account(NATIVE, params(), CP, Coverage.COMPLETE)
+    assert any("tx_insufficient_balance" in a.statement for a in r.assumptions if a.name == "fees_inside_fee_component")
+    assert any("fails at exactly the minimum balance" in f.note for f in r.plan.feasibility)
