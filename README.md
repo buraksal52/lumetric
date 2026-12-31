@@ -6,7 +6,7 @@ Lumetric is designed as a decision-support system for grant, cashback, and incen
 
 The user evaluates the report and makes the decision. Applying a preselected payment policy through a Soroban contract is an optional integration.
 
-**Status:** All planned work through Sprint 19 is recorded as done in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; nothing planned remains open (see [Intentionally not done](#intentionally-not-done)). Verified on Stellar Testnet with live runs, a Testnet scenario experiment (two executed plans), and a Testnet contract flow. Public-network (Mainnet) analysis is read-only and was run on a small set of addresses only (`demo/records/data06_mainnet.json`); the contract and attestation flow is Testnet-only, and nothing is claimed about Mainnet performance, fee surges or large-scale use. Discovery evidence is in [docs/DISCOVERY.md](docs/DISCOVERY.md).
+**Status:** All planned work through Sprint 20 (hackathon preparation, HACK-01..07) is recorded as done in [docs/BACKLOG.md](docs/BACKLOG.md), which is the authority on status; nothing planned remains open (see [Intentionally not done](#intentionally-not-done)). Verified on Stellar Testnet with live runs, a Testnet scenario experiment (two executed plans), and a Testnet contract flow. Public-network (Mainnet) analysis is read-only and was run on a small set of addresses only (`demo/records/data06_mainnet.json`); the contract and attestation flow is Testnet-only, and nothing is claimed about Mainnet performance, fee surges or large-scale use. Discovery evidence is in [docs/DISCOVERY.md](docs/DISCOVERY.md).
 
 ## Why?
 
@@ -34,11 +34,14 @@ An evaluator might ask for further evidence rather than relying only on the volu
 ## Dashboard scope
 
 - Volume, payment and unique payer counts, and daily activity.
-- A flow graph that distinguishes observed transfers from assumed scenario steps.
+- A layered flow graph: observed payments in, observed payments the target sent (each marked as observed, not as part of the plan), and the assumed plan steps listed apart; at most 10 payer rows plus one "other addresses" row.
+- A coverage summary and a source path: each finding, signal and evidence item links to the records it rests on (at most 25 links per list, with the real count stated).
 - Available funder and fee-payer relationships, with unknowns marked.
 - Scenario estimate, cost breakdown, data quality, and assumptions.
-- A decision card that compares an entered reward with the estimate under an editable example policy, key findings, and an estimate-support label; a "?" glossary explains every metric.
-- Parameter sensitivity, low/base/high example attacker profiles, a seeded Monte Carlo cost range with editable bounds, contract (SAC) transfers shown apart from payments, a ranking of several analyses by reward against estimate, where the base fee and reserve came from (fetched from Horizon or entered), and the Testnet validation record.
+- A decision card that compares an entered reward with the estimate under an editable example policy, a "what you can do next" panel for each outcome, key findings, and a rule-based estimate-support label (Strong / Moderate / Limited); a "?" glossary explains every metric.
+- Parameter sensitivity, low/base/high example attacker profiles, a seeded sampled cost range with editable bounds (under Advanced), before/after cost bars in What-if, contract (SAC) transfers shown apart from payments, a ranking of several analyses by reward against estimate, where the base fee and reserve came from (fetched from Horizon or entered), and the Testnet validation record.
+- A side-by-side view of two targets under written comparability rules (`#/side-by-side/{left}/{right}`), separate from the period comparison.
+- A Soroban explanation with a recorded Testnet run (full transaction hashes; Testnet only), and loading of recorded demo analyses without network access, labelled as recorded with the original and derived evidence kept apart.
 - A read-only, printable report view (`#/share/{id}`).
 - Observation-based follow-up questions.
 - Analysis history, compatibility-aware period comparison, and downloadable evidence JSON.
@@ -116,4 +119,4 @@ A spike build was deployed to Testnet during discovery (see `docs/DISCOVERY.md`)
 
 ## Intentionally not done
 
-Nothing planned is deferred any more: Monte Carlo ranges (MODEL-10) are built. Stated by design: no fraud verdict, no proven minimum cost, no count of real people, no contract or attestation flow on Mainnet, no rate limiting or user accounts in the API, and no sharing links (the shareable view applies no extra access control).
+Nothing planned is deferred any more: Monte Carlo ranges (MODEL-10) are built. Stated by design: no fraud verdict, no proven minimum cost, no count of real people, no contract or attestation flow on Mainnet, no rate limiting or user accounts in the API, and no access control on the read-only shareable view (`#/share/{id}`): anyone who can reach the server and knows the id can open it.

@@ -65,41 +65,50 @@ Not part of the analysis above. The reward-gate contract (campaign with deposit,
 
 # Dashboard demo (DEMO-UI)
 
-> **Outdated in part (noted 2026-12-31).** This section, its flow below and `demo/screens/01-03-*.png` were recorded on 2026-12-28 against the earlier single-page report. The result page is now four tabs (UI-07, UI-08) with new wording (the main sentence and "Estimate support"). The screenshots, the GIF `demo02-two-targets.gif` and the scripts `ui_states_check.mjs`, `ui_mainnet_check.mjs` and `demo02_record.mjs` were not redone in HACK-07; current screenshots are `demo/screens/10-*` to `19-*` and the walkthrough is `docs/JURY.md`. The recorded facts (target, period, estimate, hashes, operation links) are unchanged.
-
-The dashboard is the React app in `frontend/` (UI-01..05 from the dashboard track, plus the coverage, trace, plan-step and plan-comparison panels added in COV-UI, TRACE-UI, PLAY-UI and PLANCMP-UI, deliberately plain styling). Recorded 2026-12-27 UTC evening against the real API and real Testnet data (the same controlled target as above, period 2026-12-27T22:00Z–22:50Z).
+Verified again on 2026-12-31 against the current four-tab report (Sprint 20). The dashboard is the React app in `frontend/`. For a short walkthrough aimed at judges see [JURY.md](JURY.md); this section is the click path with what was actually checked.
 
 ## Run
 
 ```bash
 cd backend && DATABASE_URL=sqlite:///./demo.db uvicorn app.main:app --port 8000      # terminal 1
-cd frontend && npm install && npm run dev                                              # terminal 2 (Vite proxies /api to :8000)
+cd frontend && npm install && npm run dev                                              # terminal 2 (Vite proxies /api to :8000, or set API_URL)
 ```
 
-Open `http://localhost:5173`, enter the target and period (or create the analysis through the API and open `#/analysis/<id>`), then follow the flow below.
+Open `http://localhost:5173`. Live analyses need Internet access to Horizon. Without it, load the recorded analyses (`python demo/scripts/load_recorded.py`, see JURY.md); they are shown with a "recorded" banner and are never presented as live.
 
-## Demo flow (script for a live demo or a video)
+## Demo flow (verified 2026-12-31)
 
-1. **New analysis** (`01-new-analysis.png`): address, network, asset, UTC period, optional assumptions. Nothing is prefilled except through the explicit example button.
-2. **Report header**: status, volume 10 XLM, 3 payments, 2 payer addresses, estimate 0.0010132 XLM with the label that it is not a minimum (`02-report.png`).
-3. **Where the money moved**: observed payer→target edges with operation links, assumed plan steps drawn differently and toggleable.
-4. **Data quality** and **What the collection reached**: measured / assumed / missing, requested period, ledger range 6477592–6477596, "period ended when collected: yes".
-5. **Cost** and **How the total is built**: components with formulas, zero assumptions listed, observed fees (300 stroops, 3 of 3 transactions) apart from the estimated plan fees (1,000 stroops, 10 operations).
-6. **The plan, step by step**: Previous/Next through the 4 hypothetical steps, cumulative operations and fees.
-7. **Other plans on the same activity**: sponsor access "yes", base reserve 5,000,000, lock days 1 → table; the sponsored row is not ranked; "lowest among the compared plans only".
-8. **History** (`03-history.png`) and the evidence download.
+Live reads, Testnet example target `GAALBOT…54O5A`, period 2026-12-27 00:00 to 2026-12-28 00:00 UTC (5 payments), unless stated.
 
-Screens: `demo/screens/01-new-analysis.png`, `02-report.png`, `03-history.png`. No video was produced; the script above is the video outline.
+1. **New analysis**: address, network, asset, UTC period, optional assumptions. Nothing is prefilled except by the explicit example button. (`ui_form_check.mjs` fills and submits the form and reaches the report.)
+2. **Overview tab**: the main sentence ("Under this hypothetical plan, the selected payment metrics could be reproduced for about X"), "Estimate support" (Strong/Moderate/Limited, rule-based), "What this analysis covers", the decision card ("Check a reward") and "What you can do next" (four bands plus "cannot decide", each with its own next steps).
+3. **Payments tab**: findings with "What this rests on" source paths (at most 25 links per list, the real count stated), and the layered flow: payments in, observed payments the target sent, the assumed steps listed apart. With more than 10 payers only the 10 largest are drawn plus one "other addresses" row.
+4. **Cost tab**: components with formulas, What-if with before/after bars, "no effect on this plan" when an input cannot matter (for example a fee change on an analysis with zero payments), the sampled cost range under Advanced, the recorded Testnet validation card.
+5. **Evidence tab**: coverage, data quality, evidence JSON with its SHA-256, the Soroban explanation with the recorded Testnet run (three transaction links; all three resolved on Horizon Testnet on 2026-12-31) and the statement that the contract flow never runs on Mainnet.
+6. **Side by side** (`#/side-by-side/{left}/{right}`): two targets under written comparability rules; with a partial side it warns and gives no direction; with different parameters the observed values are compared and the estimates are not.
+7. **Recorded demo** (offline): the DEMO-02 records load without network; the banner says "recorded", original and derived evidence are shown apart.
+8. **History**, the shareable view `#/share/{id}` and the evidence download.
 
-## What was verified
+## Screens
 
-- `npm test` 5 passed, `npm run build` (tsc + vite) succeeded (record of 2026-12-28; the dashboard was restructured afterwards, see the note at the top of this section).
-- `demo/scripts/ui_cdp_check.mjs` drove headless Chrome (DevTools Protocol, Chrome on this Mac) against the running backend and Vite dev server: 14 checks passed (report loaded with data; coverage, trace and player panels show the expected values; Previous disabled on step 1; three Next clicks reach step 4 of 4 with "Operations so far: 10 of 10" and Next disabled; plan-comparison form filled through the page and submitted; table shows controlled_target, new_account, third_party_target; sponsored row listed as not compared; lowest-among-compared wording present).
-- `demo/scripts/ui_render_check.tsx` rendered the panels' view components with real API data (7 checks).
-- Screenshots were opened and inspected.
+Current (2026-12-31, HACK-07): `demo/screens/10-overview.png` to `19-overview-390px.png`.
+
+Historical, kept unchanged and NOT the current UI: `demo/screens/01-new-analysis.png`, `02-report.png`, `03-history.png` (2026-12-28, the earlier single-page report, with wording that has since changed) and `demo/screens/demo02-two-targets.gif` (the same era; made by `demo02_record.mjs` + `demo02_gif.py`, which still work on any two analyses but were not rerun). The recorded facts shown there (target, period, estimate, hashes) are unchanged. No video exists.
+
+## What was verified (2026-12-31)
+
+Environment: macOS, headless Chrome 159 via the DevTools protocol, Python venv, Node 24. Totals: backend `pytest` 357 passed; frontend `tsc` clean, `npm test` 20 passed, `npm run build` ok.
+
+Six result cases were built as ordinary live analyses by `demo/scripts/ui_cases_build.py` (provenance in `demo/records/ui_cases/provenance.json`; none is synthetic, edited or recorded): complete, partial (period ends in the future), no estimate (cost inputs omitted), zero payments, one payment, many payments (111; read-only Mainnet, a busy address, last 3 hours). Extra cases for the state checks: a partial 24-hour pair, a 30-day-lock variant, and an address with no Testnet account (the analysis fails, as expected).
+
+- `ui_cdp_check.mjs` with the six cases: all checks passed (desktop and 390 px).
+- `ui_states_check.mjs` (rewritten from the old four-state script): partial coverage, zero payments, no estimate, failed, the four decision bands and their next steps, the flow's 10-payer limit and "other addresses" row, the 25-link limit, What-if no effect, side by side with a partial side and with different parameters: all passed.
+- `ui_a1`..`ui_a6` on live data, `ui_a7` on recordings only, `ui_form_check.mjs`, `ui_share_check.mjs`, `ui_mainnet_check.mjs` (Mainnet read only): all passed.
+- `contract03_e2e.py` re-run on Testnet (throwaway funded accounts): "E2E COMPLETE".
 
 ## Not verified
 
-- Typing the analysis into the first form and submitting it (the analysis was created through the API with the same body); Firefox/Safari; phone widths for the new panels; the Claude-in-Chrome extension (it was not connected, so a plain headless Chrome was used).
-- The new panels' styling is minimal and not final.
-- This demo is a controlled Testnet example, not organic activity; no Mainnet.
+- Firefox (not installed) and Safari (installed, but no automation was set up; it needs a setting that requires an administrator), real phones and tablets; 390 px was emulated in Chrome only.
+- A real network outage. Two weaker things were done: the automated `tests/test_recorded.py` (recorded analyses are served without a network call), and a run of `ui_a7_check.mjs` against a backend whose outbound connections were blocked (a dead proxy; a probe confirmed Horizon was unreachable from that process): all checks passed. That is blocked outbound access from the backend, not a disconnected machine; the Wi-Fi was not switched off.
+- Mainnet beyond read-only analyses; no real funds or Mainnet transactions were made.
+- Screenshot and GIF refresh (the historical ones above are not current).

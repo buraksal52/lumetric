@@ -32,7 +32,7 @@ try {
   const shot = async (name) => { if (!shots) return; await js("window.scrollTo(0, 0)"); await sleep(200); const r = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(join(shots, name), Buffer.from(r.result.data, "base64")); };
   const overflow = () => js("document.documentElement.scrollWidth > document.documentElement.clientWidth + 1");
   const view = async (width, height, mobile) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
-  const api = base.replace("5173", "8000");
+  const api = `${base}/api`;
   const rec = await (await fetch(`${api}/analyses/${id}`)).json();
   const sent = rec.result.outgoing?.operations ?? [];
   const payers = new Set(rec.result.relationships.edges.map((e) => e.source));

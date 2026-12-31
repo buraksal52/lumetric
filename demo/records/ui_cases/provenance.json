@@ -1,0 +1,244 @@
+{
+ "built_at": "2026-12-31T19:38:25Z",
+ "note": "Every case is an ordinary analysis of live public data read at built_at. None is a recorded, synthetic or edited record.",
+ "cases": {
+  "complete": {
+   "id": "22f1c9fa-4152-4b81-9780-cb6287f043b8",
+   "data": "live Testnet read",
+   "why": "the example target, the day of its payments (5 payments); same request as the in-app example",
+   "request": {
+    "network": "testnet",
+    "target": "GAALBOTQMOI5ITN2TOKDYXFSG2V74LJUNH622FMUQAGP7CCRZZF54O5A",
+    "start": "2026-12-27T00:00:00Z",
+    "end": "2026-12-28T00:00:00Z",
+    "asset": {
+     "type": "native"
+    },
+    "scenario": {
+     "lock_days": "7"
+    },
+    "costs": {
+     "base_fee_stroops_per_operation": 100,
+     "annual_opportunity_rate": "0.05"
+    }
+   },
+   "status": "complete",
+   "coverage": "complete",
+   "payments": 5,
+   "payers": 3,
+   "estimate_stroops": 552490,
+   "scenario_status": "complete"
+  },
+  "partial": {
+   "id": "08fbfd5a-bcf4-4c6e-8122-30e6fe329217",
+   "data": "live Testnet read",
+   "why": "same target; the period ends in the future, so the collector reports partial by design (period not ended)",
+   "request": {
+    "network": "testnet",
+    "target": "GAALBOTQMOI5ITN2TOKDYXFSG2V74LJUNH622FMUQAGP7CCRZZF54O5A",
+    "start": "2026-12-27T00:00:00Z",
+    "end": "2027-01-02T19:38:25Z",
+    "asset": {
+     "type": "native"
+    },
+    "scenario": {
+     "lock_days": "7"
+    },
+    "costs": {
+     "base_fee_stroops_per_operation": 100,
+     "annual_opportunity_rate": "0.05"
+    }
+   },
+   "status": "partial",
+   "coverage": "partial",
+   "payments": 5,
+   "payers": 3,
+   "estimate_stroops": 552490,
+   "scenario_status": "partial_data"
+  },
+  "noestimate": {
+   "id": "a2440eef-3a82-4b3e-9067-a1e386c5f42d",
+   "data": "live Testnet read",
+   "why": "same target and period as complete, but no cost inputs, so the plan cannot be priced",
+   "request": {
+    "network": "testnet",
+    "target": "GAALBOTQMOI5ITN2TOKDYXFSG2V74LJUNH622FMUQAGP7CCRZZF54O5A",
+    "start": "2026-12-27T00:00:00Z",
+    "end": "2026-12-28T00:00:00Z",
+    "asset": {
+     "type": "native"
+    },
+    "scenario": {},
+    "costs": {}
+   },
+   "status": "partial",
+   "coverage": "complete",
+   "payments": 5,
+   "payers": 3,
+   "estimate_stroops": null,
+   "scenario_status": "missing_inputs"
+  },
+  "zero": {
+   "id": "dbaded64-419b-48fb-a41a-97755cbbc16b",
+   "data": "live Testnet read",
+   "why": "same target, a period before the account existed: no payments",
+   "request": {
+    "network": "testnet",
+    "target": "GAALBOTQMOI5ITN2TOKDYXFSG2V74LJUNH622FMUQAGP7CCRZZF54O5A",
+    "start": "2026-12-26T00:00:00Z",
+    "end": "2026-12-26T12:00:00Z",
+    "asset": {
+     "type": "native"
+    },
+    "scenario": {
+     "lock_days": "7"
+    },
+    "costs": {
+     "base_fee_stroops_per_operation": 100,
+     "annual_opportunity_rate": "0.05"
+    }
+   },
+   "status": "complete",
+   "coverage": "complete",
+   "payments": 0,
+   "payers": 0,
+   "estimate_stroops": 0,
+   "scenario_status": "complete"
+  },
+  "one": {
+   "id": "95cfb693-bd64-43a5-8e66-25690d9f940c",
+   "data": "live Testnet read",
+   "why": "same target, a 12-second window that holds only the first payment",
+   "request": {
+    "network": "testnet",
+    "target": "GAALBOTQMOI5ITN2TOKDYXFSG2V74LJUNH622FMUQAGP7CCRZZF54O5A",
+    "start": "2026-12-27T21:49:38Z",
+    "end": "2026-12-27T21:49:42Z",
+    "asset": {
+     "type": "native"
+    },
+    "scenario": {
+     "lock_days": "7"
+    },
+    "costs": {
+     "base_fee_stroops_per_operation": 100,
+     "annual_opportunity_rate": "0.05"
+    }
+   },
+   "status": "complete",
+   "coverage": "complete",
+   "payments": 1,
+   "payers": 1,
+   "estimate_stroops": 240126,
+   "scenario_status": "complete"
+  },
+  "many": {
+   "id": "edd92ea1-66b1-44e4-b880-5a5ec466af11",
+   "data": "live Mainnet read-only",
+   "why": "busy public address, the last 3 hours; more than 60 payments expected",
+   "request": {
+    "network": "public",
+    "target": "GAQZU7Y7GB3E4XOA3ZXEZDOTIEIWQRYOAIVJ6STY2YTUQAGZL3GYJCXG",
+    "start": "2026-12-31T16:36:25Z",
+    "end": "2026-12-31T19:36:25Z",
+    "asset": {
+     "type": "native"
+    },
+    "scenario": {
+     "lock_days": "7"
+    },
+    "costs": {
+     "base_fee_stroops_per_operation": 100,
+     "annual_opportunity_rate": "0.05"
+    }
+   },
+   "status": "complete",
+   "coverage": "complete",
+   "payments": 111,
+   "payers": 93,
+   "estimate_stroops": 7347239281,
+   "scenario_status": "complete"
+  },
+  "partial24": {
+   "id": "3e6d63a4-e559-496e-b817-55c37051451b",
+   "data": "live Testnet read",
+   "why": "24-hour period ending in the future (partial by design), the same length as complete: for the side-by-side partial pair",
+   "request": {
+    "network": "testnet",
+    "target": "GAALBOTQMOI5ITN2TOKDYXFSG2V74LJUNH622FMUQAGP7CCRZZF54O5A",
+    "start": "2026-12-31T07:38:25Z",
+    "end": "2027-01-01T07:38:25Z",
+    "asset": {
+     "type": "native"
+    },
+    "scenario": {
+     "lock_days": "7"
+    },
+    "costs": {
+     "base_fee_stroops_per_operation": 100,
+     "annual_opportunity_rate": "0.05"
+    }
+   },
+   "status": "partial",
+   "coverage": "partial",
+   "payments": 0,
+   "payers": 0,
+   "estimate_stroops": 0,
+   "scenario_status": "partial_data"
+  },
+  "lock30": {
+   "id": "6525a4fe-fb35-4f98-b00a-937f52ec2fd8",
+   "data": "live Testnet read",
+   "why": "same request as complete with 30 lock days instead of 7: for the side-by-side different-parameters pair",
+   "request": {
+    "network": "testnet",
+    "target": "GAALBOTQMOI5ITN2TOKDYXFSG2V74LJUNH622FMUQAGP7CCRZZF54O5A",
+    "start": "2026-12-27T00:00:00Z",
+    "end": "2026-12-28T00:00:00Z",
+    "asset": {
+     "type": "native"
+    },
+    "scenario": {
+     "lock_days": "30"
+    },
+    "costs": {
+     "base_fee_stroops_per_operation": 100,
+     "annual_opportunity_rate": "0.05"
+    }
+   },
+   "status": "complete",
+   "coverage": "complete",
+   "payments": 5,
+   "payers": 3,
+   "estimate_stroops": 2362559,
+   "scenario_status": "complete"
+  },
+  "failed": {
+   "id": "43d8be8d-c381-49b7-bd96-a957eee5e32d",
+   "data": "live Testnet read",
+   "why": "an address with no Testnet account: Horizon answers 404 and the analysis is expected to fail",
+   "request": {
+    "network": "testnet",
+    "target": "GDMCMKBDKY3EYJRXFM5IC2BOMNOMP7QDFIHE7ZUXV2QS43FVWQPHG7AP",
+    "start": "2026-12-27T00:00:00Z",
+    "end": "2026-12-28T00:00:00Z",
+    "asset": {
+     "type": "native"
+    },
+    "scenario": {
+     "lock_days": "7"
+    },
+    "costs": {
+     "base_fee_stroops_per_operation": 100,
+     "annual_opportunity_rate": "0.05"
+    }
+   },
+   "status": "failed",
+   "coverage": "failed",
+   "payments": null,
+   "payers": null,
+   "estimate_stroops": null,
+   "scenario_status": null
+  }
+ }
+}

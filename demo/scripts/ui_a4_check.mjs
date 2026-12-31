@@ -57,7 +57,7 @@ try {
   check("history: the Side by side link is disabled until two rows are ticked", (await js("document.querySelector('a.btn[href^=\"#/side-by-side\"]') === null && !!document.querySelector('a.btn.disabled')")));
   await js("document.querySelectorAll('tbody input[type=checkbox]')[0].click(); document.querySelectorAll('tbody input[type=checkbox]')[1].click()"); await sleep(300);
   check("history: with two rows ticked it links to the side-by-side page", (await js("document.querySelector('a.btn[href^=\"#/side-by-side/\"]') !== null")));
-  const f = await (await fetch(base.replace("5173", "8000") + `/analyses/${L}`)).json();
+  const f = await (await fetch(`${base}/api` + `/analyses/${L}`)).json();
   check("the stored report of a side was not changed by viewing the comparison", f.id === L && f.status === "complete");
   console.log(fails.length ? `${fails.length} check(s) failed` : "all checks passed");
   process.exitCode = fails.length ? 1 : 0;

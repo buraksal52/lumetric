@@ -36,7 +36,7 @@ try {
   const hash = await js("location.hash");
   check("report reached after submit", ok, hash);
   const rep = await text();
-  check("report shows the typed target and a result", rep.includes(target.slice(0, 8)) && /could be reproduced for about|No cost estimate/i.test(rep));
+  check("report shows the typed target and a result", rep.includes(target.slice(0, 6) + "…" + target.slice(-6)) && /could be reproduced for about|No cost estimate/i.test(rep));
   console.log("analysis:", hash);
 
   await phone(true);

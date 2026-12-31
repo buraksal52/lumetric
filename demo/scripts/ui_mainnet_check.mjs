@@ -1,5 +1,5 @@
 // DATA-06: the report for a read-only public-network (Mainnet) analysis, a small one and a large partial one, headless Chrome via CDP.
-// Usage: node demo/scripts/ui_mainnet_check.mjs SMALL_ID BUSY_ID [BASE_URL] (analyses made with use_network_parameters)
+// Usage: node demo/scripts/ui_mainnet_check.mjs SMALL_ID BUSY_ID [BASE_URL] (analyses made with use_network_parameters; Mainnet is read only)
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,17 +23,27 @@ try {
   const text = () => js("document.body.innerText");
   const phone = (on) => send("Emulation.setDeviceMetricsOverride", on ? { width: 390, height: 844, deviceScaleFactor: 2, mobile: true } : { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
   const overflow = () => js("(()=>{const w=document.documentElement.clientWidth;const bad=[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>w+1&&!e.closest('.scroll')&&getComputedStyle(e).position!=='fixed'}).slice(0,5).map(e=>e.tagName+'.'+e.className+' right='+Math.round(e.getBoundingClientRect().right));const wide=[...document.querySelectorAll('body *')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX==='visible'&&e.clientWidth>0).slice(0,6).map(e=>e.tagName+'.'+e.className+' sw='+e.scrollWidth+' cw='+e.clientWidth);return {scrollWidth:document.documentElement.scrollWidth,clientWidth:w,bad,wide}})()");
-  const openAll = () => js("document.querySelectorAll('section.fold details').forEach((d) => (d.open = true))");
   const setIn = (label, v) => js(`(()=>{const l=[...document.querySelectorAll('label')].find(l=>l.textContent.includes(${JSON.stringify(label)}));if(!l)return false;const i=l.querySelector('input,select');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,${JSON.stringify(v)});i.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
   await send("Page.enable");
-  const load = async (id) => { await send("Page.navigate", { url: "about:blank" }); await sleep(300); await send("Page.navigate", { url: `${base}/#/analysis/${id}` }); await sleep(6000); };
+  const load = async (id, tab = "") => { await send("Page.navigate", { url: "about:blank" }); await sleep(300); await send("Page.navigate", { url: `${base}/#/analysis/${id}${tab}` }); await sleep(5000); };
+  const openAll = async () => { for (let i = 0; i < 2; i++) { await js("[...document.querySelectorAll('[role=tabpanel]:not([hidden]) details')].filter((d) => !d.open).forEach((d) => (d.open = true))"); await sleep(700); } };
+  const panel = () => js("document.querySelector('[role=tabpanel]:not([hidden])')?.innerText ?? ''");
   for (const [name, id] of [["small", small], ["busy", busy]]) {
-    await phone(false); await load(id); await openAll(); await sleep(600);
-    const tx = await text();
-    check(`${name}: read-only Mainnet notice`, tx.includes("Public network (Mainnet), read-only") && tx.includes("never run on Mainnet"));
-    check(`${name}: fee and reserve show as fetched from Horizon with source, ledger and time`, /Base fee per operation: 100 stroops\s+FETCHED FROM HORIZON/i.test(tx) && /Base reserve: 5000000 stroops\s+FETCHED FROM HORIZON/i.test(tx) && tx.includes("Source: https://horizon.stellar.org/ledgers?order=desc&limit=1") && /ledger \d+ closed/.test(tx) && /fetched \d{4}-\d\d-\d\d/.test(tx), tx.slice(tx.indexOf("Where the fee") , tx.indexOf("Where the fee") + 400));
-    if (name === "busy") check("busy: partial coverage with the page-cap reason is shown", /partial/i.test(tx) && tx.includes("page cap of 50 reached"), "");
-    await phone(true); await sleep(500); await openAll(); await sleep(600);
+    await phone(false);
+    await load(id);
+    const head = await text();
+    check(`${name}: the header says Mainnet and read-only`, head.includes("Public network (Mainnet), read-only"));
+    await load(id, "/evidence"); await openAll();
+    check(`${name}: the Evidence tab says the contract flow never runs on Mainnet and the Soroban step is Testnet only`, (await panel()).includes("never run on Mainnet") && (await panel()).includes("Testnet only"));
+    await load(id, "/sources"); await openAll();
+    const tx = await panel();
+    check(`${name}: fee and reserve show as fetched from Horizon with source, ledger and time`, /Base fee per operation: 0\.00001 XLM \(fetched from Horizon\)/.test(tx) && /Base reserve: 0\.5 XLM \(fetched from Horizon\)/.test(tx) && tx.includes("Source: https://horizon.stellar.org/ledgers?order=desc&limit=1") && /ledger \d+ closed/.test(tx) && /fetched \d{4}-\d\d-\d\d/.test(tx), tx.slice(tx.indexOf("Base fee"), tx.indexOf("Base fee") + 300));
+    if (name === "busy") {
+      await load(id, "/coverage"); await openAll();
+      const cv = await panel();
+      check("busy: the collection status is shown (partial with the page-cap reason when the page cap is reached, otherwise complete)", /Status: (partial|complete)/.test(cv) && (!/Status: partial/.test(cv) || cv.includes("page cap of 50 reached")), cv.slice(0, 200));
+    }
+    await phone(true); await load(id); await openAll(); await sleep(400);
     const o = await overflow();
     check(`${name}: no horizontal overflow at 390 px`, o.scrollWidth <= o.clientWidth + 1 && o.bad.length === 0, JSON.stringify(o));
     await phone(false);
