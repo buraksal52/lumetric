@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 DATABASE_URL=sqlite:////data/lumetric.db
+WORKDIR /app
+RUN pip install fastapi uvicorn httpx "pydantic>=2" stellar-sdk
+COPY backend/app ./app
+COPY demo/scripts ./demo/scripts
+COPY demo/records ./demo/records
+RUN useradd -r -u 10001 lumetric && mkdir /data && chown lumetric /data
+USER lumetric
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
