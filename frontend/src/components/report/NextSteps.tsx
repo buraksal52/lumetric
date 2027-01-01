@@ -14,7 +14,7 @@ export function NextSteps({ id, band }: { id: string; band: Decision["band"] | n
     <Section id="next" title="What you can do next">
       <p>{band ? LEAD[band] : "State a reward above to see how it compares with the estimate."}</p>
       <ul className="plainlist next">
-        <li><b>Ask for more information.</b> The questions below are built from what was observed; the answers are what this tool cannot see.</li>
+        <li><b>Ask for more information.</b> The questions at the end of the Overview are built from what was observed; the answers are what this tool cannot see.</li>
         <li><b>Check the sources.</b> <a href={`#/analysis/${id}/findings`}>Each finding in Payments</a> opens the payments it is based on, with links to the network records.</li>
         <li><b>Try other assumptions.</b> <a href={`#/analysis/${id}/what-if`}>Change an input in the Cost tab</a> and see which ones move the estimate and which do not.</li>
         <li><b>Hand it to a person.</b> <a href={`#/share/${id}`}>The shareable report</a> and the evidence file in the Evidence tab are made for a manual review.</li>

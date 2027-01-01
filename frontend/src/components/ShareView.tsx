@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { label as words, plain, supportOf } from "../copy";
 import { assetLabel, stamp, units } from "../format";
-import { AddressMark } from "./AddressMark";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** REPORT-07: read-only, print-friendly view built from the evidence file only (so what is shown is what the hash covers). */
@@ -19,7 +18,7 @@ export function ShareView({ id }: { id: string }) {
     <main className="page share">
       <div className="share-actions"><a className="btn secondary" href={`#/analysis/${id}`}>Back to the interactive report</a> <button className="btn primary" onClick={() => window.print()}>Print or save as PDF</button></div>
       <h1>Lumetric report</h1>
-      <p className="addr-cell"><AddressMark address={inp.target} /><span className="mono break">{inp.target}</span></p>
+      <p className="addr-cell"><span className="break">{inp.target}</span></p>
       <p>{inp.network} · {unit} · {stamp(inp.start)} → {stamp(inp.end)} · status <strong>{a.status}</strong></p>
       {inp.label && <p className="note"><strong>Label:</strong> {inp.label}</p>}
       {inp.network === "public" && <p className="note">Public network (Mainnet), read-only analysis.</p>}

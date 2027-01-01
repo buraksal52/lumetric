@@ -19,7 +19,7 @@ export function Help({ k, optional = false }: { k: string; optional?: boolean })
   return (
     <span className="gloss">
       <button type="button" className="gloss-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
-        aria-label={`${open ? "Hide" : "Show"} the explanation of ${entry?.label ?? k}`}>?</button>
+        aria-label={`${open ? "Hide" : "Show"} the explanation of ${entry?.label ?? k}`}>{open ? "Close" : "What is this?"}</button>
       {open && (
         <span id={id} className="gloss-panel" role="note">
           {error && <span className="note error">{error}</span>}

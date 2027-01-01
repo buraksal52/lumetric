@@ -22,19 +22,49 @@ export function CostBreakdown({ scenario, unit }: { scenario: Scenario; unit: st
   // A component nobody provided a value for reads "Not included", not zero.
   const omitted = (c: Scenario["costs"]["components"][number]) =>
     c.basis === "assumed" && c.name !== "capital_opportunity_cost" && c.amount_stroops === 0;
+  // plain wording for each part of the total, in the order the reader builds it up
+  const days = (scenario.plan as unknown as { parameters?: { lock_days: string | null } }).parameters?.lock_days;
+  const rate = scenario.cost_parameters.annual_opportunity_rate;
+  const find = (name: string) => scenario.costs.components.find((c) => c.name === name);
+  const named: Record<string, string> = {
+    capital_opportunity_cost: days && rate
+      ? `Locking ${units(scenario.plan.locked_capital_stroops)} XLM for ${days} ${days === "1" ? "day" : "days"} at ${shift(rate, 2)}% a year`
+      : "Locking the funds",
+    transaction_fees: `Fees for ${count(scenario.plan.total_operations, "operation")}`,
+  };
+  // The stored "external services" part holds both a lump sum and the payer accounts; they are shown apart.
+  type Row = [key: string, text: string, term: string | null, value: number | null | "omitted"];
+  const value = (c: Scenario["costs"]["components"][number]) => (omitted(c) ? "omitted" : c.amount_stroops);
+  const row = (name: string, text: string): Row[] => { const c = find(name); return c ? [[name, text, name, value(c)]] : []; };
+  const external = find("external_service");
+  const lump = scenario.cost_parameters.external_service_stroops;
+  const accounts = scenario.cost_parameters.account_acquisition_stroops_per_account;
+  const outside: Row[] = !external ? [] : [
+    ["accounts", "Payer accounts", null, !accounts ? "omitted" : external.amount_stroops === null ? null : external.amount_stroops - (lump ?? 0)],
+    ["external_service", "Outside services", "external_service", !lump ? "omitted" : lump],
+  ];
+  const known = ["capital_opportunity_cost", "transaction_fees", "external_service"];
+  const rows: Row[] = [
+    ...row("capital_opportunity_cost", named.capital_opportunity_cost),
+    ...row("transaction_fees", named.transaction_fees),
+    ...outside,
+    ...scenario.costs.components.filter((c) => !known.includes(c.name)).map((c): Row => [c.name, cap(label(c.name)), c.name, value(c)]),
+  ];
   return (
     <>
-      <dl className="rows">
-        {scenario.costs.components.map((c) => (
-          <div key={c.name}>
-            <dt><Term k={c.name}>{cap(label(c.name))}</Term></dt>
-            <dd>{omitted(c) ? "Not included" : c.amount_stroops === null ? "Unknown" : `${units(c.amount_stroops)} XLM`}</dd>
-          </div>
-        ))}
-        <div className="sum"><dt>Estimated total</dt><dd>{scenario.estimated_total_stroops === null ? "Not reported" : `${units(scenario.estimated_total_stroops)} XLM`}</dd></div>
-      </dl>
+      <table className="costs">
+        <tbody>
+          {rows.map(([key, text, term, v]) => (
+            <tr key={key}>
+              <td>{term ? <Term k={term}>{text}</Term> : text}</td>
+              <td className="n">{v === "omitted" ? "Not included" : v === null ? "Unknown" : `${units(v)} XLM`}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot><tr><td>Estimated total</td><td className="n">{scenario.estimated_total_stroops === null ? "No total" : `${units(scenario.estimated_total_stroops)} XLM`}</td></tr></tfoot>
+      </table>
       <div className="folds">
-        <Fold summary="How this is calculated">
+        <Fold summary="Technical details">
           <p>{plain(scenario.statement)}</p>
           <p>Status: {label(scenario.status)}. {count(scenario.plan.total_operations, "operation")}; {units(scenario.plan.locked_capital_stroops)} {unit} locked for a while (it comes back, so it is not a cost).</p>
           <ul className="list">

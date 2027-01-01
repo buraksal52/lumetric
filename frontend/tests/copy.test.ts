@@ -46,5 +46,7 @@ test("old section names open the tab that holds them now", () => {
   assert.deepEqual(routePart("trace"), { tab: "evidence", section: "trace" });
   assert.deepEqual(routePart("flow"), { tab: "payments", section: "flow" });
   assert.deepEqual(routePart("cost"), { tab: "cost", section: null });
+  assert.deepEqual(routePart("decision"), { tab: "cost", section: "decision" });
+  assert.deepEqual(routePart("covers"), { tab: "evidence", section: "covers" });
   assert.deepEqual(routePart("nonsense"), { tab: "overview", section: null });
 });

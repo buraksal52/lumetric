@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { api, type Analysis } from "../../api/client";
 import { count, label, plain, SUPPORT, supportOf } from "../../copy";
 import { stamp } from "../../format";
@@ -6,7 +7,7 @@ import { TestnetValidationPanel } from "../TestnetValidationPanel";
 import { TracePanel } from "../TracePanel";
 import { RecordedPanel, isRecorded } from "./RecordedPanel";
 import { SorobanExplainer } from "./SorobanExplainer";
-import { SupportDots } from "./Overview";
+import { SupportDots } from "./SupportDots";
 import { Fold, Loading, Section, useLoad } from "./ui";
 
 function ConfidenceDetails({ id }: { id: string }) {
@@ -37,7 +38,7 @@ function ConfidenceDetails({ id }: { id: string }) {
   );
 }
 
-export function Evidence({ rec, onDownload }: { rec: Analysis; onDownload: () => void }) {
+export function Evidence({ rec, children }: { rec: Analysis; children?: ReactNode }) {
   const result = rec.result, q = result?.data_quality, sc = result?.scenario, act = result?.observations?.activity;
   const excluded = Object.entries(result?.observations?.excluded ?? {}).filter(([, n]) => n > 0);
   const missing = [
@@ -51,7 +52,7 @@ export function Evidence({ rec, onDownload }: { rec: Analysis; onDownload: () =>
   return (
     <>
       {isRecorded(rec.request.label) && <RecordedPanel id={rec.id} />}
-      <Section id="data-quality" title="What this rests on" help="data_quality">
+      <Section id="data-quality" title="What the estimate rests on" help="data_quality">
         <div className="three3">
           <div>
             <h3>Measured</h3>
@@ -74,17 +75,17 @@ export function Evidence({ rec, onDownload }: { rec: Analysis; onDownload: () =>
           </div>
         </div>
       </Section>
+      {children}
       <Section id="confidence" title="Estimate support" help="confidence_level"><ConfidenceDetails id={rec.id} /></Section>
       {result?.scenario && rec.status !== "failed" && (
         <Section id="validation" title="Testnet validation" help="testnet_validation"><TestnetValidationPanel id={rec.id} /></Section>
       )}
       <section className="sec folds">
         <Fold id="coverage" summary={<h2>What the collection reached</h2>}><CoveragePanel report={result?.coverage_report} /></Fold>
-        {sc && rec.status !== "failed" && <Fold id="trace" summary={<h2>How the total is built</h2>}><TracePanel id={rec.id} /></Fold>}
+        {sc && rec.status !== "failed" && <Fold id="trace" summary={<h2>Technical details: how the total is built</h2>}><TracePanel id={rec.id} /></Fold>}
       </section>
       {rec.request.network === "public" && <p>This analysis only read public Mainnet data. The contract and attestation flow never run on Mainnet.</p>}
       <SorobanExplainer />
-      <p><button type="button" className="btn secondary" onClick={onDownload}>Download evidence (JSON)</button></p>
       <p className="hint">Analysis {rec.id}, created {stamp(rec.created_at)}. This report supports a decision; it is not a fraud verdict.</p>
     </>
   );

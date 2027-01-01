@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { api, type RequestBody } from "../api/client";
 import { EXAMPLE } from "../example";
 import { addressError, toStroops } from "../format";
@@ -95,9 +95,8 @@ export function useAnalysisForm() {
   const [busy, setBusy] = useState(false);
   const [isExample, setIsExample] = useState(false);
   const inFlight = useRef(false);
-  // same form state -> same request, never a duplicate
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new key whenever the request inputs change
-  const key = useMemo(() => crypto.randomUUID(), [values]);
+  // same request -> same key, never a duplicate
+  const sent = useRef({ body: "", key: "" });
 
   function set(patch: Partial<Values>) {
     setFailure(null);
@@ -120,24 +119,34 @@ export function useAnalysisForm() {
 
   function fillExample() {
     const { target, start, end, lockDays, baseFee, ratePct } = EXAMPLE;
-    setValues({ ...blank(), target, start, end, range: null, lockDays, baseFee, ratePct });
+    const filled: Values = { ...blank(), target, start, end, range: null, lockDays, baseFee, ratePct };
+    setValues(filled);
     setErrors({});
     setFailure(null);
     setIsExample(true);
+    return filled;
   }
 
   /** Returns the field errors (empty when the request was sent). */
-  async function submit(from: Origin): Promise<Errors> {
+  async function submit(from: Origin, filled: Values = values): Promise<Errors> {
     if (inFlight.current) return {};
-    const { errors: found, body } = validate(values);
+    // "last N days" means up to now, not up to when the page was opened
+    const { errors: found, body } = validate(filled.range ? { ...filled, ...rangeOf(filled.range) } : filled);
     setErrors(found);
     setFailure(null);
     if (Object.keys(found).length) return found;
     inFlight.current = true;
     setBusy(true);
     try {
-      const rec = await api.create(body, key);
-      location.hash = `#/analysis/${rec.id}`;
+      const json = JSON.stringify(body);
+      if (sent.current.body !== json) sent.current = { body: json, key: crypto.randomUUID() };
+      const rec = await api.create(body, sent.current.key);
+      const next = `#/analysis/${rec.id}`;
+      if (location.hash !== next) {
+        const moved = new Promise((done) => window.addEventListener("hashchange", done, { once: true }));
+        location.hash = next;
+        await moved; // stay "busy" until the page has followed, so the home screen does not flash back
+      }
     } catch (err) {
       const message = (err as Error).message;
       if (message.includes("not a valid Stellar")) {

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type SideBySide, type SideSummary } from "../api/client";
 import { assetLabel, short, stamp, units } from "../format";
-import { AddressMark } from "./AddressMark";
 
 const fmt = (key: string, v: number | null, asset: string) =>
   v === null ? "unknown" : key === "volume_stroops" ? `${units(v)} ${assetLabel(asset)}` : key === "estimated_total_stroops" ? `${units(v)} XLM` : v.toLocaleString("en-US");
@@ -11,7 +10,7 @@ const sentence = (d: string | null, l: string, r: string) => (d === "equal" ? "E
 function Head({ s, side }: { s: SideSummary; side: string }) {
   return (
     <th scope="col">
-      <span className="addr-cell"><AddressMark address={s.target} size={20} /><a className="mono" href={`#/analysis/${s.id}`} title={s.target}>{short(s.target)}</a></span>
+      <span className="addr-cell"><a className="mono" href={`#/analysis/${s.id}`} title={s.target}>{short(s.target)}</a></span>
       <span className="hint stack">{side} · {s.network === "public" ? "Mainnet" : "Testnet"} · {assetLabel(s.asset)}</span>
       <span className="hint stack">{stamp(s.start)} → {stamp(s.end)}</span>
       {s.label && <span className="badge label">{s.label}</span>}

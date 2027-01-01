@@ -39,7 +39,7 @@ export function AnalysisForm({ form }: { form: AnalysisFormState }) {
   return (
     <form className="panel form" onSubmit={submit} noValidate>
       <div className="fields">
-        {field("target", "Stellar address", input("target", { className: "mono", placeholder: "G...", spellCheck: false, autoComplete: "off" }), undefined, true)}
+        {field("target", "Stellar address", input("target", { placeholder: "G...", spellCheck: false, autoComplete: "off" }), undefined, true)}
         {field("network", "Network", (
           <select {...describe("network")} value={f.network} onChange={(e) => set({ network: e.target.value })}>
             <option value="testnet">Testnet</option><option value="public">Public (Mainnet, read-only)</option>
@@ -52,7 +52,7 @@ export function AnalysisForm({ form }: { form: AnalysisFormState }) {
         ))}
         {issued && <>
           {field("code", "Asset code", input("code", { maxLength: 12, placeholder: "USDC" }))}
-          {field("issuer", "Issuer address", input("issuer", { className: "mono", placeholder: "G...", spellCheck: false }), undefined, true)}
+          {field("issuer", "Issuer address", input("issuer", { placeholder: "G...", spellCheck: false }), undefined, true)}
         </>}
         <div className="wide chips" role="group" aria-label="Time range shortcuts">
           {[1, 7, 30, 90].map((n) => (
@@ -91,7 +91,7 @@ export function AnalysisForm({ form }: { form: AnalysisFormState }) {
 
       {failure?.from === "form" && <p className="note error" role="alert"><b>The analysis did not start.</b> {failure.message}</p>}
       <button id="run" className="btn primary" disabled={busy} aria-busy={busy}>
-        {busy ? <><i className="spinner" aria-hidden="true" /> Analyzing…</> : <>Run analysis</>}
+        {busy ? <><i className="spinner" aria-hidden="true" /> Analyzing…</> : <>Analyze</>}
       </button>
     </form>
   );

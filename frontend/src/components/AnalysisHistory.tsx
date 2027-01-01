@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Batch, type Comparison, type Summary } from "../api/client";
 import { assetLabel, day, short, stamp, units, words } from "../format";
-import { AddressMark } from "./AddressMark";
 
 export function AnalysisHistory() {
   const [rows, setRows] = useState<Summary[] | null>(null);
@@ -45,7 +44,7 @@ export function AnalysisHistory() {
               {shown!.map((r) => (
                 <tr key={r.id} className={picked.includes(r.id) ? "picked" : ""}>
                   <td><input type="checkbox" checked={picked.includes(r.id)} onChange={() => toggle(r.id)} aria-label={`Select analysis of ${r.target}`} /></td>
-                  <td><span className="addr-cell"><AddressMark address={r.target} size={20} /><a href={`#/analysis/${r.id}`} className="mono" title={r.target}>{short(r.target)}</a></span></td>
+                  <td><span className="addr-cell"><a href={`#/analysis/${r.id}`} className="mono" title={r.target}>{short(r.target)}</a></span></td>
                   <td>{day(r.start)} → {day(r.end)}</td>
                   <td>{assetLabel(r.asset)}</td>
                   <td><span className={`badge ${r.status}`}>{r.status}</span></td>

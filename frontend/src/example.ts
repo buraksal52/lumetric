@@ -15,3 +15,9 @@ export const EXAMPLE = {
   payerAddresses: 3,
   estimateStroops: 552_490,
 };
+
+/** The example's five payments as recorded on Testnet, for the discs on the home page. */
+export const EXAMPLE_PAYMENTS = [
+  [250000000, "GCIJWK", "21:49:40"], [405000000, "GDFLPW", "21:49:45"], [100000000, "GCAUOI", "21:49:50"],
+  [150000000, "GCIJWK", "21:49:55"], [52500000, "GDFLPW", "21:50:00"],
+].map(([amount, payer, time], i) => ({ id: `example-${i}`, amount: amount as number, payer: payer as string, time: time as string }));

@@ -18,8 +18,7 @@ export function Cost({ rec }: { rec: Analysis }) {
   const reserve = result.network_parameters?.base_reserve_stroops;
   return (
     <>
-      <Section id="breakdown" title="What it would cost" help="estimated_total">
-        <p className="total">{sc.estimated_total_stroops === null ? "No total" : `${units(sc.estimated_total_stroops)} XLM`}</p>
+      <Section id="breakdown" title="Where the cost comes from" help="estimated_total">
         {act?.payment_count === 0 && <p>No payments were observed, so these figures describe an empty plan.</p>}
         <CostBreakdown scenario={sc} unit={unit} />
       </Section>
