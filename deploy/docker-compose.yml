@@ -1,6 +1,6 @@
-# Public deployment behind the Coolify Traefik proxy. Required in .env: LUMETRIC_HOST, BASIC_AUTH_USERS (htpasswd line, single-quoted).
+# Public deployment behind the Coolify Traefik proxy. Required in .env: LUMETRIC_HOST.
 # The API has no authentication or rate limiting of its own and is not published; only the web container can reach it,
-# and the web container sits behind Traefik basic auth.
+# and the public route has a per-IP rate limit (hackathon deployment: open to everyone, no login).
 name: lumetric
 services:
   lumetric-api:
@@ -26,13 +26,14 @@ services:
       - traefik.enable=true
       - traefik.docker.network=coolify
       - traefik.http.middlewares.lumetric-https.redirectscheme.scheme=https
-      - traefik.http.middlewares.lumetric-auth.basicauth.users=${BASIC_AUTH_USERS}
+      - traefik.http.middlewares.lumetric-limit.ratelimit.average=30
+      - traefik.http.middlewares.lumetric-limit.ratelimit.burst=120
       - traefik.http.routers.lumetric-http.entrypoints=http
       - traefik.http.routers.lumetric-http.rule=Host(`${LUMETRIC_HOST}`)
       - traefik.http.routers.lumetric-http.middlewares=lumetric-https
       - traefik.http.routers.lumetric.entrypoints=https
       - traefik.http.routers.lumetric.rule=Host(`${LUMETRIC_HOST}`)
-      - traefik.http.routers.lumetric.middlewares=lumetric-auth
+      - traefik.http.routers.lumetric.middlewares=lumetric-limit
       - traefik.http.routers.lumetric.tls.certresolver=letsencrypt
       - traefik.http.services.lumetric.loadbalancer.server.port=80
 volumes:
